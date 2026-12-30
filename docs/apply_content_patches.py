@@ -43,6 +43,19 @@ if os.path.exists(p):
         f=shard(f"topic-{tid}.json")
         if os.path.exists(f):
             d=load(f); d.update(patch); d["id"]=tid; dump(f,d); applied["thin"]+=1
+# extra exam models to reach 8 per topic
+p=os.path.join(REP,"content-exams-extra.json")
+if os.path.exists(p):
+    idx=load(shard("exams-index.json")); known={e["id"] for e in idx}
+    for e in load(p).get("exams",[]):
+        dump(shard(f"exam-{e['id']}.json"),e)
+        if e["id"] not in known:
+            idx.append({"id":e["id"],"title":e.get("title"),"topic_id":e.get("topic_id"),
+                        "model_format":e.get("model_format"),"duration":e.get("duration")})
+            known.add(e["id"])
+    dump(shard("exams-index.json"),idx)
+    # index.json exams list too (upgrade reads exams-index, keep both in sync)
+    main=load(shard("index.json")); main["exams"]=idx; dump(shard("index.json"),main)
 # glossary full replacement
 p=os.path.join(REP,"content-glossary.json")
 if os.path.exists(p):

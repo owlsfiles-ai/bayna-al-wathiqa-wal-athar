@@ -23,8 +23,12 @@ topics = load("topics-index.json"); progs = load("programmes-index.json")
 exams = load("exams-index.json"); gloss = load("glossary.json")
 hist = load("historical.json"); maps = load("maps.json"); search = load("search.json")
 
-check("counts", (st["topics"], st["exams"], st["programmes"], st["maps"], st["historical"], st["glossary"])
-      == (79, 571, 254, 8, 17, 397), str(st))
+check("counts", (st["topics"], st["programmes"], st["maps"], st["historical"], st["glossary"])
+      == (79, 254, 8, 17, 397) and st["exams"] >= 632, str(st))
+import collections as _c
+_per_topic = _c.Counter(e["topic_id"] for e in exams)
+check("every topic >=8 exam models", all(_per_topic[t["id"]] >= 8 for t in topics),
+      str({t["id"]: _per_topic[t["id"]] for t in topics if _per_topic[t["id"]] < 8}))
 check("countries honest 117", st["countries"] == 117)
 check("review label in meta+html", "قيد المراجعة التخصصية" in meta["status_note"]
       and "قيد المراجعة التخصصية" in open(os.path.join(WEB, "index.html"), encoding="utf-8").read())

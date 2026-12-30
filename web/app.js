@@ -513,13 +513,19 @@ async function mapView(id){
     <button type="button" data-action="map-zoom" data-dir="in">تكبير الخريطة</button>
     <button type="button" data-action="map-zoom" data-dir="out">تصغير</button>
     <button type="button" data-action="map-zoom" data-dir="reset">الحجم الأصلي</button>
+    <label><input type="checkbox" data-map-layer="labels" checked> طبقة التسميات</label>
+    <label><input type="checkbox" data-map-layer="places" checked> طبقة المواضع</label>
+    <label><input type="checkbox" data-map-layer="regions" checked> طبقة النطاقات المهشّرة</label>
     <a class="btn" href="${esc(m.file)}" download>تنزيل SVG</a>
     <a class="btn" href="${esc(m.file)}" target="_blank" rel="noopener">فتح بحجم كامل</a>
     <button type="button" data-action="print">طباعة</button>
   </div>
-  <div class="map-viewer" tabindex="0" aria-label="عارض خريطة قابل للتمرير والتكبير: ${esc(m.title)}">
+  <p class="muted">اسحب الخريطة للتحريك، وكبّر بالأزرار، وبدّل الطبقات؛ المواضع في الجدول أدناه بديل نصي كامل.</p>
+  <div class="map-viewer" id="map-viewer" tabindex="0" aria-label="عارض خريطة تفاعلي قابل للسحب والتكبير: ${esc(m.title)}">
     <div class="map-viewer-inner" id="map-inner">${svg||`<img src="${esc(m.file)}" alt="${esc(m.title)}">`}</div>
   </div>
+  <div id="map-place-info" aria-live="polite"></div>
+  ${(m.places||[]).length?`<div class="actions" aria-label="نقاط الخريطة">${m.places.slice(0,24).map(p=>`<button type="button" data-action="map-place" data-name="${esc(p.name)}" data-lon="${esc(p.lon??"")}" data-lat="${esc(p.lat??"")}">${esc(p.name)}</button>`).join("")}</div>`:""}
   <h2>وصف العلاقات المكانية</h2><p>${esc(m.relation_alt||m.relational_alternative_ar||m.desc)}</p>
   <div class="notice"><strong>المصدر:</strong> ${esc(m.source)}<br><strong>درجة الثقة:</strong> ${esc(m.confidence)}</div>
   ${places?`<div class="table-wrap"><table><caption>مواضع الخريطة وإحداثياتها الحديثة المقابلة</caption>
@@ -658,6 +664,42 @@ function showFlash(gloss){
   window.__gloss=gloss;
 }
 
+async function registryView(params){
+  const reg=await fetchJSON("./data/registry.json");
+  const q=params.get("q")||"",page=+params.get("page")||1;
+  const list=reg.units.filter(u=>!q||norm([u.name,...u.aliases,...u.original_names].join(" ")).includes(norm(q)));
+  const {items,page:p,pages}=paginate(list,page,30);
+  const rows=items.map(u=>`<tr><td>${esc(u.name)}</td>
+    <td>${u.aliases.length?esc(u.aliases.slice(0,3).join("؛ ")):"—"}</td>
+    <td>${esc(u.versions.join("، ")||"—")}</td>
+    <td>${u.programme_count}</td>
+    <td>${u.linked_topics.length?`<a href="#/topic/${esc(u.linked_topics[0])}">درس المنصة</a>`:"فجوة"}</td>
+    <td>${u.relation_flag?badge("علاقة اسم/دمج محتملة — يحتاج تحققًا"):"—"}</td></tr>`).join("");
+  render(`<h1>سجل أسماء الوحدات ومرادفاتها وإصداراتها (${list.length})</h1>
+  <p>${esc(reg.note)}</p>
+  <p>أسماء المواد تتغير وتندمج وتُضاف مع توسع البحث في الجامعات والمعاهد؛ هذا السجل الحي يربط الاسم بمرادفاته المحتملة وإصدارات سنواته وبرامجه ودرسه، بدل قوائم ثابتة تنكسر عند أول تغيير.</p>
+  <form class="toolbar" data-filter-form="registry">
+    <label>بحث في السجل<input type="search" name="q" value="${esc(q)}" placeholder="اسم وحدة حالي أو قديم أو أصلي"></label>
+    <button type="submit">بحث</button></form>
+  <div class="table-wrap"><table><caption>سجل أسماء الوحدات الجامعية</caption>
+  <thead><tr><th scope="col">الاسم</th><th scope="col">مرادفات/أسماء مرتبطة</th><th scope="col">إصدارات السنوات</th><th scope="col">برامج</th><th scope="col">الدرس</th><th scope="col">علاقة الاسم</th></tr></thead>
+  <tbody>${rows}</tbody></table></div>
+  ${pager("registry",p,pages,params)}`,"سجل أسماء الوحدات");
+}
+
+async function languagesView(){
+  const data=await fetchJSON("./data/languages.json");
+  const rows=data.languages.map(l=>`<tr><td>${esc(l.name_ar)}</td><td dir="ltr">${esc(l.code)}</td>
+    <td>${esc(l.tier)}</td><td>${esc(l.status)}</td><td>${esc(l.coverage)}</td></tr>`).join("");
+  render(`<h1>لغات المنصة ودرجات الترجمة</h1>
+  <p>${esc(data.note)}</p>
+  <div class="table-wrap"><table><caption>سجل اللغات ودرجاتها وتغطيتها الفعلية</caption>
+  <thead><tr><th scope="col">اللغة</th><th scope="col">الرمز</th><th scope="col">الدرجة</th><th scope="col">الحالة</th><th scope="col">التغطية</th></tr></thead>
+  <tbody>${rows}</tbody></table></div>
+  <p>الترجمة الضعيفة تحمل دائمًا تنبيه: «ترجمة آلية قد ترد فيها أخطاء». لا تُنشر ترجمة قبل اكتمال العربية ومراجعة درجتها.</p>
+  `,"اللغات");
+}
+
 function aboutView(){
   render(`<h1>المنهج والمصادر ودرجات الثقة</h1>
   <p class="lead">«بين الوثيقة والأثر» منصة مراجعة جامعية هدفها أن يجد طالب التاريخ والحضارة دروسه ومصادره داخل صفحة واحدة، في المغرب والجامعات الأخرى، دون قفز بين ملفات مبعثرة.</p>
@@ -679,6 +721,9 @@ function aboutView(){
   <h2>التراخيص والحقوق</h2>
   <p>الشيفرة GPL-3.0-or-later، والمحتوى الأصلي CC BY-SA 4.0، وخرائط الأساس Natural Earth (ملك عام)،
   والخط Noto Naskh Arabic برخصة SIL OFL 1.1. التفاصيل في <a href="./licenses.html">صفحة التراخيص</a>.</p>
+  <p><a href="#/registry">سجل أسماء الوحدات ومرادفاتها وإصداراتها</a> ·
+     <a href="#/languages">لغات المنصة ودرجات الترجمة</a> ·
+     <a href="#/coverage">خريطة تغطية المغرب</a></p>
   <p>وجدت خطأ في اسم أو تاريخ أو نسبة؟ <a href="https://github.com/owlsfiles-ai/bayna-al-wathiqa-wal-athar/issues" rel="noopener">أبلغ عنه في قضايا المستودع</a> مع مصدر التصحيح.</p>
   `,"المنهج والمصادر");
 }
@@ -759,6 +804,11 @@ document.addEventListener("click",async ev=>{
       copyText(`«${p.institution} — ${p.label||""}»، منصة بين الوثيقة والأثر، ${location.href} (نوع المصدر: ${p.source_type_ar||""}، الحالة: ${p.status_ar||""})`,"نُسخت الإحالة");
     }
     else if(a==="clear-compare"){store.set("compare",[]);route();}
+    else if(a==="map-place"){
+      const info=$("#map-place-info");
+      if(info)info.innerHTML=`<div class="notice"><strong>${esc(btn.dataset.name)}</strong> — خط الطول ${esc(btn.dataset.lon||"—")}، خط العرض ${esc(btn.dataset.lat||"—")} (إحداثيات حديثة مقابلة للموضع التاريخي).</div>`;
+      announce(btn.dataset.name);
+    }
     else if(a==="map-zoom"){
       const inner=$("#map-inner");if(!inner)return;
       let z=parseFloat(inner.dataset.zoom||"1");
@@ -784,6 +834,16 @@ document.addEventListener("click",async ev=>{
   }catch(err){errorView(err);}
 });
 document.addEventListener("change",ev=>{
+  const layer=ev.target.closest("[data-map-layer]");
+  if(layer){
+    const svgEl=document.querySelector("#map-inner svg");
+    if(svgEl){
+      const sel=layer.dataset.mapLayer==="labels"?"text":
+                layer.dataset.mapLayer==="places"?"circle":"path[fill*='url']";
+      svgEl.querySelectorAll(sel).forEach(el=>el.style.display=layer.checked?"":"none");
+    }
+    return;
+  }
   const cb=ev.target.closest("[data-compare]");
   if(cb){
     let c=store.get("compare",[]);
@@ -846,6 +906,14 @@ $("#global-search").addEventListener("submit",ev=>{
   location.hash="#/search"+(q?"?q="+encodeURIComponent(q):"");
 });
 window.addEventListener("beforeprint",()=>document.querySelectorAll("details").forEach(d=>d.open=true));
+/* map drag-pan */
+document.addEventListener("pointerdown",ev=>{
+  const viewer=ev.target.closest("#map-viewer");if(!viewer)return;
+  let x=ev.clientX,y=ev.clientY;viewer.setPointerCapture(ev.pointerId);
+  const move=e=>{viewer.scrollLeft-=e.clientX-x;viewer.scrollTop-=e.clientY-y;x=e.clientX;y=e.clientY;};
+  const up=()=>{viewer.removeEventListener("pointermove",move);viewer.removeEventListener("pointerup",up);};
+  viewer.addEventListener("pointermove",move);viewer.addEventListener("pointerup",up);
+});
 
 /* theme + font */
 function syncThemeBtn(){
@@ -891,6 +959,8 @@ async function route(){
     else if(head==="glossary")await glossaryView(arg,params);
     else if(head==="search")await searchView(params);
     else if(head==="progress")await progressView();
+    else if(head==="registry")await registryView(params);
+    else if(head==="languages")await languagesView();
     else if(head==="about")aboutView();
     else render(`<h1>صفحة غير موجودة</h1><p>الرابط «${esc(location.hash)}» لا يقابل قسمًا في المنصة.</p>
       <div class="actions"><a class="btn btn-primary" href="#/">الرئيسية</a><a class="btn" href="#/search">البحث</a></div>`,"غير موجودة");

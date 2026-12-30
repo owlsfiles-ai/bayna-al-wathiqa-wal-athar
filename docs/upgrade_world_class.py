@@ -359,7 +359,65 @@ with open(os.path.join(WEB,"sitemap.xml"),"w",encoding="utf-8") as f:
     for u in urls: f.write(f"  <url><loc>{esc(u)}</loc></url>\n")
     f.write("</urlset>\n")
 
+# ---------- unit name registry (renames/merges/versions structural solution) ----------
+registry={}
+for p in progs_i:
+    d=prog_full[p["id"]]
+    for sem in d.get("semesters") or []:
+        for u in (sem.get("units") or []) if isinstance(sem,dict) else []:
+            name=(u.get("name") or u.get("title_ar") or "").strip()
+            if not name: continue
+            key=re.sub(r"\s+"," ",name)
+            e=registry.setdefault(key,{"name":name,"aliases":[],"original_names":[],
+                "programmes":[],"versions":[],"linked_topics":[],"relations":[]})
+            if u.get("original_name") and u["original_name"] not in e["original_names"]:
+                e["original_names"].append(u["original_name"])
+            if p["id"] not in e["programmes"]: e["programmes"].append(p["id"])
+            ver=str(d.get("catalogue_year_ar") or "")
+            if ver and ver not in e["versions"]: e["versions"].append(ver)
+            for lt in (u.get("linked_topics") or u.get("topics") or []):
+                if lt and lt not in e["linked_topics"]: e["linked_topics"].append(lt)
+# alias detection: same linked topic + shared significant word = candidate rename/merge (marked needs verification)
+by_topic={}
+for e in registry.values():
+    for lt in e["linked_topics"]: by_topic.setdefault(lt,[]).append(e["name"])
+for e in registry.values():
+    cand=set()
+    for lt in e["linked_topics"]:
+        for other in by_topic.get(lt,[]):
+            if other!=e["name"]: cand.add(other)
+    e["aliases"]=sorted(cand)[:8]
+    if cand:
+        e["relations"]=[{"type":"اسم بديل/دمج محتمل — يحتاج تحققًا من دليل السنة","with":sorted(cand)[:8]}]
+reg_list=sorted(registry.values(),key=lambda x:x["name"])
+for e in reg_list:
+    e["aliases"]=[a[:80] for a in e["aliases"][:2]]; e["original_names"]=[o[:80] for o in e["original_names"][:1]]
+    e["programme_count"]=len(e.pop("programmes"))
+    e["relation_flag"]=bool(e.pop("relations"))
+dump("registry.json",{"generated":meta["generated"],"units":reg_list,
+  "note":"سجل أسماء الوحدات ومرادفاتها وإصدارات سنواتها وروابط دروسها. علاقات إعادة التسمية/الدمج المحتملة موسومة «يحتاج تحققًا» حتى تُثبت بدليل سنة محددة؛ لا تُدمج الأسماء تلقائيًا."})
+
+# ---------- language registry (tiers, honest coverage) ----------
+languages=[
+ {"code":"ar","name_ar":"العربية","tier":"احترافية — لغة المنصة الأولى","status":"حية: كل المحتوى الحالي","coverage":"79 موضوعًا و571 نموذجًا و254 برنامجًا"},
+ {"code":"fr","name_ar":"الفرنسية","tier":"جيدة — تحتاج مراجعة بشرية","status":"مخططة بعد اكتمال العربية","coverage":"أسماء أصلية ومراجع فقط حاليًا"},
+ {"code":"en","name_ar":"الإنجليزية","tier":"جيدة — تحتاج مراجعة بشرية","status":"مخططة بعد اكتمال العربية","coverage":"أسماء أصلية ومراجع فقط حاليًا"},
+ {"code":"es","name_ar":"الإسبانية","tier":"ضعيفة — ترجمة آلية قد ترد فيها أخطاء","status":"بنية وسجل فقط","coverage":"لا ترجمة منشورة بعد"},
+ {"code":"pt","name_ar":"البرتغالية","tier":"ضعيفة — ترجمة آلية قد ترد فيها أخطاء","status":"بنية وسجل فقط","coverage":"لا ترجمة منشورة بعد"},
+ {"code":"de","name_ar":"الألمانية","tier":"ضعيفة — ترجمة آلية قد ترد فيها أخطاء","status":"بنية وسجل فقط","coverage":"لا ترجمة منشورة بعد"},
+ {"code":"it","name_ar":"الإيطالية","tier":"ضعيفة — ترجمة آلية قد ترد فيها أخطاء","status":"بنية وسجل فقط","coverage":"لا ترجمة منشورة بعد"},
+ {"code":"tr","name_ar":"التركية","tier":"ضعيفة — ترجمة آلية قد ترد فيها أخطاء","status":"بنية وسجل فقط","coverage":"لا ترجمة منشورة بعد"},
+ {"code":"ru","name_ar":"الروسية","tier":"ضعيفة — ترجمة آلية قد ترد فيها أخطاء","status":"بنية وسجل فقط","coverage":"لا ترجمة منشورة بعد"},
+ {"code":"zh","name_ar":"الصينية","tier":"ضعيفة — ترجمة آلية قد ترد فيها أخطاء","status":"بنية وسجل فقط","coverage":"لا ترجمة منشورة بعد"},
+ {"code":"ja","name_ar":"اليابانية","tier":"ضعيفة — ترجمة آلية قد ترد فيها أخطاء","status":"بنية وسجل فقط","coverage":"لا ترجمة منشورة بعد"},
+ {"code":"ko","name_ar":"الكورية","tier":"ضعيفة — ترجمة آلية قد ترد فيها أخطاء","status":"بنية وسجل فقط","coverage":"لا ترجمة منشورة بعد"},
+]
+dump("languages.json",{"tiers":["احترافية","جيدة — تحتاج مراجعة بشرية","ضعيفة — ترجمة آلية قد ترد فيها أخطاء"],
+  "languages":languages,
+  "note":"العربية أولًا وتُكمل قبل الترجمات، ثم اللغات أبجديًا بأسمائها العربية. السجل بنية قابلة للتوسع لكل اللغات المكتوبة؛ لا ادعاء ترجمة آلاف اللغات دفعة واحدة."})
+
 print("stats",stats)
+print("registry units",len(reg_list))
 print("search entries",len(search),"static pages",len(urls)-1)
 print("thin<350",len(thin),"glossary original",sum(1 for g in glossary if g.get('original')))
 for name in ("meta.json","topics-index.json","programmes-index.json","exams-index.json","search.json","glossary.json","historical.json"):
