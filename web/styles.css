@@ -549,3 +549,22 @@ html,body{overflow-x:clip}
 .tool-belt a span{font-size:.68rem;line-height:1.15;text-align:center}
 [dir="ltr"] .hero-sub,[dir="ltr"] .lede{text-align:left}
 .country-cloud{max-height:46vh;overflow:auto;padding:.4rem;border:1px dashed var(--line,#c9b896);border-radius:14px}
+
+/* ===== منضدة المؤرخ (جولة 4): سياقي / العمل / الأدلة ===== */
+.desk-hero{display:grid;grid-template-columns:1.4fr 1fr;gap:1.2rem;align-items:start;margin:1rem 0 1.6rem}
+.desk-kicker{letter-spacing:.02em;font-weight:700;opacity:.75;margin:0}
+.desk-hero h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.15;margin:.2rem 0 .6rem}
+.desk-evidence{border:1px solid var(--line,#c9bfa8);border-radius:14px;padding:1rem 1.1rem;background:var(--card,transparent)}
+.desk-evidence h2{font-size:1.05rem;margin:0 0 .5rem}
+.desk-evidence ul{margin:0;padding-inline-start:1.1rem;line-height:1.9}
+.desk-context{border:1px solid var(--line,#c9bfa8);border-radius:14px;padding:1rem 1.1rem;margin:0 0 1.6rem}
+.lens-row{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0}
+.lens-row .chip{min-height:44px;display:inline-flex;align-items:center}
+.evidence{border:1px solid var(--line,#c9bfa8);border-radius:12px;padding:.8rem 1rem;margin:1.2rem 0}
+.desk-static-head{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between;
+ padding:.7rem 1rem;border-bottom:2px solid var(--line,#c9bfa8)}
+.desk-page{max-width:62rem;margin:0 auto;padding:1rem;line-height:1.95}
+.book-chapter{font-size:1.08rem;line-height:2}
+.table-scroll{overflow-x:auto}
+@media (max-width:760px){.desk-hero{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}

@@ -1,5 +1,5 @@
 'use strict';
-/* بين الوثيقة والأثر — قالب «موقع التنقيب» (جولة 2، 2026-12-30)
+/* بين الوثيقة والأثر — «منضدة المؤرخ» (جولة 4، 2026-12-30)
    يقرأ بيانات staging/web/data عبر BW_CONFIG.dataBase القابل للضبط. */
 const CFG=window.BW_CONFIG||{dataBase:'./data/',assetBase:'./'};
 const $=(s,r=document)=>r.querySelector(s);
@@ -44,10 +44,10 @@ function setView(html,title,nav){
   $('#announcer').textContent=title;
 }
 function fail(e){
-  setView(`<div class="view-head"><h1>طبقة لم تُكشف بعد</h1>
+  setView(`<div class="view-head"><h1>ملف لم يُفتح بعد</h1>
   <div class="notice gap"><p>تعذّر تحميل البيانات: ${esc(e.message)}</p>
   <p>تحقق من خادم محلي ومن مسار البيانات في <code>BW_CONFIG.dataBase</code> (حاليًا: <code>${esc(CFG.dataBase)}</code>).</p></div>
-  <p><a class="btn" href="#/">عودة إلى السطح</a></p></div>`,'خطأ','home');
+  <p><a class="btn" href="#/">عودة إلى المنضدة</a></p></div>`,'خطأ','home');
 }
 const tag=(txt,cls='')=>`<span class="tag ${cls}">${esc(txt)}</span>`;
 const gapTag=txt=>tag('فجوة: '+txt,'gap');
@@ -59,42 +59,45 @@ function statusTag(s){
   return tag(s);
 }
 
-/* ================= سطح الموقع ================= */
+/* ================= منضدة المؤرخ: سياقي / العمل / الأدلة ================= */
+const ctxGet=()=>store.get('ctx',null);
 async function homeView(){
   const [meta,ma,aud,facets]=await Promise.all([load('meta.json'),load('programmes-ma.json').catch(()=>[]),load('audiences.json').catch(()=>({fields:[],proposed_topics:[]})),load('facets.json').catch(()=>null)]);
   META=meta;const st=meta.stats;
-  $('#footerMeta').textContent=`بيانات مولّدة في ${meta.generated} · المصدر: meta.json في مجلد بيانات المنصة · ${meta.review_label}`;
-  const domCount=re=>facets?facets.domains.filter(d=>re.test(d.name)).reduce((a,d)=>a+d.topics,0):0;
-  const strata=[
-    ['الطبقة العليا','المغرب الراهن والمعاصر','من الحماية إلى اليوم — دروس وامتحانات',domCount(/معاصر|راهن/),'#/topics?d='+encodeURIComponent('تاريخ المغرب المعاصر')],
-    ['طبقة المخزن','المغرب الحديث','السعديون والعلويون وبناء الدولة',domCount(/المغرب الحديث/),'#/morocco'],
-    ['طبقة الغرب الإسلامي','الأندلس والمغرب الوسيط','إمارات ومدن ومسالك قوافل',domCount(/الغرب الإسلامي/),'#/atlas'],
-    ['طبقة العالم','حضارات وبرامج الجامعات','كل برنامج كما يُدرَّس في بلده',st.programmes,'#/world'],
-    ['الطبقة العميقة','القديم والمنهجية والتراث','مصادر ووثائق وآثار ومخطوطات',domCount(/قديم|منهج|تراث|وثائق/),'#/pedagogy'],
-  ];
-  const last=store.get('last',null);
-  const done=doneTopics().length;
+  $('#footerMeta').textContent=`بيانات مولّدة في ${meta.generated} · ${meta.review_label} · المحتوى عربي؛ الواجهات الأخرى واجهة فقط`;
+  const last=store.get('last',null),done=doneTopics().length,ctx=ctxGet();
+  const compare=store.get('compare',[]);
   setView(`
-  <section class="hero" aria-labelledby="heroTitle">
-    <div class="hero-sky">
-      <h1 id="heroTitle">بين <span class="w-doc">الوثيقة</span><br>و<span class="w-athar">الأثر</span></h1>
-      <p class="hero-sub">موقع تنقيب حيّ لطالب التاريخ والحضارة والتراث: احفر طبقةً طبقة —
-      درسًا ووثيقةً وخريطةً وخطًّا زمنيًا وامتحانًا — دون أن تغادر الصفحة.</p>
+  <section class="desk-hero" aria-labelledby="heroTitle">
+    <div>
+      <p class="desk-kicker">منضدة المؤرخ</p>
+      <h1 id="heroTitle">بين الوثيقة والأثر</h1>
+      <p class="hero-sub">منضدة عمل لطالب التاريخ والحضارة والتراث والآثار والسياحة والثقافة
+      والدبلوماسية: ملفّك ودرسُك وبرنامجُك وامتحانُك وخريطتُك، كل ملف بمصدره وحالة تحققه
+      واكتماله على وجهه قبل أن تنقر.</p>
       <p class="hero-review">${tag(meta.review_label,'warn')} ${tag('كل فجوة موسومة في مكانها')} ${tag('كل رقم بمصدره')}</p>
     </div>
-    <div class="strata-stack" role="list" aria-label="طبقات الموقع">
-      ${strata.map((s,i)=>`<a class="stratum s${i+1}" role="listitem" href="${s[4]}">
-        <span class="depth">${esc(s[0])}</span><strong>${esc(s[1])}</strong>
-        <small>${esc(s[2])} · ${num(s[3])} ${i===3?'برنامجًا':'موضوعًا'}</small>
-        <span class="go">احفر ←</span></a>`).join('')}
-    </div>
+    <aside class="desk-evidence" aria-label="الأدلة والحالة">
+      <h2>الأدلة والحالة</h2>
+      <ul>
+        <li><strong>${num(st.topics)}</strong> موضوعًا بعمق متفاوت موسوم في صفحته</li>
+        <li><strong>${num(st.exams)}</strong> نموذجًا مولّدًا تدريبيًا مقترحًا — لا أوراق رسمية</li>
+        <li><strong>${num(st.programmes)}</strong> برنامجًا في ${num(st.countries)} دولة وإقليمًا · ${num(st.units)} وحدة</li>
+        <li><strong>${num(st.maps)}</strong> خريطة ببديل نصي وجدول مواضع · معجم ${num(st.glossary)}</li>
+        <li>المحتوى عربي كاملًا؛ واجهات en/fr/es واجهة فقط والمحتوى غير العربي 0٪</li>
+      </ul>
+      <p class="source-note">${esc(meta.status_note)}</p>
+    </aside>
   </section>
 
-  <section class="field-notebook" aria-labelledby="fnTitle">
-    <h2 id="fnTitle">دفتر الميدان — أين تحفر اليوم؟</h2>
-    <p class="fn-note">جملة واحدة توصلك إلى دروس سداسيّك. البرامج المغربية محققة جامعة جامعة من مصادرها الرسمية؛ الموثق والجزئي والمحتاج تحققًا موسوم كلٌّ في صفحته.</p>
+  <section class="desk-context" aria-labelledby="ctxTitle">
+    <h2 id="ctxTitle">سياقي — من أنا وماذا أريد؟</h2>
+    ${ctx?`<p>سياقك المحفوظ على جهازك فقط: <strong>${esc(ctx.label)}</strong>
+      <a class="btn small" href="${esc(ctx.href)}">تابع من سياقي ←</a>
+      <button class="btn ghost small" id="ctxClear" type="button">إلغاء السياق بنقرة</button></p>`
+    :`<p class="fn-note">اختر عدستك مرة واحدة؛ تُحفظ على جهازك فقط وتُلغى بنقرة، ولا تغيّر المحتوى ولا تحبس أحدًا.</p>`}
     <form class="sentence" id="sentenceForm">
-      <span>أنا طالب في</span>
+      <span>أنا طالب مغربي في</span>
       <label class="sr-only" for="uniSel">الجامعة</label>
       <select id="uniSel">${ma.map(p=>`<option value="${esc(p.id)}">${esc(p.institution)}</option>`).join('')}</select>
       <span>في السداسي</span>
@@ -102,103 +105,184 @@ async function homeView(){
       <select id="semSel">${[1,2,3,4,5,6].map(n=>`<option value="S${n}">S${n}</option>`).join('')}</select>
       <button class="btn" type="submit">إلى دروسي ←</button>
     </form>
+    <div class="lens-row" role="group" aria-label="عدسات الدخول">
+      <a class="chip" href="#/world">طالب دولي: برنامجي كما يُدرَّس في بلدي</a>
+      <a class="chip" href="#/search">باحث: بحث بمصطلح أو جامعة</a>
+      <a class="chip" href="#/exams">أستاذ/طالب: نماذج الامتحان التدريبية</a>
+      <a class="chip" href="#/atlas">مهني تراث: خرائط ومواضع</a>
+      <a class="chip" href="#/book">قارئ: الكتاب المجزأ</a>
+      ${compare.length?`<a class="chip" href="#/compare">صينية المقارنة (${num(compare.length)}/4)</a>`:''}
+    </div>
     <form class="quick-sieve" id="quickSieve" role="search">
-      <label class="sr-only" for="qsInput">الغربال: ابحث في كل الطبقات</label>
-      <input id="qsInput" type="search" placeholder="غربل الموقع: ابن خلدون، إكودار، كامبريدج، الأندلس…" autocomplete="off">
-      <button class="btn ghost" type="submit">غربلة</button>
+      <label class="sr-only" for="qsInput">ابحث في المنضدة</label>
+      <input id="qsInput" type="search" placeholder="ابحث: ابن خلدون، andalus، كامبريدج، فلسطين…" autocomplete="off">
+      <button class="btn ghost" type="submit">بحث</button>
     </form>
   </section>
 
-  ${last?`<section class="continue-dig" aria-label="أكمل حفرك">
-    <div><strong>أكمل حفرك من حيث توقفت</strong><p>${esc(last.title)} · أنجزت ${num(done)} درسًا حتى الآن</p></div>
+  ${last?`<section class="continue-dig" aria-label="استئناف">
+    <div><strong>استأنف من حيث توقفت</strong><p>${esc(last.title)} · أنجزت ${num(done)} درسًا</p></div>
     <a class="btn" href="#/topic/${encodeURIComponent(last.id)}">عودة إلى الدرس ←</a></section>`:''}
 
-  <div class="strata-rule" aria-hidden="true"></div>
-  <h2>أربعة مسارات تنقيب</h2>
-  <div class="routes">
-    <a class="route" href="#/morocco"><span class="route-kicker">للطالب المغربي</span><strong>حفرة المغرب</strong>
-      <p>جامعة وسداسي ووحدة، ثم درس كامل وامتحاناته وتصحيحها في الصفحة نفسها.</p>
-      <p class="route-meta">${num(ma.length)} برامج مغربية في البيانات · حالتها موسومة</p></a>
-    <a class="route" href="#/world"><span class="route-kicker">للطالب الدولي</span><strong>قوافل العالم</strong>
-      <p>برامج التاريخ والحضارة والتراث كما تُدرَّس في بلدانها، بمحطاتها ومصادرها.</p>
-      <p class="route-meta">${num(st.programmes)} برنامجًا في ${num(st.countries)} دولة وإقليمًا</p></a>
-    <a class="route" href="#/exams"><span class="route-kicker">ليلة الامتحان</span><strong>اختبار الطبقة</strong>
-      <p>نماذج تدريبية مقترحة بعادية واستدراكية، عناصر إجابة وشبكة تصحيح من 20.</p>
-      <p class="route-meta">${num(st.exams)} نموذجًا · ليست أوراقًا رسمية</p></a>
-    <a class="route" href="#/search"><span class="route-kicker">للباحث والأستاذ</span><strong>الغربال والحاشية</strong>
-      <p>بحث عربي في المواضيع والبرامج والامتحانات والمصطلحات، ووثائق الدرس بحواشيها ومصادرها.</p>
-      <p class="route-meta">معجم ${num(st.glossary)} مصطلحًا · أطلس ${num(st.maps)} خرائط</p></a>
-  </div>
-
-
-  <h2>أبواب المجالات — كل طالب من العالم يجد بغيته</h2>
+  <h2>العمل — أبواب المجالات بحالتها الحقيقية على الباب</h2>
   <div class="routes">
     ${(aud.fields||[]).map(f=>`<a class="route" href="#/search?q=${encodeURIComponent(f.ar)}"><strong>${esc(f.ar)}</strong>
       <p>${esc(f.definition||'')}</p>
-      <p class="route-meta">${num(f.programmes_count||0)} برنامجًا أساسيًا في ${num(f.countries_count||0)} دولة · ${num((f.topic_ids||[]).length)} موضوعًا أساسيًا${f.gap_ar?' · '+esc(f.gap_ar):''}</p></a>`).join('')}
+      <p class="route-meta">${num(f.programmes_count||0)} برنامجًا في المنصة في ${num(f.countries_count||0)} دولة · ${num((f.topic_ids||[]).length)} موضوعًا أساسيًا${f.gap_ar?' · '+esc(f.gap_ar):''}</p></a>`).join('')}
   </div>
-  ${(aud.proposed_topics||[]).length?`<h2>موضوعات مقترحة قيد الإعداد والمراجعة المتخصصة</h2>
-  <p class="source-note">هذه موضوعات مقترحة بمحاورها ومصادرها المرشحة، ليست دروسًا منشورة بعد؛ والمقاصدية منها لا تُعتمد قبل مراجعة أصولية متخصصة موقعة.</p>
+  ${(aud.proposed_topics||[]).length?`<h2>موضوعات مقترحة قيد الإعداد</h2>
+  <p class="source-note">مقترحة بمحاورها ومصادرها المرشحة، ليست دروسًا منشورة. باب المقاصدية مغلق في النسخة العامة حتى مراجعة أصولية موقعة.</p>
   <div class="routes">${aud.proposed_topics.map(t=>`<div class="route"><span class="route-kicker">${esc(t.field||'')}</span>
     <strong>${esc(t.title_ar)}</strong><p class="route-meta">${esc(t.status_ar||'قيد الإعداد والمراجعة المتخصصة')}</p>
-    <p>${(t.axes_ar||[]).slice(0,3).map(esc).join(' · ')}</p>
-    ${(t.candidate_programmes||[]).map(c=>{const u=safeUrl(c.url);return u?`<p class="route-meta"><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(c.name_ar||c.name||'برنامج مرشح')} ↗</a>${c.note_ar?' — '+esc(c.note_ar):''}</p>`:''}).join('')}
-    </div>`).join('')}</div>`:''}
+    <p>${(t.axes_ar||[]).slice(0,3).map(esc).join(' · ')}</p></div>`).join('')}</div>`:''}
 
-  <h2>خريطة الحجم — مداخل مُصفّاة لا قائمة واحدة تختنق</h2>
-  <p class="source-note">كل مدخل يحمّل شريحة واحدة فقط من البيانات (بلدًا أو مجالًا أو درسًا)، فلا يثقل الهاتف كلما كبر المشروع. الأعداد من ملف الوجوه المولّد مع البيانات.</p>
+  <h2>مداخل مُصفّاة — كل مدخل يحمّل شريحة واحدة</h2>
   <div class="routes">
-    <a class="route" href="#/world"><span class="route-kicker">بالبلد</span><strong>${num(facets?facets.countries.length:st.countries)} بلدًا وإقليمًا</strong><p class="route-meta">${num(st.programmes)} برنامجًا · ${num(st.units)} وحدة — اختر بلدًا فتُحمَّل برامجه وحدها</p></a>
-    <a class="route" href="#/topics"><span class="route-kicker">بالمجال والطبقة</span><strong>${num(facets?facets.domains.length:0)} مجالًا موضوعيًا</strong><p class="route-meta">${num(st.topics)} موضوعًا — صفحة 30 في كل مرة</p></a>
-    <a class="route" href="#/exams"><span class="route-kicker">بالدرس</span><strong>${num(st.exams)} نموذج امتحان</strong><p class="route-meta">10 لكل موضوع — شريحة الدرس وحدها عند التصفية</p></a>
+    <a class="route" href="#/world"><span class="route-kicker">بالبلد</span><strong>${num(facets?facets.countries.length:st.countries)} بلدًا وإقليمًا</strong><p class="route-meta">${num(st.programmes)} برنامجًا · ${num(st.units)} وحدة — فلسطين و«إسرائيل (دولة احتلال)» حاضرتان معًا موسومتين</p></a>
+    <a class="route" href="#/topics"><span class="route-kicker">بالمجال</span><strong>${num(facets?facets.domains.length:0)} مجالًا موضوعيًا</strong><p class="route-meta">${num(st.topics)} موضوعًا — 30 في الصفحة</p></a>
+    <a class="route" href="#/exams"><span class="route-kicker">بالدرس</span><strong>${num(st.exams)} نموذجًا مولّدًا تدريبيًا</strong><p class="route-meta">10 لكل موضوع — ليست امتحانات حقيقية بجامعة وسنة</p></a>
     <a class="route" href="#/atlas"><span class="route-kicker">بالمكان</span><strong>${num(st.maps)} خريطة ورسمًا</strong><p class="route-meta">مفتاح وبديل نصي وجدول مواضع لكل خريطة</p></a>
-    <a class="route" href="#/search"><span class="route-kicker">بالسؤال</span><strong>الغربال بأنواعه</strong><p class="route-meta">بحث مُجزّأ بالنوع: موضوع/برنامج/امتحان/مصطلح/خريطة</p></a>
-    <a class="route" href="#/glossary"><span class="route-kicker">بالمصطلح</span><strong>${num(st.glossary)} مصطلحًا</strong><p class="route-meta">بأصله ولغته وسياقه — 40 في الصفحة</p></a>
+    <a class="route" href="#/book"><span class="route-kicker">بالقراءة</span><strong>الكتاب المجزأ</strong><p class="route-meta">فصول بمراسٍ ثابتة وتنزيل حقيقي ملفًا على جهازك</p></a>
+    <a class="route" href="#/glossary"><span class="route-kicker">بالمصطلح</span><strong>${num(st.glossary)} مصطلحًا</strong><p class="route-meta">بأصله ولغته وسياقه</p></a>
   </div>
-
-  <h2>سجلّ الموقع — الأعداد بمصدرها</h2>
-  <div class="ledger" role="table" aria-label="أعداد المنصة ومصدرها">
-    ${[[st.topics,'موضوعًا ببطاقة مرجعية متفاوتة العمق — الموجز منها موسوم في صفحته'],
-       [st.exams,'نموذج امتحان تدريبي مقترح بعناصر إجابة وشبكة تصحيح'],
-       [st.programmes,`برنامجًا جامعيًا في ${num(st.countries)} دولة وإقليمًا، و${num(st.units)} وحدة`],
-       [st.maps,'خرائط بمواضع وإحداثيات ووصف علاقات'],
-       [st.glossary,'مصطلحًا في المعجم بسياقه وأصله'],
-       [st.historical,'منهجًا تاريخيًا لتدريس التاريخ عبر العصور']]
-      .map(r=>`<div class="ledger-row"><span class="ledger-num">${num(r[0])}</span><p>${esc(r[1])}</p></div>`).join('')}
-  </div>
-  <p class="source-note">المصدر: ملف <code>meta.json</code> المولّد في ${esc(meta.generated)} من بيانات المنصة نفسها. ${esc(meta.status_note)}</p>
-  `,'سطح الموقع','home');
+  `,'منضدة المؤرخ','home');
   $('#sentenceForm').addEventListener('submit',e=>{
     e.preventDefault();
-    location.hash=`#/morocco/${encodeURIComponent($('#uniSel').value)}/${$('#semSel').value}`;
+    const id=$('#uniSel').value,sem=$('#semSel').value;
+    const label=$('#uniSel').selectedOptions[0].textContent+' — '+sem;
+    store.set('ctx',{label,href:`#/morocco/${encodeURIComponent(id)}/${sem}`});
+    location.hash=`#/morocco/${encodeURIComponent(id)}/${sem}`;
   });
+  const cc=$('#ctxClear');
+  if(cc)cc.addEventListener('click',()=>{store.set('ctx',null);homeView();});
   $('#quickSieve').addEventListener('submit',e=>{
     e.preventDefault();
     location.hash='#/search?q='+encodeURIComponent($('#qsInput').value.trim());
   });
 }
 
-/* ================= حفرة المغرب ================= */
+/* صينية المقارنة: حتى أربعة ملفات */
+function compareToggle(kind,id,title){
+  let c=store.get('compare',[]);
+  const key=kind+':'+id;
+  if(c.some(x=>x.key===key))c=c.filter(x=>x.key!==key);
+  else if(c.length<4)c=[...c,{key,kind,id,title}];
+  store.set('compare',c);return c;
+}
+async function compareView(){
+  const c=store.get('compare',[]);
+  const cards=[];
+  for(const x of c){
+    try{
+      if(x.kind==='programme'){
+        const p=await load('programme-'+x.id+'.json');
+        cards.push(`<article class="route"><span class="route-kicker">برنامج · ${esc(p.country_ar||'')}</span>
+          <strong>${esc(p.institution)}</strong>
+          <p>${esc(p.degree_ar||p.label||'')}</p>
+          <p class="route-meta">الحالة: ${esc(p.status_ar||'غير مذكورة')} · المصدر: ${esc(p.source_type_ar||'غير محدد')} ·
+          اللغة: ${esc(p.language_ar||'غير مذكورة')} · سنة الدليل: ${esc(p.catalogue_year_ar||'غير مذكورة')} ·
+          ${num(p.unit_count)} وحدة</p>
+          <p><a class="btn ghost small" href="#/programme/${encodeURIComponent(x.id)}">افتح الملف</a>
+          <button class="btn ghost small" type="button" data-uncompare="${esc(x.key)}">أزل من الصينية</button></p></article>`);
+      }else{
+        const t=await load('topic-'+x.id+'.json');
+        cards.push(`<article class="route"><span class="route-kicker">موضوع · ${esc(t.domain||'')}</span>
+          <strong>${esc(t.title)}</strong>
+          <p class="route-meta">العمق: ${esc(t.handout_level_ar||'بطاقة مرجعية')} · المراجعة: ${esc(t.review_status_ar||'قيد المراجعة')}</p>
+          <p><a class="btn ghost small" href="#/topic/${encodeURIComponent(x.id)}">افتح الملف</a>
+          <button class="btn ghost small" type="button" data-uncompare="${esc(x.key)}">أزل من الصينية</button></p></article>`);
+      }
+    }catch(e){cards.push(`<article class="route"><strong>${esc(x.title)}</strong><p class="route-meta">تعذّر تحميل هذا الملف الآن.</p></article>`)}
+  }
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← المقارنة</p>
+  <h1>صينية المقارنة</h1>
+  <p class="lede">حتى أربعة ملفات جنبًا إلى جنب بحالتها ومصدرها؛ المقارنة لا تسطّح الاعتمادات والسنوات واللغات — كل ملف كما هو في بلده.</p></div>
+  ${cards.length?`<div class="routes">${cards.join('')}</div>`
+    :'<p class="empty">الصينية فارغة. أضف برنامجًا أو موضوعًا من صفحته بزر «أضف إلى المقارنة».</p>'}
+  `,'صينية المقارنة','compare');
+  $$('[data-uncompare]').forEach(b=>b.addEventListener('click',()=>{
+    const [kind,id]=b.dataset.uncompare.split(/:(.+)/).filter(Boolean);
+    compareToggle(kind,id,'');compareView();
+  }));
+}
+
+/* الكتاب المجزأ: فصول بمراسٍ، أسهم وسحب وبحث واستئناف وتنزيل حقيقي */
+async function bookView(chapterId){
+  const topics=await load('topics-index.json');
+  if(!chapterId){
+    const pos=store.get('book-pos',null);
+    setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← الكتاب</p>
+    <h1>كتاب بين الوثيقة والأثر</h1>
+    <p class="lede">كتاب مجزأ بفصول ذات مراسٍ ثابتة؛ اقرأ هنا أو نزّل فصلًا أو الكتاب كاملًا ملفًا حقيقيًا على جهازك (لا مشاركة).</p>
+    <p><a class="btn" href="book/bayna-book.md" download>تنزيل الكتاب كاملًا Markdown</a>
+    ${pos?`<a class="btn ghost" href="#/book/${encodeURIComponent(pos)}">استأنف من آخر فصل</a>`:''}</p>
+    <form class="sieve-row" id="bookSearch" role="search">
+      <label class="sr-only" for="bq">ابحث في فصول الكتاب</label>
+      <input id="bq" type="search" placeholder="ابحث في عناوين الفصول ومجالاتها…">
+      <button class="btn ghost" type="submit">بحث</button>
+    </form></div>
+    <div class="finds" id="bookList">${topics.map((t,i)=>`<a class="find" href="#/book/${encodeURIComponent(t.id)}">
+      <span class="find-code">فصل ${num(i+1)} · ${esc(t.domain)}</span><strong>${esc(t.title)}</strong>
+      <span class="tag-row">${tag(num(t.word_count)+' كلمة')}</span></a>`).join('')}</div>
+    `,'الكتاب المجزأ','book');
+    $('#bookSearch').addEventListener('submit',e=>{
+      e.preventDefault();const q=norm($('#bq').value);
+      $$('#bookList .find').forEach(el=>{el.style.display=norm(el.textContent).includes(q)?'':'none'});
+    });
+    return;
+  }
+  const idx=topics.findIndex(t=>t.id===chapterId);
+  const t=await load('topic-'+chapterId+'.json');
+  store.set('book-pos',chapterId);
+  const ch=t.course_handout||{};
+  const prev=idx>0?topics[idx-1]:null,next=idx>=0&&idx<topics.length-1?topics[idx+1]:null;
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← <a href="#/book">الكتاب</a> ← فصل ${num(idx+1)}</p>
+  <h1>${esc(t.title)}</h1>
+  <div class="tag-row">${tag(t.domain||'')}${tag(t.review_status_ar||'قيد المراجعة التخصصية')}</div>
+  <p class="lesson-actions">
+    ${prev?`<a class="btn ghost small" href="#/book/${encodeURIComponent(prev.id)}">→ الفصل السابق</a>`:''}
+    ${next?`<a class="btn ghost small" href="#/book/${encodeURIComponent(next.id)}">الفصل التالي ←</a>`:''}
+    <a class="btn small" href="book/${encodeURIComponent(chapterId)}.md" download>تنزيل هذا الفصل</a>
+    <button class="btn ghost small" type="button" data-print="1">طباعة</button></p></div>
+  <article class="book-chapter" id="bookChapter">
+    ${(ch.intro||'').split(/\n\s*\n/).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')}
+    ${(ch.chapters||[]).map(c=>`<h2>${esc(c.title||'')}</h2>${String(c.body||'').split(/\n\s*\n/).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')}`).join('')}
+  </article>
+  <p class="lesson-actions">
+    ${prev?`<a class="btn ghost small" href="#/book/${encodeURIComponent(prev.id)}">→ الفصل السابق</a>`:''}
+    ${next?`<a class="btn ghost small" href="#/book/${encodeURIComponent(next.id)}">الفصل التالي ←</a>`:''}</p>
+  `,t.title,'book');
+  let tx=null;const el=$('#bookChapter');
+  el.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+  el.addEventListener('touchend',e=>{
+    if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;
+    if(Math.abs(dx)<60)return;
+    if(dx>0&&next)location.hash='#/book/'+encodeURIComponent(next.id);
+    if(dx<0&&prev)location.hash='#/book/'+encodeURIComponent(prev.id);
+  },{passive:true});
+}
+
+/* ================= المغرب ================= */
 async function moroccoView(progId,sem){
   const ma=await load('programmes-ma.json').catch(()=>[]);
   if(!progId){
-    setView(`<div class="view-head"><p class="crumb"><a href="#/">السطح</a> ← المغرب</p>
-    <h1>حفرة المغرب</h1>
-    <p class="lede">اختر جامعتك ثم سداسيّك: وحداته طبقات، وكل وحدة باب إلى درسها الكامل وامتحاناتها.</p>
+    setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← المغرب</p>
+    <h1>المغرب</h1>
+    <p class="lede">اختر جامعتك ثم سداسيّك: وكل وحدة باب إلى درسها الكامل وامتحاناتها.</p>
     <div class="notice"><p><strong>صدق البيانات:</strong> هندسة الإجازة الحالية 42 وحدة (7×6): الفصول الأربعة الأولى جذع وطني مشترك «التاريخ والتراث» (وثيقة أبريل 2023)، والتمايز الجامعي في مسار S5/S6. كل برنامج موسوم بحالة تحققه وروابط مصادره الرسمية؛ ما لم يثبت علنًا موسوم «جزئي» أو «يحتاج تحققًا». لا نسبة تغطية مضللة هنا.</p></div></div>
     <div class="finds">${ma.map(p=>`<a class="find" href="#/morocco/${encodeURIComponent(p.id)}">
       <span class="find-code">${esc(p.city||p.country_ar||'')}</span><strong>${esc(p.institution)}</strong>
       <p>${esc(p.degree_ar||p.label||'')}</p>
       <span class="tag-row">${statusTag(p.status_ar)}${tag(num(p.unit_count)+' وحدة')}${p.city?tag(p.city):gapTag('المدينة غير مذكورة')}</span></a>`).join('')}</div>
-    `,'حفرة المغرب','morocco');return;
+    `,'المغرب','morocco');return;
   }
   const p=await load('programme-'+progId+'.json');
   const semesters=p.semesters||[];
   const focus=sem?semesters.find(s=>s.label===sem):null;
   const shown=focus?[focus]:semesters;
-  setView(`<div class="view-head"><p class="crumb"><a href="#/">السطح</a> ← <a href="#/morocco">المغرب</a> ← ${esc(p.institution)}</p>
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← <a href="#/morocco">المغرب</a> ← ${esc(p.institution)}</p>
   <h1>${esc(p.institution)}</h1>
-  <p class="lede">${esc(p.degree_ar||p.label||'')} — وحدات كل سداسي طبقة، والنقر على وحدة يفتح درسها الكامل داخل المنصة.</p>
+  <p class="lede">${esc(p.degree_ar||p.label||'')} — النقر على وحدة يفتح درسها الكامل داخل المنصة.</p>
   <div class="tag-row">${statusTag(p.status_ar)}${tag('لغة التدريس: '+(p.language_ar||'غير مذكورة في المصدر'))}${tag('سنة الدليل: '+(p.catalogue_year_ar||'غير مذكورة'))}
   ${(p.urls||[]).length?tag('روابط مصدر: '+p.urls.length,'ok'):gapTag('لا رابط مصدر رسمي بعد')}</div>
   <div class="filters" role="group" aria-label="اختيار السداسي">
@@ -220,7 +304,7 @@ async function moroccoView(progId,sem){
   `,p.institution,'morocco');
 }
 
-/* ================= قوافل العالم ================= */
+/* ================= برامج العالم ================= */
 async function worldView(params){
   const facets=await load('facets.json');
   const country=params.get('c')||'';
@@ -236,36 +320,36 @@ async function worldView(params){
     const shard=await load('search-programme.json').catch(()=>[]);
     const hits=shard.filter(it=>q.split(' ').every(t=>norm(it.t+' '+(it.a||'')+' '+(it.s||'')).includes(t)));
     list=hits.map(it=>({id:it.u.replace('#/programme/',''),institution:it.t,country_ar:'',degree_ar:it.a||'',unit_count:0,status_ar:'',language_ar:''}));
-    totalNote=`غربلة في شريحة البرامج وحدها: ${num(list.length)} نتيجة.`;
+    totalNote=`بحث في شريحة البرامج وحدها: ${num(list.length)} نتيجة.`;
   }
   const pages=Math.max(1,Math.ceil(list.length/per));
   const slice=list.slice((page-1)*per,page*per);
   const shownCountries=q&&!country?facets.countries.filter(c=>norm(c.name_ar).includes(q)):facets.countries;
-  setView(`<div class="view-head"><p class="crumb"><a href="#/">السطح</a> ← العالم</p>
-  <h1>قوافل العالم</h1>
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← العالم</p>
+  <h1>برامج العالم</h1>
   <p class="lede">كل برنامج كما يُدرَّس في بلده وبنيته ولغته، لا بإطار مغربي. فلسطين و«إسرائيل (دولة احتلال)» حاضرتان معًا؛ لا استبعاد في فضاء المعرفة.</p>
   <form class="sieve-row" id="worldSearch" role="search" style="margin-top:1rem">
     <label class="sr-only" for="wq">ابحث عن جامعة أو بلد أو شهادة</label>
     <input id="wq" type="search" value="${esc(qRaw)}" placeholder="جامعة، بلد، شهادة… مثال: كامبريدج، اليابان، تراث">
-    <button class="btn" type="submit">غربلة</button>
+    <button class="btn" type="submit">بحث</button>
   </form>
   <p class="source-note">${num(facets.countries.length)} بلدًا وإقليمًا · ${num(facets.stats.programmes)} برنامجًا · ${num(facets.stats.units)} وحدة. اختر بلدًا فتُحمَّل شريحته وحدها؛ ${totalNote}</p>
   <div class="country-cloud" aria-label="البلدان">
     <a class="chip" href="#/world" aria-pressed="${!country}">كل البلدان (${num(facets.countries.length)})</a>
     ${shownCountries.map(c=>`<a class="chip" href="#/world?c=${encodeURIComponent(c.name_ar)}" aria-pressed="${country===c.name_ar}">${esc(c.name_ar)} · ${num(c.programmes)}</a>`).join('')}
   </div>
-  ${country||q?`<p class="source-note">يُعرض ${num(slice.length)} من ${num(list.length)} برنامجًا — الصفحة ${num(page)} من ${num(pages)}.</p>`:'<p class="source-note">اختر بلدًا أعلاه أو غربل باسم جامعة؛ لا تُعرض آلاف البطاقات دفعة واحدة.</p>'}
+  ${country||q?`<p class="source-note">يُعرض ${num(slice.length)} من ${num(list.length)} برنامجًا — الصفحة ${num(page)} من ${num(pages)}.</p>`:'<p class="source-note">اختر بلدًا أعلاه أو ابحث باسم جامعة؛ لا تُعرض آلاف البطاقات دفعة واحدة.</p>'}
   </div>
   <div class="finds">${slice.map(p=>`<a class="find" href="#/programme/${encodeURIComponent(p.id)}">
     <span class="find-code">${esc(p.country_ar||country)}${p.city?' · '+esc(p.city):''}</span>
     <strong>${esc(p.institution)}</strong>
     <p>${esc(p.degree_ar||p.label||'')}${p.institution_original?` <span dir="auto">(${esc(p.institution_original)})</span>`:''}</p>
-    <span class="tag-row">${p.status_ar?statusTag(p.status_ar):''}${p.unit_count?tag(num(p.unit_count)+' وحدة'):''}${tag(p.language_ar||'اللغة غير مذكورة')}</span></a>`).join('')||(country||q?'<p class="empty">لا برنامج يطابق غربلتك. جرّب اسمًا آخر أو بلدًا آخر.</p>':'')}</div>
+    <span class="tag-row">${p.status_ar?statusTag(p.status_ar):''}${p.unit_count?tag(num(p.unit_count)+' وحدة'):''}${tag(p.language_ar||'اللغة غير مذكورة')}</span></a>`).join('')||(country||q?'<p class="empty">لا برنامج يطابق ابحثتك. جرّب اسمًا آخر أو بلدًا آخر.</p>':'')}</div>
   <nav class="pager" aria-label="صفحات البرامج">
     ${page>1?`<a class="btn ghost small" href="#/world?c=${encodeURIComponent(country)}&q=${encodeURIComponent(qRaw)}&p=${page-1}">السابق</a>`:''}
     ${list.length?`<span>صفحة ${num(page)} / ${num(pages)}</span>`:''}
     ${page<pages?`<a class="btn ghost small" href="#/world?c=${encodeURIComponent(country)}&q=${encodeURIComponent(qRaw)}&p=${page+1}">التالي</a>`:''}
-  </nav>`,'قوافل العالم','world');
+  </nav>`,'برامج العالم','world');
   $('#worldSearch').addEventListener('submit',e=>{
     e.preventDefault();location.hash='#/world?q='+encodeURIComponent($('#wq').value.trim());
   });
@@ -274,18 +358,19 @@ async function worldView(params){
 async function programmeView(id){
   const p=await load('programme-'+id+'.json');
   const urls=[...new Set([...(p.urls||[]),p.url].filter(Boolean))].map(safeUrl).filter(Boolean);
-  setView(`<div class="view-head"><p class="crumb"><a href="#/">السطح</a> ← <a href="#/world">العالم</a> ← ${esc(p.country_ar||'')}</p>
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← <a href="#/world">العالم</a> ← ${esc(p.country_ar||'')}</p>
   <h1>${esc(p.institution)}</h1>
-  <p class="lede">${esc(p.degree_ar||p.label||'')} — كما يُدرَّس في ${esc(p.country_ar||'بلده')}، بمحطاته الأصلية.</p>
+  <p class="lede">${esc(p.degree_ar||p.label||'')} — كما يُدرَّس في ${esc(p.country_ar||'بلده')}، ببنيته الأصلية.</p>
   <div class="tag-row">${statusTag(p.status_ar)}${tag('المصدر: '+(p.source_type_ar||'غير محدد النوع'))}
   ${tag('لغة التدريس: '+(p.language_ar||'غير مذكورة في المصدر'))}${tag('سنة الدليل: '+(p.catalogue_year_ar||'غير مذكورة'))}
-  ${tag(num(p.unit_count)+' وحدة')}${p.partial?gapTag('برنامج جزئي'):''}</div>
+  ${tag(num(p.unit_count)+' وحدة')}${p.partial?gapTag('برنامج جزئي'):''}${tag('اكتمال البيانات: '+num(Math.min(100,(p.unit_count?40:0)+((p.urls||[]).length?25:0)+(p.catalogue_year_ar&&!/غير/.test(p.catalogue_year_ar)?15:0)+(p.language_ar&&!/غير/.test(p.language_ar)?10:0)+(p.partial?0:10)))+'٪')}</div>
+  <p class="lesson-actions"><button class="btn ghost small" id="cmpProg" type="button">أضف إلى صينية المقارنة (حتى 4)</button></p>
   ${p.structure_notes_ar?`<div class="notice"><p>${esc(p.structure_notes_ar)}</p></div>`:''}
   ${p.assessment_style_ar?`<p><strong>أسلوب التقويم:</strong> ${esc(p.assessment_style_ar)}</p>`:''}
   ${urls.length?`<p><strong>مصادر البرنامج:</strong> ${urls.map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">رابط المصدر ${num(i+1)} ↗</a>`).join(' · ')}</p>`
     :`<div class="notice gap"><p>فجوة: لا رابط مصدر لهذا البرنامج في البيانات الحالية؛ حالته موسومة أعلاه ولا يُدّعى توثيقه.</p></div>`}
   </div>
-  <h2>مسار القافلة — الفصول محطات</h2>
+  <h2>بنية البرنامج — الفصول والوحدات</h2>
   <div class="itinerary">${(p.semesters||[]).map(s=>`
     <section class="station"><h3>${esc(s.label)} <small>· ${num((s.units||[]).length)} وحدات</small></h3>
     <ul class="units">${(s.units||[]).map(u=>{
@@ -296,6 +381,7 @@ async function programmeView(id){
   <p class="lesson-actions"><button class="btn ghost" id="dlProg" type="button">تنزيل البرنامج Markdown</button>
   <button class="btn ghost" type="button" data-print="1">طباعة</button></p>
   `,p.institution,'world');
+  const cp=$('#cmpProg');if(cp)cp.addEventListener('click',()=>{compareToggle('programme',p.id,p.institution);cp.textContent='في الصينية — افتح المقارنة من الأقسام';});
   $('#dlProg').addEventListener('click',()=>{
     const md='# '+p.institution+'\n\n'+(p.degree_ar||'')+' — '+(p.country_ar||'')+'\nالحالة: '+(p.status_ar||'')+'\n\n'+
       (p.semesters||[]).map(s=>'## '+s.label+'\n'+(s.units||[]).map(u=>'- '+(u.name||'')+(u.code?' ('+u.code+')':'')).join('\n')).join('\n\n');
@@ -308,7 +394,7 @@ function download(name,text){
   a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
 
-/* ================= اللقى والدروس ================= */
+/* ================= المواضيع والدروس ================= */
 async function topicsView(params){
   const facets=await load('facets.json').catch(()=>null);
   const d=params.get('d')||'';
@@ -326,9 +412,9 @@ async function topicsView(params){
   }
   const list=all;
   const domains=facets?facets.domains.map(x=>x.name):[];
-  setView(`<div class="view-head"><p class="crumb"><a href="#/">السطح</a> ← المواضيع</p>
-  <h1>اللقى والدروس</h1>
-  <p class="lede">${num(total)} موضوعًا${d?' في مجال «'+esc(d)+'»':''}، كلٌّ بطاقة لقى مربوطة بخيط: مجالها وعمقها وعدد نماذج امتحانها على وجهها، بلا تجميل.</p>
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← المواضيع</p>
+  <h1>المواضيع والدروس</h1>
+  <p class="lede">${num(total)} موضوعًا${d?' في مجال «'+esc(d)+'»':''}، كلٌّ ملف على وجهه: مجاله وعمقها وعدد نماذج امتحانها على وجهها، بلا تجميل.</p>
   <div class="filters" aria-label="تصفية بالمجال">
     <a class="chip" href="#/topics" aria-pressed="${!d}">كل المجالات</a>
     ${domains.map(x=>`<a class="chip" href="#/topics?d=${encodeURIComponent(x)}" aria-pressed="${d===x}">${esc(x)}</a>`).join('')}
@@ -344,7 +430,7 @@ async function topicsView(params){
     ${page>1?`<a class="btn ghost small" href="#/topics?d=${encodeURIComponent(d)}&p=${page-1}">السابق</a>`:''}
     <span>صفحة ${num(page)} / ${num(pages)}</span>
     ${page<pages?`<a class="btn ghost small" href="#/topics?d=${encodeURIComponent(d)}&p=${page+1}">التالي</a>`:''}
-  </nav>`,'اللقى والدروس','topics');
+  </nav>`,'المواضيع والدروس','topics');
 }
 
 function dateLabel(k){
@@ -363,9 +449,9 @@ async function topicView(id){
   const sections=[
     ['goals','ماذا ستتقن؟'],['axes','المحاور'],['explain','الشرح'],['witnesses','الوثائق والشواهد'],
     ['map','الخريطة'],['timeline','الخط الزمني'],['terms','المصطلحات'],['summary','الخلاصة'],
-    ['selftest','الغربلة الذاتية'],['exams','اختبار الطبقة'],['cards','بطاقات اللقى']
+    ['selftest','اختبار ذاتي'],['exams','نماذج الامتحان'],['cards','بطاقات المراجعة']
   ];
-  setView(`<div class="view-head"><p class="crumb"><a href="#/">السطح</a> ← <a href="#/topics">اللقى والدروس</a> ← ${esc(t.domain||'')}</p>
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← <a href="#/topics">المواضيع والدروس</a> ← ${esc(t.domain||'')}</p>
   <h1>${esc(t.title)}</h1>
   <div class="tag-row">${tag(t.handout_level_ar||'بطاقة مرجعية')}${tag(num(words)+' كلمة شرح')}
   ${words<350?gapTag('بطاقة موجزة دون 350 كلمة — تُستكمل'):''}
@@ -385,7 +471,7 @@ async function topicView(id){
       <h2>حاشية المخطوط</h2>
       <nav aria-label="أقسام الدرس">${sections.map(s=>`<a href="#sec-${s[0]}"><span class="dot" aria-hidden="true"></span>${s[1]}</a>`).join('')}</nav>
       <div class="margin-box">
-        <p><strong>حالة الطبقة:</strong> ${esc(t.review_status_ar||'قيد المراجعة التخصصية')}</p>
+        <p><strong>حالة الملف:</strong> ${esc(t.review_status_ar||'قيد المراجعة التخصصية')}</p>
         <p><strong>العمق الحالي:</strong> ${num(words)} كلمة شرح في ${num((ch.chapters||[]).length)} فصول.</p>
         ${words<700?'<p>'+gapTag('عمق دون درس مقرر كامل — ملخص مراجعة')+'</p>':''}
         ${(t.aliases||[]).length?`<p><strong>أسماء أخرى:</strong> ${t.aliases.map(esc).join(' · ')}</p>`:''}
@@ -448,7 +534,7 @@ async function topicView(id){
         ${sa.summary?`<div class="prose"><p>${esc(sa.summary)}</p></div>`:'<div class="notice gap"><p>فجوة: الخلاصة غير مكتوبة بعد.</p></div>'}
       </section>
 
-      <section id="sec-selftest"><h2><span class="sec-no">٩</span>الغربلة الذاتية</h2>
+      <section id="sec-selftest"><h2><span class="sec-no">٩</span>اختبار ذاتي</h2>
         <p class="source-note">أجب في ذهنك أو على ورقة، ثم اكشف عناصر الإجابة وقارن.</p>
         ${self.length?`<div class="selftest">${self.map((s,i)=>`<div class="st-item">
           <p class="st-q">${num(i+1)}. ${esc(s.q||'سؤال غير مكتوب — فجوة')}</p>
@@ -459,14 +545,14 @@ async function topicView(id){
         :'<div class="notice gap"><p>فجوة: لا اختبار ذاتي لهذا الدرس بعد.</p></div>'}
       </section>
 
-      <section id="sec-exams"><h2><span class="sec-no">١٠</span>اختبار الطبقة — نماذج هذا الدرس</h2>
+      <section id="sec-exams"><h2><span class="sec-no">١٠</span>نماذج الامتحان — نماذج هذا الدرس</h2>
         ${myExams.length?`<div class="exam-links">${myExams.map((e,i)=>`<a class="exam-link" href="#/exam/${encodeURIComponent(e.id)}">
           <span class="exam-no">${num(i+1)}</span><span><strong>${esc(e.title)}</strong>
           <small>${esc(e.model_format||'')} · ${esc(e.duration||'')} · عناصر إجابة ${num(e.answer_words)} كلمة · نموذج مقترح لا ورقة رسمية</small></span></a>`).join('')}</div>`
           :'<div class="notice gap"><p>فجوة: لا نماذج امتحان مرتبطة بهذا الدرس بعد.</p></div>'}
       </section>
 
-      <section id="sec-cards"><h2><span class="sec-no">١١</span>بطاقات اللقى — مراجعة سريعة</h2>
+      <section id="sec-cards"><h2><span class="sec-no">١١</span>بطاقات المراجعة — مراجعة سريعة</h2>
         <div id="flashHost"></div>
       </section>
     </div>
@@ -517,7 +603,7 @@ function renderFlash(host,cards,emptyMsg){
   draw();
 }
 
-/* ================= اختبار الطبقة ================= */
+/* ================= نماذج الامتحان ================= */
 async function examsView(params){
   const topics=await load('topics-index.json');
   const tid=params.get('t')||'';
@@ -534,8 +620,8 @@ async function examsView(params){
     list=await load('exams-page-'+Math.min(page,pages)+'.json').catch(()=>[]);
   }
   const slice=list;
-  setView(`<div class="view-head"><p class="crumb"><a href="#/">السطح</a> ← الامتحانات</p>
-  <h1>اختبار الطبقة</h1>
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← الامتحانات</p>
+  <h1>نماذج الامتحان</h1>
   <p class="lede">${num(total)} نموذجًا تدريبيًا مقترحًا — عادية واستدراكية — بعناصر إجابة وشبكة تصحيح مجموعها 20. ليست أوراقًا رسمية ولا تصحيحًا رسميًا، وكل نموذج يقول ذلك على وجهه.</p>
   <form class="sieve-row" id="examFilter" style="margin-top:1rem">
     <label for="examTopic" style="align-self:center">الدرس:</label>
@@ -551,7 +637,7 @@ async function examsView(params){
     ${page>1?`<a class="btn ghost small" href="#/exams?t=${encodeURIComponent(tid)}&p=${page-1}">السابق</a>`:''}
     <span>صفحة ${num(page)} / ${num(pages)}</span>
     ${page<pages?`<a class="btn ghost small" href="#/exams?t=${encodeURIComponent(tid)}&p=${page+1}">التالي</a>`:''}
-  </nav>`,'اختبار الطبقة','exams');
+  </nav>`,'نماذج الامتحان','exams');
   $('#examFilter').addEventListener('submit',e=>{
     e.preventDefault();location.hash='#/exams?t='+encodeURIComponent($('#examTopic').value);
   });
@@ -562,7 +648,7 @@ async function examView(id){
   const va=e.verified_answer||{};
   const grid=e.correction_grid||[];
   const total=grid.reduce((s,g)=>s+(+g.points||0),0);
-  setView(`<div class="view-head"><p class="crumb"><a href="#/">السطح</a> ← <a href="#/exams">اختبار الطبقة</a>${e.topic_id?` ← <a href="#/topic/${encodeURIComponent(e.topic_id)}">${esc(e.module_title||e.module||'الدرس')}</a>`:''}</p>
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← <a href="#/exams">نماذج الامتحان</a>${e.topic_id?` ← <a href="#/topic/${encodeURIComponent(e.topic_id)}">${esc(e.module_title||e.module||'الدرس')}</a>`:''}</p>
   <h1>${esc(e.title)}</h1>
   <div class="tag-row">${tag(e.exam_kind||'نموذج مقترح','warn')}${e.semester?tag('السداسي '+e.semester):''}
   ${e.session_type?tag(e.session_type+' — مقترحة لا رسمية'):''}${tag(e.format||e.model_format||'')}
@@ -621,7 +707,7 @@ async function examView(id){
 /* ================= الأطلس ================= */
 async function atlasView(){
   const maps=await load('maps-index.json');
-  setView(`<div class="view-head"><p class="crumb"><a href="#/">السطح</a> ← الأطلس</p>
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← الأطلس</p>
   <h1>الأطلس</h1>
   <p class="lede">${num(maps.length)} خرائط، كلٌّ بمفتاحها ومواضعها بإحداثياتها ووصف علاقاتها ومصدرها ودرجة ثقتها. الحدود المهشّرة تقريبية ولا تُقرأ مساحية.</p></div>
   <div class="finds">${maps.map(m=>`<a class="find" href="#/map/${encodeURIComponent(m.id)}">
@@ -633,7 +719,7 @@ async function atlasView(){
 async function mapView(id){
   const m=await load('map-'+id+'.json').catch(()=>null);
   if(!m)throw new Error('خريطة غير موجودة: '+id);
-  setView(`<div class="view-head"><p class="crumb"><a href="#/">السطح</a> ← <a href="#/atlas">الأطلس</a></p>
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← <a href="#/atlas">الأطلس</a></p>
   <h1>${esc(m.title)}</h1><p class="lede">${esc(m.era||'')}</p>
   <div class="tag-row">${tag(num((m.places||[]).length)+' موضعًا')}${(m.regions||[]).map(r=>tag(r)).join('')}</div></div>
   <div class="map-frame">
@@ -663,22 +749,22 @@ async function glossaryView(params){
   const page=Math.max(1,parseInt(params.get('p')||'1',10)),per=40;
   const pages=Math.max(1,Math.ceil(list.length/per));
   const slice=list.slice((page-1)*per,page*per);
-  setView(`<div class="view-head"><p class="crumb"><a href="#/">السطح</a> ← المعجم</p>
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← المعجم</p>
   <h1>المعجم</h1>
   <p class="lede">${num(g.length)} مصطلحًا بتعريفه وسياقه وأصله في لغته. ما لم يثبت أصله موسوم «يحتاج تحققًا» ولا يُخترع له أصل.</p>
   <form class="sieve-row" id="glossSearch" role="search" style="margin-top:1rem">
     <label class="sr-only" for="gq">ابحث في المعجم</label>
     <input id="gq" type="search" value="${esc(q)}" placeholder="مصطلح بالعربية أو أصله… مثال: مفارقة، anachronisme، إكودار">
-    <button class="btn" type="submit">غربلة</button>
+    <button class="btn" type="submit">بحث</button>
   </form>
   <p class="source-note">يُعرض ${num(slice.length)} من ${num(list.length)} مصطلحًا — الصفحة ${num(page)} من ${num(pages)}، بلا اقتطاع صامت.</p>
-  <div class="lesson-actions"><button class="btn ghost" id="glossCards" type="button">راجعها بطاقات لقى</button>
+  <div class="lesson-actions"><button class="btn ghost" id="glossCards" type="button">راجعها بطاقات مراجعة</button>
   <button class="btn ghost" id="dlGloss" type="button">تنزيل المعجم Markdown</button></div>
   <div id="glossFlash"></div></div>
   <div class="terms">${slice.map(x=>`<article class="term"><strong>${esc(x.term)}</strong>
     <p>${esc(x.def)}</p>
     <p class="source-note">${x.original?`الأصل: <span dir="auto">${esc(x.original)}</span> (${esc(x.language||'لغة غير مذكورة')})`:'الأصل: يحتاج تحققًا — فجوة'}
-    ${x.context?' · '+esc(x.context):''}</p></article>`).join('')||'<p class="empty">لا مصطلح يطابق غربلتك.</p>'}</div>
+    ${x.context?' · '+esc(x.context):''}</p></article>`).join('')||'<p class="empty">لا مصطلح يطابق ابحثتك.</p>'}</div>
   <nav class="pager" aria-label="صفحات المعجم">
     ${page>1?`<a class="btn ghost small" href="#/glossary?q=${encodeURIComponent(q)}&p=${page-1}">السابق</a>`:''}
     <span>صفحة ${num(page)} / ${num(pages)}</span>
@@ -699,7 +785,7 @@ async function glossaryView(params){
 /* ================= عمق التدريس ================= */
 async function pedagogyView(){
   const h=(await load('historical.json')).slice().sort((a,b)=>(b.year_start||0)-(a.year_start||0));
-  setView(`<div class="view-head"><p class="crumb"><a href="#/">السطح</a> ← تاريخ التدريس</p>
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← تاريخ التدريس</p>
   <h1>عمق التدريس</h1>
   <p class="lede">كيف دُرّس التاريخ نفسه عبر العصور: كلما نزلت في الصفحة نزلت في الزمن، من مناهج اليوم إلى دواوين التدوين الأولى. ${num(h.length)} منهجًا تاريخيًا بمصدره وحالته.</p></div>
   <div class="deep-timeline">${h.map(x=>`<article class="deep-stop">
@@ -715,7 +801,7 @@ async function pedagogyView(){
   `,'عمق التدريس','pedagogy');
 }
 
-/* ================= الغربال ================= */
+/* ================= البحث ================= */
 function highlight(text,nq){
   const words=nq.split(' ').filter(w=>w.length>1);
   let out=esc(text);
@@ -733,11 +819,15 @@ async function searchView(params){
     body=`<div class="notice"><p>غربال بحرف واحد يُغرقك بآلاف النتائج؛ اكتب حرفين على الأقل أو كلمة أدق.</p></div>`;
   }else if(q){
     const kind=params.get('k')||'';
-    const manifest=await load('search-manifest.json').catch(()=>null);
-    const idx=manifest?(await Promise.all(manifest.kinds
-      .filter(m=>!kind||m.slug===kind)
-      .map(m=>load('search-'+m.slug+'.json').catch(()=>[])))).flat()
-      :await load('search.json');
+    const firstTerm=(nq.split(' ')[0]||'').replace(/^ال(?=.{3,})/,'');
+    const pman=await load('search-prefix-manifest.json').catch(()=>null);
+    let idx=[];
+    if(pman){
+      const keys=Object.keys(pman.prefixes).filter(k=>firstTerm.startsWith(k))
+        .sort((a,b)=>b.length-a.length);
+      if(keys.length)idx=await load(pman.prefixes[keys[0]].file).catch(()=>[]);
+    }else idx=await load('search.json');
+    if(kind)idx=idx.filter(it=>it.k===kind);
     const terms=nq.split(' ').filter(Boolean);
     const scored=[];
     for(const it of idx){
@@ -754,32 +844,32 @@ async function searchView(params){
     const groups={};
     scored.forEach(({it,score})=>{(groups[it.k]=groups[it.k]||[]).push({it,score})});
     const order=Object.keys(groups).sort((a,b)=>Math.max(...groups[b].map(x=>x.score))-Math.max(...groups[a].map(x=>x.score)));
-    body=`<p class="source-note">غربلة «${esc(q)}»: ${num(scored.length)} نتيجة في المواضيع والامتحانات والبرامج والخرائط والمصطلحات والمناهج التاريخية.
-      أجساد البطاقات الكاملة ومصادر الخرائط ليست مفهرسة بعد — نطاق البحث معلن كما هو.${scored.length>500?' النتائج كثيرة جدًا؛ ضيّق الغربلة بكلمة إضافية أو اسم جامعة أو بلد.':''}</p>`+
+    body=`<p class="source-note">بحث «${esc(q)}»: ${num(scored.length)} نتيجة في المواضيع والامتحانات والبرامج والخرائط والمصطلحات والمناهج التاريخية.
+      أجساد البطاقات الكاملة ومصادر الخرائط ليست مفهرسة بعد — نطاق البحث معلن كما هو.${scored.length>500?' النتائج كثيرة جدًا؛ ضيّق البحث بكلمة إضافية أو اسم جامعة أو بلد.':''}</p>`+
       (scored.length?order.filter(k=>groups[k]).map(k=>`<section class="result-group">
         <h2>${esc(k)} (${num(groups[k].length)})</h2>
         <div class="result-list">${groups[k].slice(0,25).map(({it})=>`<a class="result" href="${esc(it.u)}">
           <strong>${highlight(it.t,nq)}</strong><small>${esc((it.a||'').trim())}</small></a>`).join('')}</div>
-        ${groups[k].length>25?`<p class="source-note">و${num(groups[k].length-25)} نتيجة أخرى في هذه المجموعة — ضيّق غربلتك بكلمة إضافية.</p>`:''}
+        ${groups[k].length>25?`<p class="source-note">و${num(groups[k].length-25)} نتيجة أخرى في هذه المجموعة — ضيّق ابحثتك بكلمة إضافية.</p>`:''}
       </section>`).join('')
       :`<div class="notice gap"><p>لا نتيجة لـ«${esc(q)}» في الفهرس الحالي. قد تكون فجوة بيانات (جامعة أو اسم غير مسجل بعد) لا خطأ منك؛ جرّب صيغة أخرى أو الأصل الأجنبي.</p></div>`)+
-      `<div class="sieve-box"><h2>غربلة أعمق: أسماء الوحدات</h2>
+      `<div class="sieve-box"><h2>بحث أعمق: أسماء الوحدات</h2>
         <p>فهرس أسماء وحدات الجامعات ملف إضافي كبير (نحو 2.5MB قبل الضغط)؛ لا يُحمَّل إلا بطلبك صراحة، احترامًا لبيانات هاتفك.</p>
-        <button class="btn ghost" id="unitsBtn" type="button">حمّل فهرس الوحدات واغربل فيه</button>
+        <button class="btn ghost" id="unitsBtn" type="button">حمّل فهرس الوحدات واابحث فيه</button>
         <div id="unitsOut" style="margin-top:1rem"></div></div>`;
   }
-  setView(`<div class="view-head"><p class="crumb"><a href="#/">السطح</a> ← البحث</p>
-  <h1>الغربال</h1>
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← البحث</p>
+  <h1>البحث</h1>
   <p class="lede">بحث عربي يفهم التشكيل والهمزات والتاء المربوطة: «ابن خلدون» و«إكودار» و«كامبريدج» و«Cambridge» كلها تصل.</p>
   <form class="sieve-box" id="sieveForm" role="search">
     <div class="sieve-row">
-      <label class="sr-only" for="sq">كلمة الغربلة</label>
-      <input id="sq" type="search" value="${esc(q)}" placeholder="ماذا تبحث عنه في الطبقات؟" autocomplete="off">
-      <button class="btn" type="submit">غربلة</button>
+      <label class="sr-only" for="sq">كلمة البحث</label>
+      <input id="sq" type="search" value="${esc(q)}" placeholder="ماذا تبحث عنه؟" autocomplete="off">
+      <button class="btn" type="submit">بحث</button>
     </div>
     <p class="source-note" style="margin:.6rem 0 0">أمثلة:
       ${['ابن خلدون','إكودار','امتحان الأندلس','كامبريدج','الخرائطية'].map(x=>`<a href="#/search?q=${encodeURIComponent(x)}">${x}</a>`).join(' · ')}</p>
-  </form></div>${body}`,'الغربال','search');
+  </form></div>${body}`,'البحث','search');
   $('#sieveForm').addEventListener('submit',e=>{
     e.preventDefault();location.hash='#/search?q='+encodeURIComponent($('#sq').value.trim());
   });
@@ -799,29 +889,29 @@ async function searchView(params){
   });
 }
 
-/* ================= عمق حفري ================= */
+/* ================= تقدّمي ================= */
 async function progressView(){
   const [topics,gloss]=await Promise.all([load('topics-index.json'),load('glossary.json')]);
   const done=doneTopics();
   const pct=topics.length?Math.round(done.length/topics.length*100):0;
   const last=store.get('last',null);
-  setView(`<div class="view-head"><p class="crumb"><a href="#/">السطح</a> ← تقدّمي</p>
-  <h1>عمق حفري</h1>
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← تقدّمي</p>
+  <h1>تقدّمي</h1>
   <p class="lede">تقدّمك محفوظ في متصفحك فقط، لا يغادر جهازك. صدّره نسخة احتياطية أو استورده على جهاز آخر.</p></div>
   <div class="stat-grid">
     <div class="stat-box"><span class="num">${num(done.length)} / ${num(topics.length)}</span><p>درسًا أنجزتَه من مواضيع المنصة</p></div>
-    <div class="stat-box"><span class="num">${num(pct)}٪</span><p>عمق حفرك في طبقات المواضيع</p></div>
+    <div class="stat-box"><span class="num">${num(pct)}٪</span><p>نسبة إنجازك في مواضيع المنصة</p></div>
     <div class="stat-box"><span class="num">${num(gloss.length)}</span><p>مصطلحًا في المعجم لبطاقات مراجعتك</p></div>
   </div>
   <div class="depth-meter" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="نسبة الدروس المنجزة"><i style="width:${pct}%"></i></div>
-  ${last?`<section class="continue-dig"><div><strong>آخر طبقة فتحتها</strong><p>${esc(last.title)}</p></div>
+  ${last?`<section class="continue-dig"><div><strong>آخر درس فتحته</strong><p>${esc(last.title)}</p></div>
     <a class="btn" href="#/topic/${encodeURIComponent(last.id)}">أكمل من هناك ←</a></section>`:''}
   <h2 style="margin-top:1.8rem">دروس أنجزتها</h2>
   ${done.length?`<div class="finds">${topics.filter(t=>done.includes(t.id)).map(t=>`<a class="find" href="#/topic/${encodeURIComponent(t.id)}">
     <span class="find-code">${esc(t.domain)}</span><strong>${esc(t.title)}</strong>
     <span class="tag-row"><span class="done-mark">✓ منجز</span>${tag(num(t.exam_count)+' نماذج امتحان')}</span></a>`).join('')}</div>`
-    :'<p class="empty">لم تُعلّم درسًا منجزًا بعد. ابدأ من <a href="#/morocco">حفرة المغرب</a> أو <a href="#/topics">اللقى والدروس</a>.</p>'}
-  <h2 style="margin-top:1.8rem">بطاقات لقى من المعجم</h2>
+    :'<p class="empty">لم تُعلّم درسًا منجزًا بعد. ابدأ من <a href="#/morocco">المغرب</a> أو <a href="#/topics">المواضيع والدروس</a>.</p>'}
+  <h2 style="margin-top:1.8rem">بطاقات مراجعة من المعجم</h2>
   <div id="progFlash"></div>
   <h2 style="margin-top:1.8rem">نسخة تقدّمك</h2>
   <div class="lesson-actions">
@@ -830,7 +920,7 @@ async function progressView(){
     <button class="btn ghost" id="resetBtn" type="button">تصفير التقدّم</button>
   </div>
   <p class="source-note" id="progMsg" role="status"></p>
-  `,'عمق حفري','progress');
+  `,'تقدّمي','progress');
   renderFlash($('#progFlash'),gloss.slice(0,80).map(x=>({k:'مصطلح',f:x.term,b:x.def})),'لا بطاقات.');
   $('#exportBtn').addEventListener('click',()=>download('bayna-progress.json',
     JSON.stringify({done:doneTopics(),last:store.get('last',null)},null,2)));
@@ -848,7 +938,7 @@ async function progressView(){
   });
 }
 
-/* ================= الموجّه والبوصلة ================= */
+/* ================= الموجّه والأقسام ================= */
 async function route(){
   const raw=location.hash.replace(/^#\/?/,'');
   const [path,qs]=raw.split('?');
@@ -871,10 +961,12 @@ async function route(){
       case 'pedagogy':return await pedagogyView();
       case 'search':return await searchView(params);
       case 'progress':return await progressView();
+      case 'book':return await bookView(parts[1]);
+      case 'compare':return await compareView();
       default:
-        setView(`<div class="view-head"><h1>طبقة غير موجودة</h1>
-        <p class="lede">هذا المسار لا يقود إلى طبقة معروفة في الموقع.</p>
-        <p><a class="btn" href="#/">عودة إلى السطح</a></p></div>`,'غير موجود','home');
+        setView(`<div class="view-head"><h1>قسم غير موجود</h1>
+        <p class="lede">هذا المسار لا يقود إلى قسم معروف في المنضدة.</p>
+        <p><a class="btn" href="#/">عودة إلى المنضدة</a></p></div>`,'غير موجود','home');
     }
   }catch(e){fail(e)}
 }
@@ -893,7 +985,7 @@ window.addEventListener('hashchange',()=>{
   lastHash=location.hash;route();
 });
 
-/* البوصلة */
+/* لوحة الأقسام */
 const layer=$('#compassLayer'),compassBtn=$('#compassBtn');
 let lastFocus=null;
 function openCompass(){

@@ -1,16 +1,40 @@
-const CACHE="bw-v3-round3-2026-12-30";
-const CORE=["./","./index.html","./styles.css","./app.js","./icon.svg","./manifest.webmanifest","./data/meta.json","./i18n/i18n.js","./i18n/languages-registry.json","./i18n/ui-ar.json","./i18n/ui-en.json","./i18n/ui-fr.json","./i18n/ui-es.json"];
-self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));});
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
+/* منضدة المؤرخ — عامل خدمة: غلاف مثبت، مهلة شبكة، سقف ذاكرة، لا مواد خاصة. */
+const CACHE="bw-desk-v5-2026-12-30";
+const CORE=["./","./index.html","./offline.html","./styles.css","./app.js","./theme-init.js",
+ "./icon.svg","./manifest.webmanifest","./data/meta.json","./i18n/i18n.js",
+ "./i18n/languages-registry.json","./i18n/ui-ar.json"];
+const MAX_ENTRIES=220;
+self.addEventListener("install",e=>{e.waitUntil(
+  caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));});
+self.addEventListener("activate",e=>{e.waitUntil(
+  caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k))))
+  .then(()=>self.clients.claim()));});
+async function trim(cache){
+  const keys=await cache.keys();
+  const core=new Set(CORE.map(u=>new URL(u,location.href).href));
+  const extra=keys.filter(r=>!core.has(r.url));
+  for(let i=0;i<extra.length-MAX_ENTRIES;i++)await cache.delete(extra[i]);
+}
 self.addEventListener("fetch",e=>{
   if(e.request.method!=="GET")return;
-  e.respondWith(caches.match(e.request).then(hit=>{
-    const net=fetch(e.request).then(r=>{
-      if(r.ok&&new URL(e.request.url).origin===location.origin){
-        const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));
-      }
+  const url=new URL(e.request.url);
+  if(url.origin!==location.origin)return;
+  e.respondWith((async()=>{
+    const cache=await caches.open(CACHE);
+    const hit=await cache.match(e.request);
+    const net=fetch(e.request).then(async r=>{
+      if(r.ok){await cache.put(e.request,r.clone());trim(cache);}
       return r;
-    }).catch(()=>hit);
-    return hit||net;
-  }));
+    });
+    if(hit){
+      /* مهلة: الذاكرة تخدم فورًا والشبكة تحدّث في الخلفية */
+      net.catch(()=>{});
+      return hit;
+    }
+    try{return await Promise.race([net,new Promise((_,rej)=>setTimeout(rej,8000))]);}
+    catch(err){
+      if(e.request.mode==="navigate")return (await cache.match("./offline.html"))||Response.error();
+      throw err;
+    }
+  })());
 });
