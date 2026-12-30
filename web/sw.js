@@ -1,32 +1,16 @@
-const CACHE = "bayna-public-3f62a670b23c";
-const ASSETS = [
-  "./",
-  "./index.html",
-  "./styles.css",
-  "./app.js",
-  "./manifest.webmanifest",
-  "./icon.svg",
-  "./data/bundle.json", "./i18n/ar.json", "./i18n/locales.json", "./maps/ancient-north-africa.svg", "./maps/islamic-west-emirates.svg", "./maps/saadian-morocco.svg", "./maps/morocco-19c-pressures.svg", "./maps/morocco-resistance-1912-1956.svg"
-];
-
-self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
-});
-
-self.addEventListener("activate", (e) => {
-  e.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener("fetch", (e) => {
-  if (e.request.method !== "GET" || new URL(e.request.url).origin !== self.location.origin) return;
-  e.respondWith(fetch(e.request).then((res) => {
-    if (res.ok) {
-      const clone = res.clone();
-      e.waitUntil(caches.open(CACHE).then((c) => c.put(e.request, clone)));
-    }
-    return res;
-  }).catch(() => caches.match(e.request)));
+const CACHE="bw-v2-2026-12-30";
+const CORE=["./","./index.html","./styles.css","./app.js","./icon.svg","./manifest.webmanifest","./data/index.json"];
+self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));});
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
+self.addEventListener("fetch",e=>{
+  if(e.request.method!=="GET")return;
+  e.respondWith(caches.match(e.request).then(hit=>{
+    const net=fetch(e.request).then(r=>{
+      if(r.ok&&new URL(e.request.url).origin===location.origin){
+        const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));
+      }
+      return r;
+    }).catch(()=>hit);
+    return hit||net;
+  }));
 });
