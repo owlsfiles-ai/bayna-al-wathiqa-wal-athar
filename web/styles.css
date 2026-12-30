@@ -540,3 +540,12 @@ html,body{overflow-x:clip}
 .s1{background:linear-gradient(90deg,#9c6c2c,#8a5f27)}
 
 @media (forced-colors:active){*{forced-color-adjust:auto} a,button{border:1px solid ButtonText}}
+
+.tier-banner{margin:0;padding:.55rem 1rem;background:var(--ochre-bright,#d99a3d);color:#1d2a33;font-weight:600;text-align:center}
+[dir="ltr"] .hero h1,[dir="ltr"] body{text-align:left}
+
+/* round3 scale/i18n fixes */
+.sign-brand strong{overflow:hidden;text-overflow:ellipsis}
+.tool-belt a span{font-size:.68rem;line-height:1.15;text-align:center}
+[dir="ltr"] .hero-sub,[dir="ltr"] .lede{text-align:left}
+.country-cloud{max-height:46vh;overflow:auto;padding:.4rem;border:1px dashed var(--line,#c9b896);border-radius:14px}

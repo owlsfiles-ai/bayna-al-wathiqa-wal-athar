@@ -1,0 +1,116 @@
+{
+  "default_locale": "ar",
+  "note": "Arabic is currently active; additional locales will be populated after the Arabic edition is complete. In every locale, university module original_name remains in its source language while UI and study content translate.",
+  "locales": [
+    {
+      "code": "ar",
+      "dir": "rtl",
+      "label_ar": "العربية",
+      "native_name": "العربية",
+      "ready": true,
+      "tier": "professional"
+    },
+    {
+      "code": "es",
+      "dir": "ltr",
+      "label_ar": "الإسبانية",
+      "native_name": "Español",
+      "ready": false,
+      "tier": null
+    },
+    {
+      "code": "de",
+      "dir": "ltr",
+      "label_ar": "الألمانية",
+      "native_name": "Deutsch",
+      "ready": false,
+      "tier": null
+    },
+    {
+      "code": "en",
+      "dir": "ltr",
+      "label_ar": "الإنجليزية",
+      "native_name": "English",
+      "ready": false,
+      "tier": null
+    },
+    {
+      "code": "id",
+      "dir": "ltr",
+      "label_ar": "الإندونيسية",
+      "native_name": "Bahasa Indonesia",
+      "ready": false,
+      "tier": null
+    },
+    {
+      "code": "it",
+      "dir": "ltr",
+      "label_ar": "الإيطالية",
+      "native_name": "Italiano",
+      "ready": false,
+      "tier": null
+    },
+    {
+      "code": "pt",
+      "dir": "ltr",
+      "label_ar": "البرتغالية",
+      "native_name": "Português",
+      "ready": false,
+      "tier": null
+    },
+    {
+      "code": "tr",
+      "dir": "ltr",
+      "label_ar": "التركية",
+      "native_name": "Türkçe",
+      "ready": false,
+      "tier": null
+    },
+    {
+      "code": "ru",
+      "dir": "ltr",
+      "label_ar": "الروسية",
+      "native_name": "Русский",
+      "ready": false,
+      "tier": null
+    },
+    {
+      "code": "zh",
+      "dir": "ltr",
+      "label_ar": "الصينية",
+      "native_name": "中文",
+      "ready": false,
+      "tier": null
+    },
+    {
+      "code": "fr",
+      "dir": "ltr",
+      "label_ar": "الفرنسية",
+      "native_name": "Français",
+      "ready": false,
+      "tier": null
+    },
+    {
+      "code": "ko",
+      "dir": "ltr",
+      "label_ar": "الكورية",
+      "native_name": "한국어",
+      "ready": false,
+      "tier": null
+    },
+    {
+      "code": "ja",
+      "dir": "ltr",
+      "label_ar": "اليابانية",
+      "native_name": "日本語",
+      "ready": false,
+      "tier": null
+    }
+  ],
+  "tiers": {
+    "professional": "ترجمة احترافية مراجعة",
+    "good": "ترجمة جيدة",
+    "weak": "ترجمة آلية قد ترد فيها أخطاء"
+  },
+  "weak_tier_banner_ar": "ترجمة آلية قد ترد فيها أخطاء"
+}

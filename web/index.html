@@ -17,9 +17,6 @@
 /* ضبط المسارات: عند الدمج في staging/web اجعلها './data/' و'./' — انظر README */
 window.BW_CONFIG={dataBase:'./data/',assetBase:'./'};
 (function(){try{
-  var q=new URLSearchParams(location.search);
-  if(q.get('data'))window.BW_CONFIG.dataBase=q.get('data');
-  if(q.get('assets'))window.BW_CONFIG.assetBase=q.get('assets');
   var t=localStorage.getItem('bw2-theme');if(t)document.documentElement.dataset.theme=t;
   var f=localStorage.getItem('bw2-font');if(f)document.documentElement.dataset.font=f;
   var s=document.createElement('style');
@@ -28,10 +25,11 @@ window.BW_CONFIG={dataBase:'./data/',assetBase:'./'};
   document.head.appendChild(s);
 }catch(e){}})();
 </script>
+<script src="theme-init.js"></script>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+<a class="skip" href="#main" data-i18n="skip_to_content">تخطَّ إلى المحتوى</a>
 
 <!-- علامة الموقع: ليست ترويسة، بل لوحة موقع تنقيب عائمة -->
 <div class="site-sign">
@@ -42,7 +40,7 @@ window.BW_CONFIG={dataBase:'./data/',assetBase:'./'};
       <path d="M4 28c7-3 13 2 20 0s11-2 16 0v7c-5-2-9 1-16 0S11 31 4 34z" class="sm-c"/>
       <circle cx="33" cy="13" r="4.5" class="sm-sun"/>
     </svg>
-    <span><strong>بين الوثيقة والأثر</strong><small id="signNote">موقع قيد التنقيب والمراجعة التخصصية</small></span>
+    <span><strong data-i18n="app_name">بين الوثيقة والأثر</strong><small id="signNote" data-i18n="app_tagline">موقع قيد التنقيب والمراجعة التخصصية</small></span>
   </a>
   <div class="sign-tools">
     <a class="tool-btn" href="#/search" aria-label="الغربال — البحث">
@@ -54,30 +52,30 @@ window.BW_CONFIG={dataBase:'./data/',assetBase:'./'};
         <path d="M12 4l2.2 5.8L20 12l-5.8 2.2L12 20l-2.2-5.8L4 12l5.8-2.2z" class="compass-star"/>
         <circle cx="12" cy="12" r="1.6" class="compass-dot"/>
       </svg>
-      <span>البوصلة</span>
+      <span data-i18n="nav_compass">البوصلة</span>
     </button>
   </div>
 </div>
 
 <!-- رفّ أدوات الحفر: شريط جانبي على الشاشات الواسعة -->
 <nav class="tool-rail" aria-label="أدوات الحفر — المسارات">
-  <a href="#/" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8c4-2 7 1 11 0s5-1 7 0M3 13c4-2 7 1 11 0s5-1 7 0M3 18c4-2 7 1 11 0s5-1 7 0"/></svg><span>السطح</span></a>
-  <a href="#/morocco" data-nav="morocco"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l6 6M17 3l4 4-8.5 8.5a2.1 2.1 0 0 1-3-3zM5 15l4 4"/></svg><span>حفرة المغرب</span></a>
-  <a href="#/world" data-nav="world"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.3 3.9 5.2 3.9 8.5s-1.3 6.2-3.9 8.5c-2.6-2.3-3.9-5.2-3.9-8.5s1.3-6.2 3.9-8.5z"/></svg><span>قوافل العالم</span></a>
-  <a href="#/topics" data-nav="topics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h13v16H5zM8.5 8h6M8.5 12h6M8.5 16h4"/></svg><span>اللقى والدروس</span></a>
-  <a href="#/exams" data-nav="exams"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2.2L12 21l-3-2.2L6 21zM9 8h6M9 12h6"/></svg><span>اختبار الطبقة</span></a>
-  <a href="#/atlas" data-nav="atlas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14"/></svg><span>الأطلس</span></a>
-  <a href="#/glossary" data-nav="glossary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h11v16H7zM7 4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2M10 8h5M10 12h5"/></svg><span>المعجم</span></a>
-  <a href="#/pedagogy" data-nav="pedagogy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M12 7H6M12 12h7M12 17H7"/></svg><span>عمق التدريس</span></a>
-  <a href="#/progress" data-nav="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V9M12 20V4M19 20v-8"/></svg><span>عمق حفري</span></a>
+  <a href="#/" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8c4-2 7 1 11 0s5-1 7 0M3 13c4-2 7 1 11 0s5-1 7 0M3 18c4-2 7 1 11 0s5-1 7 0"/></svg><span data-i18n="nav_surface">السطح</span></a>
+  <a href="#/morocco" data-nav="morocco"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l6 6M17 3l4 4-8.5 8.5a2.1 2.1 0 0 1-3-3zM5 15l4 4"/></svg><span data-i18n="nav_morocco">حفرة المغرب</span></a>
+  <a href="#/world" data-nav="world"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.3 3.9 5.2 3.9 8.5s-1.3 6.2-3.9 8.5c-2.6-2.3-3.9-5.2-3.9-8.5s1.3-6.2 3.9-8.5z"/></svg><span data-i18n="nav_world">قوافل العالم</span></a>
+  <a href="#/topics" data-nav="topics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h13v16H5zM8.5 8h6M8.5 12h6M8.5 16h4"/></svg><span data-i18n="nav_topics">اللقى والدروس</span></a>
+  <a href="#/exams" data-nav="exams"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2.2L12 21l-3-2.2L6 21zM9 8h6M9 12h6"/></svg><span data-i18n="nav_exams">اختبار الطبقة</span></a>
+  <a href="#/atlas" data-nav="atlas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14"/></svg><span data-i18n="nav_atlas">الأطلس</span></a>
+  <a href="#/glossary" data-nav="glossary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h11v16H7zM7 4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2M10 8h5M10 12h5"/></svg><span data-i18n="nav_glossary">المعجم</span></a>
+  <a href="#/pedagogy" data-nav="pedagogy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M12 7H6M12 12h7M12 17H7"/></svg><span data-i18n="nav_pedagogy">عمق التدريس</span></a>
+  <a href="#/progress" data-nav="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V9M12 20V4M19 20v-8"/></svg><span data-i18n="nav_progress">عمق حفري</span></a>
 </nav>
 
 <!-- خريطة الموقع: طبقة البوصلة -->
 <div class="compass-layer" id="compassLayer" role="dialog" aria-modal="true" aria-labelledby="compassTitle" hidden>
   <div class="compass-sheet">
     <div class="compass-head">
-      <h2 id="compassTitle">خريطة الموقع</h2>
-      <p>كل مسار يبدأ من هنا؛ اختر وجهتك أو عد إلى سطح الحفر.</p>
+      <h2 id="compassTitle" data-i18n="nav_site_map">خريطة الموقع</h2>
+      <p data-i18n="nav_site_map_desc">كل مسار يبدأ من هنا؛ اختر وجهتك أو عد إلى سطح الحفر.</p>
       <button class="tool-btn" id="compassClose" type="button" aria-label="إغلاق خريطة الموقع">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
@@ -86,26 +84,28 @@ window.BW_CONFIG={dataBase:'./data/',assetBase:'./'};
       <path d="M50 50 C30 35 18 30 8 22M50 50 C65 32 78 28 92 20M50 50 C32 62 20 72 10 84M50 50 C68 64 80 74 90 86M50 50 L50 12M50 50 L14 52M50 50 L86 52M50 50 L50 90"/>
     </svg>
     <nav class="compass-routes" aria-label="مسارات الموقع">
-      <a href="#/morocco"><strong>حفرة المغرب</strong><small>جامعة ← سداسي ← وحدة ← درس وامتحان</small></a>
-      <a href="#/world"><strong>قوافل العالم</strong><small>كل برنامج كما يُدرَّس في بلده</small></a>
-      <a href="#/topics"><strong>اللقى والدروس</strong><small>مواضيع بحسب الطبقة والمجال</small></a>
-      <a href="#/exams"><strong>اختبار الطبقة</strong><small>نماذج مقترحة بشبكة تصحيح</small></a>
-      <a href="#/atlas"><strong>الأطلس</strong><small>خرائط ومواضع وعلاقات</small></a>
-      <a href="#/glossary"><strong>المعجم</strong><small>مصطلحات وبطاقات لقى</small></a>
-      <a href="#/pedagogy"><strong>عمق التدريس</strong><small>كيف دُرّس التاريخ عبر العصور</small></a>
-      <a href="#/progress"><strong>عمق حفري</strong><small>تقدّمك وبطاقات مراجعتك</small></a>
-      <a href="#/search" class="compass-center"><strong>الغربال</strong><small>ابحث في كل الطبقات</small></a>
+      <a href="#/morocco"><strong data-i18n="nav_morocco">حفرة المغرب</strong><small data-i18n="card_morocco_desc">جامعة ← سداسي ← وحدة ← درس وامتحان</small></a>
+      <a href="#/world"><strong data-i18n="nav_world">قوافل العالم</strong><small data-i18n="card_world_desc">كل برنامج كما يُدرَّس في بلده</small></a>
+      <a href="#/topics"><strong data-i18n="nav_topics">اللقى والدروس</strong><small data-i18n="card_topics_desc">مواضيع بحسب الطبقة والمجال</small></a>
+      <a href="#/exams"><strong data-i18n="nav_exams">اختبار الطبقة</strong><small data-i18n="card_exams_desc">نماذج مقترحة بشبكة تصحيح</small></a>
+      <a href="#/atlas"><strong data-i18n="nav_atlas">الأطلس</strong><small data-i18n="card_atlas_desc">خرائط ومواضع وعلاقات</small></a>
+      <a href="#/glossary"><strong data-i18n="nav_glossary">المعجم</strong><small data-i18n="card_glossary_desc">مصطلحات وبطاقات لقى</small></a>
+      <a href="#/pedagogy"><strong data-i18n="nav_pedagogy">عمق التدريس</strong><small data-i18n="card_pedagogy_desc">كيف دُرّس التاريخ عبر العصور</small></a>
+      <a href="#/progress"><strong data-i18n="nav_progress">عمق حفري</strong><small data-i18n="card_progress_desc">تقدّمك وبطاقات مراجعتك</small></a>
+      <a href="#/search" class="compass-center"><strong data-i18n="nav_sieve">الغربال</strong><small data-i18n="search_heading">ابحث في كل الطبقات</small></a>
     </nav>
     <div class="compass-prefs">
       <button type="button" id="themeBtn" class="pref-btn">المظهر: <b id="themeState">تلقائي</b></button>
       <button type="button" id="fontBtn" class="pref-btn">حجم الخط: <b id="fontState">عادي</b></button>
-      <button type="button" id="printBtn" class="pref-btn">طباعة الصفحة</button>
+      <button type="button" id="printBtn" class="pref-btn" data-i18n="print_page">طباعة الصفحة</button>
+      <label class="pref-btn" for="langSel"><span data-i18n="language">اللغة:</span> <select id="langSel" aria-label="اللغة"></select></label>
     </div>
   </div>
 </div>
 
+<p class="tier-banner" id="tierBanner" data-i18n-tier-banner hidden></p>
 <main id="main" tabindex="-1">
-  <div id="view" aria-busy="true"><p class="loading">جارٍ كشف الطبقة الأولى…</p></div>
+  <div id="view" aria-busy="true"><p class="loading" data-i18n="loading_first_layer">جارٍ كشف الطبقة الأولى…</p></div>
 </main>
 
 <footer class="colophon">
@@ -121,15 +121,16 @@ window.BW_CONFIG={dataBase:'./data/',assetBase:'./'};
 </footer>
 
 <nav class="tool-belt" aria-label="حزام الأدوات">
-  <a href="#/" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8c4-2 7 1 11 0s5-1 7 0M3 13c4-2 7 1 11 0s5-1 7 0M3 18c4-2 7 1 11 0s5-1 7 0"/></svg><span>السطح</span></a>
-  <a href="#/morocco" data-nav="morocco"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l6 6M17 3l4 4-8.5 8.5a2.1 2.1 0 0 1-3-3zM5 15l4 4"/></svg><span>المغرب</span></a>
-  <a href="#/world" data-nav="world"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.3 3.9 5.2 3.9 8.5s-1.3 6.2-3.9 8.5c-2.6-2.3-3.9-5.2-3.9-8.5s1.3-6.2 3.9-8.5z"/></svg><span>العالم</span></a>
-  <a href="#/exams" data-nav="exams"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2.2L12 21l-3-2.2L6 21zM9 8h6M9 12h6"/></svg><span>امتحان</span></a>
-  <a href="#/search" data-nav="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6M10.5 7.5v6"/></svg><span>غربال</span></a>
+  <a href="#/" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8c4-2 7 1 11 0s5-1 7 0M3 13c4-2 7 1 11 0s5-1 7 0M3 18c4-2 7 1 11 0s5-1 7 0"/></svg><span data-i18n="nav_surface">السطح</span></a>
+  <a href="#/morocco" data-nav="morocco"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l6 6M17 3l4 4-8.5 8.5a2.1 2.1 0 0 1-3-3zM5 15l4 4"/></svg><span data-i18n="nav_morocco">المغرب</span></a>
+  <a href="#/world" data-nav="world"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.3 3.9 5.2 3.9 8.5s-1.3 6.2-3.9 8.5c-2.6-2.3-3.9-5.2-3.9-8.5s1.3-6.2 3.9-8.5z"/></svg><span data-i18n="nav_world">العالم</span></a>
+  <a href="#/exams" data-nav="exams"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2.2L12 21l-3-2.2L6 21zM9 8h6M9 12h6"/></svg><span data-i18n="nav_exams">امتحان</span></a>
+  <a href="#/search" data-nav="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6M10.5 7.5v6"/></svg><span data-i18n="nav_sieve">غربال</span></a>
 </nav>
 
 <p class="sr-only" id="announcer" aria-live="polite"></p>
 <noscript><p class="noscript">هذا الموقع تفاعلي ويحتاج JavaScript لكشف طبقاته من بياناته.</p></noscript>
+<script src="i18n/i18n.js" defer></script>
 <script src="app.js" defer></script>
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http')&&!window.Capacitor&&!window.__TAURI__){addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));}</script>
 </body>
