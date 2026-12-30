@@ -1,8 +1,10 @@
-/* منضدة المؤرخ — عامل خدمة: غلاف مثبت، مهلة شبكة، سقف ذاكرة، لا مواد خاصة. */
-const CACHE="bw-desk-v5-2026-12-30";
+/* الفهرس الحي — عامل خدمة: غلاف مثبت، مهلة شبكة، سقف ذاكرة، لا مواد خاصة. */
+const CACHE="bw-index-v6-2026-12-30";
 const CORE=["./","./index.html","./offline.html","./styles.css","./app.js","./theme-init.js",
  "./icon.svg","./manifest.webmanifest","./data/meta.json","./i18n/i18n.js",
- "./i18n/languages-registry.json","./i18n/ui-ar.json"];
+ "./i18n/languages-registry.json","./i18n/ui-ar.json",
+ "./fonts/NotoSansArabic-Regular.woff2","./fonts/NotoKufiArabic-Bold.woff2","./search-page.js",
+ "./topics/","./morocco/","./world/","./exams/","./atlas/","./search/"];
 const MAX_ENTRIES=220;
 self.addEventListener("install",e=>{e.waitUntil(
   caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));});

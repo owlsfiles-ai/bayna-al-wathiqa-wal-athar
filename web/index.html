@@ -6,88 +6,88 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#1d2a33">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#FAFAF7">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111312">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>بين الوثيقة والأثر — منضدة المؤرخ</title>
-<meta name="description" content="منضدة عمل لطالب التاريخ والحضارة والتراث: دروس وبرامج جامعات العالم كما تُدرَّس في بلدانها ونماذج امتحان تدريبية وخرائط ومعجم، كل ملف بمصدره وحالة تحققه. نسخة أولى قيد المراجعة التخصصية.">
+<title>بين الوثيقة والأثر — الفهرس الحي</title>
+<meta name="description" content="فهرس حي لطالب التاريخ والحضارة والتراث: دروس وبرامج جامعات العالم كما تُدرَّس في بلدانها ونماذج امتحان تدريبية وخرائط ومعجم، كل ملف بمصدره وحالة تحققه. نسخة أولى قيد المراجعة التخصصية.">
 <meta name="color-scheme" content="light dark">
 <script src="theme-init.js"></script>
+<link rel="preload" href="fonts/NotoSansArabic-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/NotoKufiArabic-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <a class="skip" href="#main" data-i18n="skip_to_content">تخطَّ إلى المحتوى</a>
 
-<!-- ترويسة المنضدة -->
-<div class="site-sign">
-  <a class="sign-brand" href="#/" aria-label="بين الوثيقة والأثر — منضدة المؤرخ">
+<!-- ترويسة واحدة: علامة وتنقل رئيس وبحث ومظهر ولوحة أوامر -->
+<header class="site-sign">
+  <a class="sign-brand" href="#/" aria-label="بين الوثيقة والأثر — الفهرس الحي">
     <svg viewBox="0 0 44 44" aria-hidden="true" focusable="false" class="sign-mark">
-      <path d="M4 10c7-3 13 2 20 0s11-2 16 0v6c-5-2-9 1-16 0S11 13 4 16z" class="sm-a"/>
-      <path d="M4 19c7-3 13 2 20 0s11-2 16 0v6c-5-2-9 1-16 0S11 22 4 25z" class="sm-b"/>
-      <path d="M4 28c7-3 13 2 20 0s11-2 16 0v7c-5-2-9 1-16 0S11 31 4 34z" class="sm-c"/>
-      <circle cx="33" cy="13" r="4.5" class="sm-sun"/>
+      <path d="M6 8h24l8 8v20H6z" fill="none" stroke="var(--ink)" stroke-width="2.6"/>
+      <path d="M30 8v8h8" fill="none" stroke="var(--ink)" stroke-width="2.6"/>
+      <path d="M12 21h15M12 27h15M12 33h9" class="sm-a" stroke="var(--signal)" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+      <circle cx="34" cy="34" r="5" fill="none" stroke="var(--gold)" stroke-width="2.6"/>
     </svg>
-    <span><strong data-i18n="app_name">بين الوثيقة والأثر</strong><small id="signNote" data-i18n="app_tagline">منضدة المؤرخ — نسخة أولى قيد المراجعة التخصصية</small></span>
+    <span><strong data-i18n="app_name">بين الوثيقة والأثر</strong><small id="signNote" data-i18n="app_tagline">الفهرس الحي — نسخة أولى قيد المراجعة التخصصية</small></span>
   </a>
+  <nav class="topnav" aria-label="التنقل الرئيس">
+    <a href="morocco/" data-nav="morocco" data-i18n="nav_morocco">المغرب</a>
+    <a href="world/" data-nav="world" data-i18n="nav_world">برامج العالم</a>
+    <a href="topics/" data-nav="topics" data-i18n="nav_topics">المواضيع والدروس</a>
+    <a href="exams/" data-nav="exams" data-i18n="nav_exams">نماذج الامتحان</a>
+    <a href="atlas/" data-nav="atlas" data-i18n="nav_atlas">الأطلس</a>
+  </nav>
   <div class="sign-tools">
-    <a class="tool-btn" href="#/search" aria-label="البحث">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6M10.5 7.5v6"/></svg>
-    </a>
-    <button class="tool-btn compass-btn" id="compassBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="كل أقسام المنضدة">
-      <svg viewBox="0 0 24 24" aria-hidden="true" class="compass-svg">
-        <circle cx="12" cy="12" r="9.5"/>
-        <path d="M12 4l2.2 5.8L20 12l-5.8 2.2L12 20l-2.2-5.8L4 12l5.8-2.2z" class="compass-star"/>
-        <circle cx="12" cy="12" r="1.6" class="compass-dot"/>
-      </svg>
-      <span data-i18n="nav_compass">الأقسام</span>
+    <button class="tool-btn" id="paletteBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="بحث فوري ولوحة أوامر">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+      <span class="tool-label">بحث</span><kbd>⌘K</kbd>
+    </button>
+    <button class="tool-btn" id="themeBtn" type="button" aria-label="المظهر: تلقائي أو نهاري أو ليلي">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor" stroke="none"/></svg>
+      <span class="tool-label" id="themeState">تلقائي</span>
+    </button>
+    <button class="tool-btn compass-btn" id="compassBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="كل الأقسام والتفضيلات">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="tool-label" data-i18n="nav_compass">الأقسام</span>
     </button>
   </div>
-</div>
+</header>
 
-<!-- رفّ أدوات الحفر: شريط جانبي على الشاشات الواسعة -->
-<nav class="tool-rail" aria-label="أقسام المنضدة">
-  <a href="#/" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8c4-2 7 1 11 0s5-1 7 0M3 13c4-2 7 1 11 0s5-1 7 0M3 18c4-2 7 1 11 0s5-1 7 0"/></svg><span data-i18n="nav_surface">المنضدة</span></a>
-  <a href="#/morocco" data-nav="morocco"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l6 6M17 3l4 4-8.5 8.5a2.1 2.1 0 0 1-3-3zM5 15l4 4"/></svg><span data-i18n="nav_morocco">المغرب</span></a>
-  <a href="#/world" data-nav="world"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.3 3.9 5.2 3.9 8.5s-1.3 6.2-3.9 8.5c-2.6-2.3-3.9-5.2-3.9-8.5s1.3-6.2 3.9-8.5z"/></svg><span data-i18n="nav_world">برامج العالم</span></a>
-  <a href="#/topics" data-nav="topics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h13v16H5zM8.5 8h6M8.5 12h6M8.5 16h4"/></svg><span data-i18n="nav_topics">المواضيع والدروس</span></a>
-  <a href="#/exams" data-nav="exams"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2.2L12 21l-3-2.2L6 21zM9 8h6M9 12h6"/></svg><span data-i18n="nav_exams">نماذج الامتحان</span></a>
-  <a href="#/atlas" data-nav="atlas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14"/></svg><span data-i18n="nav_atlas">الأطلس</span></a>
-  <a href="#/glossary" data-nav="glossary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h11v16H7zM7 4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2M10 8h5M10 12h5"/></svg><span data-i18n="nav_glossary">المعجم</span></a>
-  <a href="#/pedagogy" data-nav="pedagogy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M12 7H6M12 12h7M12 17H7"/></svg><span data-i18n="nav_pedagogy">تاريخ التدريس</span></a>
-  <a href="#/book" data-nav="book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1.5 6-1.5 8 0v14c-2-1.5-5-1.5-8 0zM20 5c-3-1.5-6-1.5-8 0v14c2-1.5 5-1.5 8 0z"/></svg><span>الكتاب</span></a>
-  <a href="#/compare" data-nav="compare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M16 4v16M4 8h4M12 8h4M4 16h4M12 16h4"/></svg><span>المقارنة</span></a>
-  <a href="#/progress" data-nav="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V9M12 20V4M19 20v-8"/></svg><span data-i18n="nav_progress">تقدّمي</span></a>
-</nav>
-
-<!-- أقسام المنضدة -->
+<!-- لوحة الأوامر: بحث فوري وقفز للأقسام وتفضيلات -->
 <div class="compass-layer" id="compassLayer" role="dialog" aria-modal="true" aria-labelledby="compassTitle" hidden>
   <div class="compass-sheet">
     <div class="compass-head">
-      <h2 id="compassTitle" data-i18n="nav_site_map">خريطة الموقع</h2>
-      <p data-i18n="nav_site_map_desc">سياقك وعملك وأدلتك في مكان واحد؛ اختر قسمًا.</p>
-      <button class="tool-btn" id="compassClose" type="button" aria-label="إغلاق خريطة الموقع">
+      <div>
+        <h2 id="compassTitle" data-i18n="nav_site_map">بحث وأقسام</h2>
+        <p data-i18n="nav_site_map_desc">ابحث فورًا أو اقفز إلى قسم؛ النتائج من شريحة بادئة واحدة فقط.</p>
+      </div>
+      <button class="tool-btn" id="compassClose" type="button" aria-label="إغلاق">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
-    <svg class="route-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M50 50 C30 35 18 30 8 22M50 50 C65 32 78 28 92 20M50 50 C32 62 20 72 10 84M50 50 C68 64 80 74 90 86M50 50 L50 12M50 50 L14 52M50 50 L86 52M50 50 L50 90"/>
-    </svg>
-    <nav class="compass-routes" aria-label="مسارات الموقع">
-      <a href="#/morocco"><strong data-i18n="nav_morocco">المغرب</strong><small data-i18n="card_morocco_desc">جامعة ← سداسي ← وحدة ← درس وامتحان</small></a>
-      <a href="#/world"><strong data-i18n="nav_world">برامج العالم</strong><small data-i18n="card_world_desc">كل برنامج كما يُدرَّس في بلده</small></a>
-      <a href="#/topics"><strong data-i18n="nav_topics">المواضيع والدروس</strong><small data-i18n="card_topics_desc">مواضيع بحسب المجال</small></a>
-      <a href="#/exams"><strong data-i18n="nav_exams">نماذج الامتحان</strong><small data-i18n="card_exams_desc">نماذج مقترحة بشبكة تصحيح</small></a>
-      <a href="#/atlas"><strong data-i18n="nav_atlas">الأطلس</strong><small data-i18n="card_atlas_desc">خرائط ومواضع وعلاقات</small></a>
-      <a href="#/glossary"><strong data-i18n="nav_glossary">المعجم</strong><small data-i18n="card_glossary_desc">مصطلحات بأصلها وسياقها</small></a>
-      <a href="#/pedagogy"><strong data-i18n="nav_pedagogy">تاريخ التدريس</strong><small data-i18n="card_pedagogy_desc">كيف دُرّس التاريخ عبر العصور</small></a>
+    <form class="palette-search" id="paletteForm" role="search">
+      <label class="sr-only" for="paletteInput">بحث فوري في المواضيع والبرامج والامتحانات والخرائط والمصطلحات</label>
+      <input id="paletteInput" type="search" placeholder="ابحث: ابن خلدون، الأندلس، كامبريدج، فلسطين…" autocomplete="off"
+             role="combobox" aria-expanded="false" aria-controls="paletteResults" aria-autocomplete="list">
+    </form>
+    <div class="palette-results" id="paletteResults" role="listbox" aria-label="نتائج البحث الفوري"></div>
+    <nav class="compass-routes" aria-label="أقسام الموقع">
+      <a href="morocco/"><strong data-i18n="nav_morocco">المغرب</strong><small data-i18n="card_morocco_desc">جامعة ← سداسي ← وحدة ← درس وامتحان</small></a>
+      <a href="world/"><strong data-i18n="nav_world">برامج العالم</strong><small data-i18n="card_world_desc">كل برنامج كما يُدرَّس في بلده</small></a>
+      <a href="topics/"><strong data-i18n="nav_topics">المواضيع والدروس</strong><small data-i18n="card_topics_desc">مواضيع بحسب المجال</small></a>
+      <a href="exams/"><strong data-i18n="nav_exams">نماذج الامتحان</strong><small data-i18n="card_exams_desc">نماذج مقترحة بشبكة تصحيح</small></a>
+      <a href="atlas/"><strong data-i18n="nav_atlas">الأطلس</strong><small data-i18n="card_atlas_desc">خرائط ومواضع وعلاقات</small></a>
+      <a href="glossary/"><strong data-i18n="nav_glossary">المعجم</strong><small data-i18n="card_glossary_desc">مصطلحات بأصلها وسياقها</small></a>
+      <a href="pedagogy/"><strong data-i18n="nav_pedagogy">تاريخ التدريس</strong><small data-i18n="card_pedagogy_desc">كيف دُرّس التاريخ عبر العصور</small></a>
       <a href="#/progress"><strong data-i18n="nav_progress">تقدّمي</strong><small data-i18n="card_progress_desc">تقدّمك وبطاقات مراجعتك</small></a>
-      <a href="#/book"><strong>الكتاب المجزأ</strong><small>فصول قابلة للبحث والتنزيل الحقيقي</small></a>
-      <a href="#/compare"><strong>صينية المقارنة</strong><small>حتى أربعة ملفات جنبًا إلى جنب</small></a>
-      <a href="#/search" class="compass-center"><strong data-i18n="nav_sieve">البحث</strong><small data-i18n="search_heading">ابحث بمصطلح أو جامعة أو بلد</small></a>
+      <a href="book/"><strong>الكتاب المجزأ</strong><small>فصول قابلة للبحث والتنزيل الحقيقي</small></a>
+      <a href="#/compare"><strong>المقارنة</strong><small>حتى أربعة ملفات جنبًا إلى جنب</small></a>
+      <a href="search/" class="compass-center"><strong data-i18n="nav_sieve">البحث الكامل</strong><small data-i18n="search_heading">ابحث بمصطلح أو جامعة أو بلد</small></a>
     </nav>
     <div class="compass-prefs">
-      <button type="button" id="themeBtn" class="pref-btn">المظهر: <b id="themeState">تلقائي</b></button>
       <button type="button" id="fontBtn" class="pref-btn">حجم الخط: <b id="fontState">عادي</b></button>
       <button type="button" id="printBtn" class="pref-btn" data-i18n="print_page">طباعة الصفحة</button>
       <label class="pref-btn" for="langSel"><span data-i18n="language">اللغة:</span> <select id="langSel" aria-label="اللغة"></select></label>
@@ -97,27 +97,23 @@
 
 <p class="tier-banner" id="tierBanner" data-i18n-tier-banner hidden></p>
 <main id="main" tabindex="-1">
-  <div id="view" aria-busy="true"><p class="loading" data-i18n="loading_first_layer">جارٍ تجهيز المنضدة…</p></div>
+  <div id="view" aria-busy="true"><p class="loading" data-i18n="loading_first_layer">جارٍ فتح الفهرس…</p></div>
 </main>
 
 <footer class="colophon">
-  <svg class="colophon-strata" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 12C200 2 350 22 600 12s400-8 600 2v14c-200-10-400 4-600-2S200 34 0 26z" class="cs-a"/>
-    <path d="M0 30c200-8 350 10 600 2s400-6 600 2v14c-200-8-400 4-600 0S200 52 0 44z" class="cs-b"/>
-    <path d="M0 48c200-6 350 6 600 0s400-4 600 2v10H0z" class="cs-c"/>
-  </svg>
-  <p><strong>بين الوثيقة والأثر</strong> — منضدة عمل في التاريخ والحضارة والتراث وما قرب منهما.
+  <p><strong>بين الوثيقة والأثر</strong> — فهرس حي في التاريخ والحضارة والتراث وما قرب منهما.
   الصياغة أصلية قيد المراجعة التخصصية؛ نماذج الامتحان تدريبية مقترحة لا أوراق رسمية؛
   برامج العالم منقولة كما تُدرَّس في بلدانها بمصدرها وحالتها، وكل فجوة موسومة في مكانها.</p>
   <p class="colophon-meta" id="footerMeta"></p>
+  <p class="colophon-meta"><a href="licenses.html">التراخيص وحقوق المصادر</a> · <a href="book/index.html">الكتاب بلا JavaScript</a> · <a href="sitemap.xml">خريطة الموقع</a></p>
 </footer>
 
 <nav class="tool-belt" aria-label="تنقل الهاتف">
-  <a href="#/" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8c4-2 7 1 11 0s5-1 7 0M3 13c4-2 7 1 11 0s5-1 7 0M3 18c4-2 7 1 11 0s5-1 7 0"/></svg><span data-i18n="nav_surface">المنضدة</span></a>
-  <a href="#/morocco" data-nav="morocco"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l6 6M17 3l4 4-8.5 8.5a2.1 2.1 0 0 1-3-3zM5 15l4 4"/></svg><span data-i18n="nav_morocco">المغرب</span></a>
-  <a href="#/world" data-nav="world"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.3 3.9 5.2 3.9 8.5s-1.3 6.2-3.9 8.5c-2.6-2.3-3.9-5.2-3.9-8.5s1.3-6.2 3.9-8.5z"/></svg><span data-i18n="nav_world">العالم</span></a>
-  <a href="#/exams" data-nav="exams"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2.2L12 21l-3-2.2L6 21zM9 8h6M9 12h6"/></svg><span data-i18n="nav_exams">الامتحان</span></a>
-  <a href="#/search" data-nav="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6M10.5 7.5v6"/></svg><span data-i18n="nav_sieve">البحث</span></a>
+  <a href="#/" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8.5 8h7M8.5 12h7M8.5 16h4"/></svg><span data-i18n="nav_surface">الرئيسية</span></a>
+  <a href="morocco/" data-nav="morocco"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 0 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span data-i18n="nav_morocco">المغرب</span></a>
+  <a href="world/" data-nav="world"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.3 3.9 5.2 3.9 8.5s-1.3 6.2-3.9 8.5c-2.6-2.3-3.9-5.2-3.9-8.5s1.3-6.2 3.9-8.5z"/></svg><span data-i18n="nav_world_short">العالم</span></a>
+  <a href="exams/" data-nav="exams"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"/></svg><span data-i18n="nav_exams_short">الامتحان</span></a>
+  <a href="search/" data-nav="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span data-i18n="nav_sieve">البحث</span></a>
 </nav>
 
 <p class="sr-only" id="announcer" aria-live="polite"></p>

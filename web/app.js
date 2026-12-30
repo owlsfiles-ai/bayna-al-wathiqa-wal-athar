@@ -1,5 +1,5 @@
 'use strict';
-/* بين الوثيقة والأثر — «منضدة المؤرخ» (جولة 4، 2026-12-30)
+/* بين الوثيقة والأثر — «الفهرس الحي» (جولة 5، 2026-12-30)
    يقرأ بيانات staging/web/data عبر BW_CONFIG.dataBase القابل للضبط. */
 const CFG=window.BW_CONFIG||{dataBase:'./data/',assetBase:'./'};
 const $=(s,r=document)=>r.querySelector(s);
@@ -35,7 +35,7 @@ function toggleDone(id){
 let META=null;
 const view=$('#view');
 function setView(html,title,nav){
-  view.innerHTML=html;view.setAttribute('aria-busy','false');
+  view.innerHTML=html;view.setAttribute('aria-busy','false');view.classList.remove('view-enter');void view.offsetWidth;view.classList.add('view-enter');
   document.title=title+' — '+T('app_name');
   $$('[data-nav]').forEach(a=>a.toggleAttribute('aria-current',a.dataset.nav===nav)&&a.setAttribute('aria-current','page'));
   $$('[data-nav]').forEach(a=>{if(a.dataset.nav!==nav)a.removeAttribute('aria-current')});
@@ -47,7 +47,7 @@ function fail(e){
   setView(`<div class="view-head"><h1>ملف لم يُفتح بعد</h1>
   <div class="notice gap"><p>تعذّر تحميل البيانات: ${esc(e.message)}</p>
   <p>تحقق من خادم محلي ومن مسار البيانات في <code>BW_CONFIG.dataBase</code> (حاليًا: <code>${esc(CFG.dataBase)}</code>).</p></div>
-  <p><a class="btn" href="#/">عودة إلى المنضدة</a></p></div>`,'خطأ','home');
+  <p><a class="btn" href="#/">عودة إلى الرئيسية</a></p></div>`,'خطأ','home');
 }
 const tag=(txt,cls='')=>`<span class="tag ${cls}">${esc(txt)}</span>`;
 const gapTag=txt=>tag('فجوة: '+txt,'gap');
@@ -59,43 +59,76 @@ function statusTag(s){
   return tag(s);
 }
 
-/* ================= منضدة المؤرخ: سياقي / العمل / الأدلة ================= */
+/* ================= الفهرس الحي: بطل وبحث وأدلة وموضوع حقيقي ================= */
 const ctxGet=()=>store.get('ctx',null);
 async function homeView(){
-  const [meta,ma,aud,facets]=await Promise.all([load('meta.json'),load('programmes-ma.json').catch(()=>[]),load('audiences.json').catch(()=>({fields:[],proposed_topics:[]})),load('facets.json').catch(()=>null)]);
+  const [meta,ma,aud,facets,topicPage]=await Promise.all([
+    load('meta.json'),load('programmes-ma.json').catch(()=>[]),
+    load('audiences.json').catch(()=>({fields:[],proposed_topics:[]})),
+    load('facets.json').catch(()=>null),load('topics-page-1.json').catch(()=>[])]);
   META=meta;const st=meta.stats;
   $('#footerMeta').textContent=`بيانات مولّدة في ${meta.generated} · ${meta.review_label} · المحتوى عربي؛ الواجهات الأخرى واجهة فقط`;
   const last=store.get('last',null),done=doneTopics().length,ctx=ctxGet();
   const compare=store.get('compare',[]);
+  const featMap=(meta.maps||[]).find(m=>m.id==='andalus')||(meta.maps||[])[0]||{};
+  const dayIdx=topicPage.length?Math.floor(Date.now()/86400000)%topicPage.length:0;
+  const featTopic=topicPage[dayIdx]||{};
   setView(`
-  <section class="desk-hero" aria-labelledby="heroTitle">
-    <div>
-      <p class="desk-kicker">منضدة المؤرخ</p>
-      <h1 id="heroTitle">بين الوثيقة والأثر</h1>
-      <p class="hero-sub">منضدة عمل لطالب التاريخ والحضارة والتراث والآثار والسياحة والثقافة
-      والدبلوماسية: ملفّك ودرسُك وبرنامجُك وامتحانُك وخريطتُك، كل ملف بمصدره وحالة تحققه
-      واكتماله على وجهه قبل أن تنقر.</p>
-      <p class="hero-review">${tag(meta.review_label,'warn')} ${tag('كل فجوة موسومة في مكانها')} ${tag('كل رقم بمصدره')}</p>
+  <section class="hero-index" aria-labelledby="heroTitle">
+    <p class="desk-kicker">فهرس حي للتاريخ والحضارة والتراث</p>
+    <h1 id="heroTitle">بين الوثيقة<br>و<span class="w-athar">الأثر</span></h1>
+    <p class="hero-sub">دروسك وبرنامجك كما يُدرَّس في بلده ونماذج امتحانك وخرائطك —
+    كل ملف بمصدره وحالة تحققه واكتماله على وجهه قبل أن تنقر، وكل فجوة موسومة في مكانها.</p>
+    <form class="hero-search" id="quickSieve" role="search">
+      <label class="sr-only" for="qsInput">ابحث في الفهرس</label>
+      <input id="qsInput" type="search" placeholder="ابحث: ابن خلدون، andalus، كامبريدج، فلسطين…" autocomplete="off">
+      <button class="btn" type="submit">بحث</button>
+    </form>
+    <nav class="hero-paths" aria-label="مسارات سريعة">
+      <a href="morocco/">إلى دروسي في المغرب</a>
+      <a href="exams/">نموذج امتحان تدريبي</a>
+      <a href="atlas/">خريطة من الأطلس</a>
+      <a href="world/">برنامجي في بلدي</a>
+    </nav>
+    <p class="hero-review">${tag(meta.review_label,'warn')} ${tag('المحتوى عربي كاملًا؛ واجهات en/fr/es واجهة فقط والمحتوى غير العربي 0٪')}</p>
+    <div class="data-strip" aria-label="أدلة المنصة وأعدادها">
+      <div><b>${num(st.topics)}</b><span>موضوعًا بعمق متفاوت موسوم في صفحته</span></div>
+      <div><b>${num(st.exams)}</b><span>نموذجًا مولّدًا تدريبيًا مقترحًا — لا أوراق رسمية</span></div>
+      <div><b>${num(st.programmes)}</b><span>برنامجًا في ${num(st.countries)} دولة وإقليمًا · ${num(st.units)} وحدة</span></div>
+      <div><b>${num(st.maps)}</b><span>خريطة ببديل نصي وجدول مواضع</span></div>
+      <div><b>${num(st.glossary)}</b><span>مصطلحًا في المعجم بأصله وسياقه</span></div>
     </div>
-    <aside class="desk-evidence" aria-label="الأدلة والحالة">
-      <h2>الأدلة والحالة</h2>
-      <ul>
-        <li><strong>${num(st.topics)}</strong> موضوعًا بعمق متفاوت موسوم في صفحته</li>
-        <li><strong>${num(st.exams)}</strong> نموذجًا مولّدًا تدريبيًا مقترحًا — لا أوراق رسمية</li>
-        <li><strong>${num(st.programmes)}</strong> برنامجًا في ${num(st.countries)} دولة وإقليمًا · ${num(st.units)} وحدة</li>
-        <li><strong>${num(st.maps)}</strong> خريطة ببديل نصي وجدول مواضع · معجم ${num(st.glossary)}</li>
-        <li>المحتوى عربي كاملًا؛ واجهات en/fr/es واجهة فقط والمحتوى غير العربي 0٪</li>
-      </ul>
-      <p class="source-note">${esc(meta.status_note)}</p>
-    </aside>
+    <p class="evidence-note">${esc(meta.status_note)}</p>
+  </section>
+
+  <section class="featured" aria-labelledby="featTitle">
+    <div class="index-head"><h2 id="featTitle">من الفهرس اليوم</h2>
+      <span class="source-note">موضوع وخريطة ونموذج حقيقيون، لا صور مخزون</span></div>
+    <div class="feature-grid">
+      <a class="feature-map" href="#/map/${encodeURIComponent(featMap.id||'andalus')}">
+        <img src="${esc(CFG.assetBase+'maps/'+(featMap.id||'andalus')+'.svg')}" alt="خريطة ${esc(featMap.title||'الأندلس')}" loading="lazy">
+        <strong>${esc(featMap.title||'الأندلس')}</strong>
+        <span>خريطة من الأطلس بمفتاحها ومواضعها ومصدرها ودرجة ثقتها داخل صفحتها.</span>
+      </a>
+      <div class="feature-list">
+        ${featTopic.id?`<a href="#/topic/${encodeURIComponent(featTopic.id)}"><small>موضوع اليوم · ${esc(featTopic.domain||'')}</small>
+          <strong>${esc(featTopic.title)}</strong>
+          <span>${esc(featTopic.handout_level_ar||'بطاقة مرجعية')} · ${num(featTopic.word_count)} كلمة شرح · ${num(featTopic.exam_count)} نماذج امتحان</span></a>
+        <a href="#/exams?t=${encodeURIComponent(featTopic.id)}"><small>تدرّب الآن</small>
+          <strong>نماذج امتحان «${esc(featTopic.title)}»</strong>
+          <span>نماذج مولّدة تدريبية مقترحة بعناصر إجابة وشبكة تصحيح مجموعها 20 — ليست أوراقًا رسمية.</span></a>`:''}
+        <a href="#/book"><small>اقرأ بلا تشتيت</small><strong>الكتاب المجزأ</strong>
+          <span>فصول بمراسٍ ثابتة وتنزيل حقيقي ملفًا على جهازك، لا زر مشاركة متنكّر.</span></a>
+      </div>
+    </div>
   </section>
 
   <section class="desk-context" aria-labelledby="ctxTitle">
-    <h2 id="ctxTitle">سياقي — من أنا وماذا أريد؟</h2>
-    ${ctx?`<p>سياقك المحفوظ على جهازك فقط: <strong>${esc(ctx.label)}</strong>
+    <div class="index-head"><h2 id="ctxTitle">سياقي</h2>
+      <span class="source-note">يُحفظ على جهازك فقط ويُلغى بنقرة</span></div>
+    ${ctx?`<p>سياقك المحفوظ: <strong>${esc(ctx.label)}</strong>
       <a class="btn small" href="${esc(ctx.href)}">تابع من سياقي ←</a>
-      <button class="btn ghost small" id="ctxClear" type="button">إلغاء السياق بنقرة</button></p>`
-    :`<p class="fn-note">اختر عدستك مرة واحدة؛ تُحفظ على جهازك فقط وتُلغى بنقرة، ولا تغيّر المحتوى ولا تحبس أحدًا.</p>`}
+      <button class="btn ghost small" id="ctxClear" type="button">إلغاء السياق</button></p>`:''}
     <form class="sentence" id="sentenceForm">
       <span>أنا طالب مغربي في</span>
       <label class="sr-only" for="uniSel">الجامعة</label>
@@ -106,37 +139,37 @@ async function homeView(){
       <button class="btn" type="submit">إلى دروسي ←</button>
     </form>
     <div class="lens-row" role="group" aria-label="عدسات الدخول">
-      <a class="chip" href="#/world">طالب دولي: برنامجي كما يُدرَّس في بلدي</a>
-      <a class="chip" href="#/search">باحث: بحث بمصطلح أو جامعة</a>
-      <a class="chip" href="#/exams">أستاذ/طالب: نماذج الامتحان التدريبية</a>
-      <a class="chip" href="#/atlas">مهني تراث: خرائط ومواضع</a>
-      <a class="chip" href="#/book">قارئ: الكتاب المجزأ</a>
-      ${compare.length?`<a class="chip" href="#/compare">صينية المقارنة (${num(compare.length)}/4)</a>`:''}
+      <a class="chip" href="world/">طالب دولي: برنامجي كما يُدرَّس في بلدي</a>
+      <a class="chip" href="search/">باحث: بحث بمصطلح أو جامعة</a>
+      <a class="chip" href="exams/">أستاذ/طالب: نماذج الامتحان التدريبية</a>
+      <a class="chip" href="atlas/">مهني تراث: خرائط ومواضع</a>
+      <a class="chip" href="book/">قارئ: الكتاب المجزأ</a>
+      ${compare.length?`<a class="chip" href="#/compare">المقارنة (${num(compare.length)}/4)</a>`:''}
     </div>
-    <form class="quick-sieve" id="quickSieve" role="search">
-      <label class="sr-only" for="qsInput">ابحث في المنضدة</label>
-      <input id="qsInput" type="search" placeholder="ابحث: ابن خلدون، andalus، كامبريدج، فلسطين…" autocomplete="off">
-      <button class="btn ghost" type="submit">بحث</button>
-    </form>
   </section>
 
   ${last?`<section class="continue-dig" aria-label="استئناف">
     <div><strong>استأنف من حيث توقفت</strong><p>${esc(last.title)} · أنجزت ${num(done)} درسًا</p></div>
     <a class="btn" href="#/topic/${encodeURIComponent(last.id)}">عودة إلى الدرس ←</a></section>`:''}
 
-  <h2>العمل — أبواب المجالات بحالتها الحقيقية على الباب</h2>
+  <div class="index-head"><h2>أبواب المجالات</h2>
+    <span class="source-note">حالة كل باب على بابه</span></div>
   <div class="routes">
-    ${(aud.fields||[]).map(f=>`<a class="route" href="#/search?q=${encodeURIComponent(f.ar)}"><strong>${esc(f.ar)}</strong>
+    ${(aud.fields||[]).map(f=>`<a class="route" href="#/search?q=${encodeURIComponent(f.ar)}">
+      <span class="route-kicker">${f.programmes_count?num(f.programmes_count)+' برنامجًا · '+num(f.countries_count||0)+' دولة':esc((f.audiences||[]).join(' · ')||'باب مجال')}</span>
+      <strong>${esc(f.ar)}</strong>
       <p>${esc(f.definition||'')}</p>
-      <p class="route-meta">${num(f.programmes_count||0)} برنامجًا في المنصة في ${num(f.countries_count||0)} دولة · ${num((f.topic_ids||[]).length)} موضوعًا أساسيًا${f.gap_ar?' · '+esc(f.gap_ar):''}</p></a>`).join('')}
+      <p class="route-meta">${(f.topic_ids||[]).length?num(f.topic_ids.length)+' موضوعًا أساسيًا · ':''}${f.gap_ar?esc(f.gap_ar):esc((f.includes||[]).join(' · '))}</p></a>`).join('')}
   </div>
-  ${(aud.proposed_topics||[]).length?`<h2>موضوعات مقترحة قيد الإعداد</h2>
-  <p class="source-note">مقترحة بمحاورها ومصادرها المرشحة، ليست دروسًا منشورة. باب المقاصدية مغلق في النسخة العامة حتى مراجعة أصولية موقعة.</p>
+  ${(aud.proposed_topics||[]).length?`<div class="index-head"><h2>موضوعات مقترحة قيد الإعداد</h2>
+    <span class="source-note">ليست دروسًا منشورة</span></div>
+  <p class="source-note">مقترحة بمحاورها ومصادرها المرشحة. باب المقاصدية مغلق في النسخة العامة حتى مراجعة أصولية موقعة.</p>
   <div class="routes">${aud.proposed_topics.map(t=>`<div class="route"><span class="route-kicker">${esc(t.field||'')}</span>
     <strong>${esc(t.title_ar)}</strong><p class="route-meta">${esc(t.status_ar||'قيد الإعداد والمراجعة المتخصصة')}</p>
     <p>${(t.axes_ar||[]).slice(0,3).map(esc).join(' · ')}</p></div>`).join('')}</div>`:''}
 
-  <h2>مداخل مُصفّاة — كل مدخل يحمّل شريحة واحدة</h2>
+  <div class="index-head"><h2>مداخل الفهرس</h2>
+    <span class="source-note">كل مدخل يحمّل شريحة واحدة</span></div>
   <div class="routes">
     <a class="route" href="#/world"><span class="route-kicker">بالبلد</span><strong>${num(facets?facets.countries.length:st.countries)} بلدًا وإقليمًا</strong><p class="route-meta">${num(st.programmes)} برنامجًا · ${num(st.units)} وحدة — فلسطين و«إسرائيل (دولة احتلال)» حاضرتان معًا موسومتين</p></a>
     <a class="route" href="#/topics"><span class="route-kicker">بالمجال</span><strong>${num(facets?facets.domains.length:0)} مجالًا موضوعيًا</strong><p class="route-meta">${num(st.topics)} موضوعًا — 30 في الصفحة</p></a>
@@ -145,7 +178,7 @@ async function homeView(){
     <a class="route" href="#/book"><span class="route-kicker">بالقراءة</span><strong>الكتاب المجزأ</strong><p class="route-meta">فصول بمراسٍ ثابتة وتنزيل حقيقي ملفًا على جهازك</p></a>
     <a class="route" href="#/glossary"><span class="route-kicker">بالمصطلح</span><strong>${num(st.glossary)} مصطلحًا</strong><p class="route-meta">بأصله ولغته وسياقه</p></a>
   </div>
-  `,'منضدة المؤرخ','home');
+  `,'الفهرس الحي','home');
   $('#sentenceForm').addEventListener('submit',e=>{
     e.preventDefault();
     const id=$('#uniSel').value,sem=$('#semSel').value;
@@ -155,13 +188,15 @@ async function homeView(){
   });
   const cc=$('#ctxClear');
   if(cc)cc.addEventListener('click',()=>{store.set('ctx',null);homeView();});
+  const qs=$('#qsInput');
+  qs.addEventListener('input',()=>{if(qs.value.trim().length>=2)instantSuggest(qs);});
   $('#quickSieve').addEventListener('submit',e=>{
     e.preventDefault();
-    location.hash='#/search?q='+encodeURIComponent($('#qsInput').value.trim());
+    rememberSearch(qs.value.trim());location.hash='#/search?q='+encodeURIComponent(qs.value.trim());
   });
 }
 
-/* صينية المقارنة: حتى أربعة ملفات */
+/* المقارنة: حتى أربعة ملفات */
 function compareToggle(kind,id,title){
   let c=store.get('compare',[]);
   const key=kind+':'+id;
@@ -183,23 +218,23 @@ async function compareView(){
           اللغة: ${esc(p.language_ar||'غير مذكورة')} · سنة الدليل: ${esc(p.catalogue_year_ar||'غير مذكورة')} ·
           ${num(p.unit_count)} وحدة</p>
           <p><a class="btn ghost small" href="#/programme/${encodeURIComponent(x.id)}">افتح الملف</a>
-          <button class="btn ghost small" type="button" data-uncompare="${esc(x.key)}">أزل من الصينية</button></p></article>`);
+          <button class="btn ghost small" type="button" data-uncompare="${esc(x.key)}">أزل من المقارنة</button></p></article>`);
       }else{
         const t=await load('topic-'+x.id+'.json');
         cards.push(`<article class="route"><span class="route-kicker">موضوع · ${esc(t.domain||'')}</span>
           <strong>${esc(t.title)}</strong>
           <p class="route-meta">العمق: ${esc(t.handout_level_ar||'بطاقة مرجعية')} · المراجعة: ${esc(t.review_status_ar||'قيد المراجعة')}</p>
           <p><a class="btn ghost small" href="#/topic/${encodeURIComponent(x.id)}">افتح الملف</a>
-          <button class="btn ghost small" type="button" data-uncompare="${esc(x.key)}">أزل من الصينية</button></p></article>`);
+          <button class="btn ghost small" type="button" data-uncompare="${esc(x.key)}">أزل من المقارنة</button></p></article>`);
       }
     }catch(e){cards.push(`<article class="route"><strong>${esc(x.title)}</strong><p class="route-meta">تعذّر تحميل هذا الملف الآن.</p></article>`)}
   }
-  setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← المقارنة</p>
-  <h1>صينية المقارنة</h1>
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">الرئيسية</a> ← المقارنة</p>
+  <h1>المقارنة</h1>
   <p class="lede">حتى أربعة ملفات جنبًا إلى جنب بحالتها ومصدرها؛ المقارنة لا تسطّح الاعتمادات والسنوات واللغات — كل ملف كما هو في بلده.</p></div>
   ${cards.length?`<div class="routes">${cards.join('')}</div>`
-    :'<p class="empty">الصينية فارغة. أضف برنامجًا أو موضوعًا من صفحته بزر «أضف إلى المقارنة».</p>'}
-  `,'صينية المقارنة','compare');
+    :'<p class="empty">قائمة المقارنة فارغة. أضف برنامجًا أو موضوعًا من صفحته بزر «أضف إلى المقارنة».</p>'}
+  `,'المقارنة','compare');
   $$('[data-uncompare]').forEach(b=>b.addEventListener('click',()=>{
     const [kind,id]=b.dataset.uncompare.split(/:(.+)/).filter(Boolean);
     compareToggle(kind,id,'');compareView();
@@ -211,7 +246,7 @@ async function bookView(chapterId){
   const topics=await load('topics-index.json');
   if(!chapterId){
     const pos=store.get('book-pos',null);
-    setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← الكتاب</p>
+    setView(`<div class="view-head"><p class="crumb"><a href="#/">الرئيسية</a> ← الكتاب</p>
     <h1>كتاب بين الوثيقة والأثر</h1>
     <p class="lede">كتاب مجزأ بفصول ذات مراسٍ ثابتة؛ اقرأ هنا أو نزّل فصلًا أو الكتاب كاملًا ملفًا حقيقيًا على جهازك (لا مشاركة).</p>
     <p><a class="btn" href="book/bayna-book.md" download>تنزيل الكتاب كاملًا Markdown</a>
@@ -236,7 +271,7 @@ async function bookView(chapterId){
   store.set('book-pos',chapterId);
   const ch=t.course_handout||{};
   const prev=idx>0?topics[idx-1]:null,next=idx>=0&&idx<topics.length-1?topics[idx+1]:null;
-  setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← <a href="#/book">الكتاب</a> ← فصل ${num(idx+1)}</p>
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">الرئيسية</a> ← <a href="#/book">الكتاب</a> ← فصل ${num(idx+1)}</p>
   <h1>${esc(t.title)}</h1>
   <div class="tag-row">${tag(t.domain||'')}${tag(t.review_status_ar||'قيد المراجعة التخصصية')}</div>
   <p class="lesson-actions">
@@ -266,7 +301,7 @@ async function bookView(chapterId){
 async function moroccoView(progId,sem){
   const ma=await load('programmes-ma.json').catch(()=>[]);
   if(!progId){
-    setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← المغرب</p>
+    setView(`<div class="view-head"><p class="crumb"><a href="#/">الرئيسية</a> ← المغرب</p>
     <h1>المغرب</h1>
     <p class="lede">اختر جامعتك ثم سداسيّك: وكل وحدة باب إلى درسها الكامل وامتحاناتها.</p>
     <div class="notice"><p><strong>صدق البيانات:</strong> هندسة الإجازة الحالية 42 وحدة (7×6): الفصول الأربعة الأولى جذع وطني مشترك «التاريخ والتراث» (وثيقة أبريل 2023)، والتمايز الجامعي في مسار S5/S6. كل برنامج موسوم بحالة تحققه وروابط مصادره الرسمية؛ ما لم يثبت علنًا موسوم «جزئي» أو «يحتاج تحققًا». لا نسبة تغطية مضللة هنا.</p></div></div>
@@ -280,7 +315,7 @@ async function moroccoView(progId,sem){
   const semesters=p.semesters||[];
   const focus=sem?semesters.find(s=>s.label===sem):null;
   const shown=focus?[focus]:semesters;
-  setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← <a href="#/morocco">المغرب</a> ← ${esc(p.institution)}</p>
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">الرئيسية</a> ← <a href="#/morocco">المغرب</a> ← ${esc(p.institution)}</p>
   <h1>${esc(p.institution)}</h1>
   <p class="lede">${esc(p.degree_ar||p.label||'')} — النقر على وحدة يفتح درسها الكامل داخل المنصة.</p>
   <div class="tag-row">${statusTag(p.status_ar)}${tag('لغة التدريس: '+(p.language_ar||'غير مذكورة في المصدر'))}${tag('سنة الدليل: '+(p.catalogue_year_ar||'غير مذكورة'))}
@@ -325,7 +360,7 @@ async function worldView(params){
   const pages=Math.max(1,Math.ceil(list.length/per));
   const slice=list.slice((page-1)*per,page*per);
   const shownCountries=q&&!country?facets.countries.filter(c=>norm(c.name_ar).includes(q)):facets.countries;
-  setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← العالم</p>
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">الرئيسية</a> ← العالم</p>
   <h1>برامج العالم</h1>
   <p class="lede">كل برنامج كما يُدرَّس في بلده وبنيته ولغته، لا بإطار مغربي. فلسطين و«إسرائيل (دولة احتلال)» حاضرتان معًا؛ لا استبعاد في فضاء المعرفة.</p>
   <form class="sieve-row" id="worldSearch" role="search" style="margin-top:1rem">
@@ -344,7 +379,7 @@ async function worldView(params){
     <span class="find-code">${esc(p.country_ar||country)}${p.city?' · '+esc(p.city):''}</span>
     <strong>${esc(p.institution)}</strong>
     <p>${esc(p.degree_ar||p.label||'')}${p.institution_original?` <span dir="auto">(${esc(p.institution_original)})</span>`:''}</p>
-    <span class="tag-row">${p.status_ar?statusTag(p.status_ar):''}${p.unit_count?tag(num(p.unit_count)+' وحدة'):''}${tag(p.language_ar||'اللغة غير مذكورة')}</span></a>`).join('')||(country||q?'<p class="empty">لا برنامج يطابق ابحثتك. جرّب اسمًا آخر أو بلدًا آخر.</p>':'')}</div>
+    <span class="tag-row">${p.status_ar?statusTag(p.status_ar):''}${p.unit_count?tag(num(p.unit_count)+' وحدة'):''}${tag(p.language_ar||'اللغة غير مذكورة')}</span></a>`).join('')||(country||q?'<p class="empty">لا برنامج يطابق بحثك. جرّب اسمًا آخر أو بلدًا آخر.</p>':'')}</div>
   <nav class="pager" aria-label="صفحات البرامج">
     ${page>1?`<a class="btn ghost small" href="#/world?c=${encodeURIComponent(country)}&q=${encodeURIComponent(qRaw)}&p=${page-1}">السابق</a>`:''}
     ${list.length?`<span>صفحة ${num(page)} / ${num(pages)}</span>`:''}
@@ -358,13 +393,13 @@ async function worldView(params){
 async function programmeView(id){
   const p=await load('programme-'+id+'.json');
   const urls=[...new Set([...(p.urls||[]),p.url].filter(Boolean))].map(safeUrl).filter(Boolean);
-  setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← <a href="#/world">العالم</a> ← ${esc(p.country_ar||'')}</p>
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">الرئيسية</a> ← <a href="#/world">العالم</a> ← ${esc(p.country_ar||'')}</p>
   <h1>${esc(p.institution)}</h1>
   <p class="lede">${esc(p.degree_ar||p.label||'')} — كما يُدرَّس في ${esc(p.country_ar||'بلده')}، ببنيته الأصلية.</p>
   <div class="tag-row">${statusTag(p.status_ar)}${tag('المصدر: '+(p.source_type_ar||'غير محدد النوع'))}
   ${tag('لغة التدريس: '+(p.language_ar||'غير مذكورة في المصدر'))}${tag('سنة الدليل: '+(p.catalogue_year_ar||'غير مذكورة'))}
   ${tag(num(p.unit_count)+' وحدة')}${p.partial?gapTag('برنامج جزئي'):''}${tag('اكتمال البيانات: '+num(Math.min(100,(p.unit_count?40:0)+((p.urls||[]).length?25:0)+(p.catalogue_year_ar&&!/غير/.test(p.catalogue_year_ar)?15:0)+(p.language_ar&&!/غير/.test(p.language_ar)?10:0)+(p.partial?0:10)))+'٪')}</div>
-  <p class="lesson-actions"><button class="btn ghost small" id="cmpProg" type="button">أضف إلى صينية المقارنة (حتى 4)</button></p>
+  <p class="lesson-actions"><button class="btn ghost small" id="cmpProg" type="button">أضف إلى المقارنة (حتى 4)</button></p>
   ${p.structure_notes_ar?`<div class="notice"><p>${esc(p.structure_notes_ar)}</p></div>`:''}
   ${p.assessment_style_ar?`<p><strong>أسلوب التقويم:</strong> ${esc(p.assessment_style_ar)}</p>`:''}
   ${urls.length?`<p><strong>مصادر البرنامج:</strong> ${urls.map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">رابط المصدر ${num(i+1)} ↗</a>`).join(' · ')}</p>`
@@ -381,7 +416,7 @@ async function programmeView(id){
   <p class="lesson-actions"><button class="btn ghost" id="dlProg" type="button">تنزيل البرنامج Markdown</button>
   <button class="btn ghost" type="button" data-print="1">طباعة</button></p>
   `,p.institution,'world');
-  const cp=$('#cmpProg');if(cp)cp.addEventListener('click',()=>{compareToggle('programme',p.id,p.institution);cp.textContent='في الصينية — افتح المقارنة من الأقسام';});
+  const cp=$('#cmpProg');if(cp)cp.addEventListener('click',()=>{compareToggle('programme',p.id,p.institution);cp.textContent='أُضيف — افتح المقارنة من الأقسام';});
   $('#dlProg').addEventListener('click',()=>{
     const md='# '+p.institution+'\n\n'+(p.degree_ar||'')+' — '+(p.country_ar||'')+'\nالحالة: '+(p.status_ar||'')+'\n\n'+
       (p.semesters||[]).map(s=>'## '+s.label+'\n'+(s.units||[]).map(u=>'- '+(u.name||'')+(u.code?' ('+u.code+')':'')).join('\n')).join('\n\n');
@@ -412,7 +447,7 @@ async function topicsView(params){
   }
   const list=all;
   const domains=facets?facets.domains.map(x=>x.name):[];
-  setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← المواضيع</p>
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">الرئيسية</a> ← المواضيع</p>
   <h1>المواضيع والدروس</h1>
   <p class="lede">${num(total)} موضوعًا${d?' في مجال «'+esc(d)+'»':''}، كلٌّ ملف على وجهه: مجاله وعمقها وعدد نماذج امتحانها على وجهها، بلا تجميل.</p>
   <div class="filters" aria-label="تصفية بالمجال">
@@ -451,7 +486,7 @@ async function topicView(id){
     ['map','الخريطة'],['timeline','الخط الزمني'],['terms','المصطلحات'],['summary','الخلاصة'],
     ['selftest','اختبار ذاتي'],['exams','نماذج الامتحان'],['cards','بطاقات المراجعة']
   ];
-  setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← <a href="#/topics">المواضيع والدروس</a> ← ${esc(t.domain||'')}</p>
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">الرئيسية</a> ← <a href="#/topics">المواضيع والدروس</a> ← ${esc(t.domain||'')}</p>
   <h1>${esc(t.title)}</h1>
   <div class="tag-row">${tag(t.handout_level_ar||'بطاقة مرجعية')}${tag(num(words)+' كلمة شرح')}
   ${words<350?gapTag('بطاقة موجزة دون 350 كلمة — تُستكمل'):''}
@@ -620,7 +655,7 @@ async function examsView(params){
     list=await load('exams-page-'+Math.min(page,pages)+'.json').catch(()=>[]);
   }
   const slice=list;
-  setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← الامتحانات</p>
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">الرئيسية</a> ← الامتحانات</p>
   <h1>نماذج الامتحان</h1>
   <p class="lede">${num(total)} نموذجًا تدريبيًا مقترحًا — عادية واستدراكية — بعناصر إجابة وشبكة تصحيح مجموعها 20. ليست أوراقًا رسمية ولا تصحيحًا رسميًا، وكل نموذج يقول ذلك على وجهه.</p>
   <form class="sieve-row" id="examFilter" style="margin-top:1rem">
@@ -648,7 +683,7 @@ async function examView(id){
   const va=e.verified_answer||{};
   const grid=e.correction_grid||[];
   const total=grid.reduce((s,g)=>s+(+g.points||0),0);
-  setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← <a href="#/exams">نماذج الامتحان</a>${e.topic_id?` ← <a href="#/topic/${encodeURIComponent(e.topic_id)}">${esc(e.module_title||e.module||'الدرس')}</a>`:''}</p>
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">الرئيسية</a> ← <a href="#/exams">نماذج الامتحان</a>${e.topic_id?` ← <a href="#/topic/${encodeURIComponent(e.topic_id)}">${esc(e.module_title||e.module||'الدرس')}</a>`:''}</p>
   <h1>${esc(e.title)}</h1>
   <div class="tag-row">${tag(e.exam_kind||'نموذج مقترح','warn')}${e.semester?tag('السداسي '+e.semester):''}
   ${e.session_type?tag(e.session_type+' — مقترحة لا رسمية'):''}${tag(e.format||e.model_format||'')}
@@ -707,7 +742,7 @@ async function examView(id){
 /* ================= الأطلس ================= */
 async function atlasView(){
   const maps=await load('maps-index.json');
-  setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← الأطلس</p>
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">الرئيسية</a> ← الأطلس</p>
   <h1>الأطلس</h1>
   <p class="lede">${num(maps.length)} خرائط، كلٌّ بمفتاحها ومواضعها بإحداثياتها ووصف علاقاتها ومصدرها ودرجة ثقتها. الحدود المهشّرة تقريبية ولا تُقرأ مساحية.</p></div>
   <div class="finds">${maps.map(m=>`<a class="find" href="#/map/${encodeURIComponent(m.id)}">
@@ -719,7 +754,7 @@ async function atlasView(){
 async function mapView(id){
   const m=await load('map-'+id+'.json').catch(()=>null);
   if(!m)throw new Error('خريطة غير موجودة: '+id);
-  setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← <a href="#/atlas">الأطلس</a></p>
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">الرئيسية</a> ← <a href="#/atlas">الأطلس</a></p>
   <h1>${esc(m.title)}</h1><p class="lede">${esc(m.era||'')}</p>
   <div class="tag-row">${tag(num((m.places||[]).length)+' موضعًا')}${(m.regions||[]).map(r=>tag(r)).join('')}</div></div>
   <div class="map-frame">
@@ -749,7 +784,7 @@ async function glossaryView(params){
   const page=Math.max(1,parseInt(params.get('p')||'1',10)),per=40;
   const pages=Math.max(1,Math.ceil(list.length/per));
   const slice=list.slice((page-1)*per,page*per);
-  setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← المعجم</p>
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">الرئيسية</a> ← المعجم</p>
   <h1>المعجم</h1>
   <p class="lede">${num(g.length)} مصطلحًا بتعريفه وسياقه وأصله في لغته. ما لم يثبت أصله موسوم «يحتاج تحققًا» ولا يُخترع له أصل.</p>
   <form class="sieve-row" id="glossSearch" role="search" style="margin-top:1rem">
@@ -764,7 +799,7 @@ async function glossaryView(params){
   <div class="terms">${slice.map(x=>`<article class="term"><strong>${esc(x.term)}</strong>
     <p>${esc(x.def)}</p>
     <p class="source-note">${x.original?`الأصل: <span dir="auto">${esc(x.original)}</span> (${esc(x.language||'لغة غير مذكورة')})`:'الأصل: يحتاج تحققًا — فجوة'}
-    ${x.context?' · '+esc(x.context):''}</p></article>`).join('')||'<p class="empty">لا مصطلح يطابق ابحثتك.</p>'}</div>
+    ${x.context?' · '+esc(x.context):''}</p></article>`).join('')||'<p class="empty">لا مصطلح يطابق بحثك.</p>'}</div>
   <nav class="pager" aria-label="صفحات المعجم">
     ${page>1?`<a class="btn ghost small" href="#/glossary?q=${encodeURIComponent(q)}&p=${page-1}">السابق</a>`:''}
     <span>صفحة ${num(page)} / ${num(pages)}</span>
@@ -785,7 +820,7 @@ async function glossaryView(params){
 /* ================= عمق التدريس ================= */
 async function pedagogyView(){
   const h=(await load('historical.json')).slice().sort((a,b)=>(b.year_start||0)-(a.year_start||0));
-  setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← تاريخ التدريس</p>
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">الرئيسية</a> ← تاريخ التدريس</p>
   <h1>عمق التدريس</h1>
   <p class="lede">كيف دُرّس التاريخ نفسه عبر العصور: كلما نزلت في الصفحة نزلت في الزمن، من مناهج اليوم إلى دواوين التدوين الأولى. ${num(h.length)} منهجًا تاريخيًا بمصدره وحالته.</p></div>
   <div class="deep-timeline">${h.map(x=>`<article class="deep-stop">
@@ -816,7 +851,7 @@ async function searchView(params){
   const nq=norm(q);
   let body='';
   if(q&&nq.replace(/ /g,'').length<2){
-    body=`<div class="notice"><p>غربال بحرف واحد يُغرقك بآلاف النتائج؛ اكتب حرفين على الأقل أو كلمة أدق.</p></div>`;
+    body=`<div class="notice"><p>بحث بحرف واحد يُغرقك بآلاف النتائج؛ اكتب حرفين على الأقل أو كلمة أدق.</p></div>`;
   }else if(q){
     const kind=params.get('k')||'';
     const firstTerm=(nq.split(' ')[0]||'').replace(/^ال(?=.{3,})/,'');
@@ -827,7 +862,6 @@ async function searchView(params){
         .sort((a,b)=>b.length-a.length);
       if(keys.length)idx=await load(pman.prefixes[keys[0]].file).catch(()=>[]);
     }else idx=await load('search.json');
-    if(kind)idx=idx.filter(it=>it.k===kind);
     const terms=nq.split(' ').filter(Boolean);
     const scored=[];
     for(const it of idx){
@@ -844,21 +878,25 @@ async function searchView(params){
     const groups={};
     scored.forEach(({it,score})=>{(groups[it.k]=groups[it.k]||[]).push({it,score})});
     const order=Object.keys(groups).sort((a,b)=>Math.max(...groups[b].map(x=>x.score))-Math.max(...groups[a].map(x=>x.score)));
-    body=`<p class="source-note">بحث «${esc(q)}»: ${num(scored.length)} نتيجة في المواضيع والامتحانات والبرامج والخرائط والمصطلحات والمناهج التاريخية.
+    const facetChips=`<div class="filters" role="group" aria-label="تصفية النتائج بالنوع">
+      <a class="chip" href="#/search?q=${encodeURIComponent(q)}" aria-pressed="${!kind}">كل الأنواع (${num(scored.length)})</a>
+      ${order.map(k=>`<a class="chip" href="#/search?q=${encodeURIComponent(q)}&k=${encodeURIComponent(k)}" aria-pressed="${kind===k}">${esc(k)} (${num(groups[k].length)})</a>`).join('')}
+      </div>`;
+    body=facetChips+`<p class="source-note">بحث «${esc(q)}»: ${num(kind?(groups[kind]||[]).length:scored.length)} نتيجة${kind?' من نوع «'+esc(kind)+'» (المجموع '+num(scored.length)+')':''} في المواضيع والامتحانات والبرامج والخرائط والمصطلحات والمناهج التاريخية.
       أجساد البطاقات الكاملة ومصادر الخرائط ليست مفهرسة بعد — نطاق البحث معلن كما هو.${scored.length>500?' النتائج كثيرة جدًا؛ ضيّق البحث بكلمة إضافية أو اسم جامعة أو بلد.':''}</p>`+
-      (scored.length?order.filter(k=>groups[k]).map(k=>`<section class="result-group">
+      (scored.length?order.filter(k=>groups[k]&&(!kind||k===kind)).map(k=>`<section class="result-group">
         <h2>${esc(k)} (${num(groups[k].length)})</h2>
         <div class="result-list">${groups[k].slice(0,25).map(({it})=>`<a class="result" href="${esc(it.u)}">
           <strong>${highlight(it.t,nq)}</strong><small>${esc((it.a||'').trim())}</small></a>`).join('')}</div>
-        ${groups[k].length>25?`<p class="source-note">و${num(groups[k].length-25)} نتيجة أخرى في هذه المجموعة — ضيّق ابحثتك بكلمة إضافية.</p>`:''}
+        ${groups[k].length>25?`<p class="source-note">و${num(groups[k].length-25)} نتيجة أخرى في هذه المجموعة — ضيّق بحثك بكلمة إضافية.</p>`:''}
       </section>`).join('')
       :`<div class="notice gap"><p>لا نتيجة لـ«${esc(q)}» في الفهرس الحالي. قد تكون فجوة بيانات (جامعة أو اسم غير مسجل بعد) لا خطأ منك؛ جرّب صيغة أخرى أو الأصل الأجنبي.</p></div>`)+
       `<div class="sieve-box"><h2>بحث أعمق: أسماء الوحدات</h2>
         <p>فهرس أسماء وحدات الجامعات ملف إضافي كبير (نحو 2.5MB قبل الضغط)؛ لا يُحمَّل إلا بطلبك صراحة، احترامًا لبيانات هاتفك.</p>
-        <button class="btn ghost" id="unitsBtn" type="button">حمّل فهرس الوحدات واابحث فيه</button>
+        <button class="btn ghost" id="unitsBtn" type="button">حمّل فهرس الوحدات وابحث فيه</button>
         <div id="unitsOut" style="margin-top:1rem"></div></div>`;
   }
-  setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← البحث</p>
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">الرئيسية</a> ← البحث</p>
   <h1>البحث</h1>
   <p class="lede">بحث عربي يفهم التشكيل والهمزات والتاء المربوطة: «ابن خلدون» و«إكودار» و«كامبريدج» و«Cambridge» كلها تصل.</p>
   <form class="sieve-box" id="sieveForm" role="search">
@@ -871,7 +909,7 @@ async function searchView(params){
       ${['ابن خلدون','إكودار','امتحان الأندلس','كامبريدج','الخرائطية'].map(x=>`<a href="#/search?q=${encodeURIComponent(x)}">${x}</a>`).join(' · ')}</p>
   </form></div>${body}`,'البحث','search');
   $('#sieveForm').addEventListener('submit',e=>{
-    e.preventDefault();location.hash='#/search?q='+encodeURIComponent($('#sq').value.trim());
+    e.preventDefault();rememberSearch($('#sq').value.trim());location.hash='#/search?q='+encodeURIComponent($('#sq').value.trim());
   });
   const ub=$('#unitsBtn');
   if(ub)ub.addEventListener('click',async()=>{
@@ -895,7 +933,7 @@ async function progressView(){
   const done=doneTopics();
   const pct=topics.length?Math.round(done.length/topics.length*100):0;
   const last=store.get('last',null);
-  setView(`<div class="view-head"><p class="crumb"><a href="#/">المنضدة</a> ← تقدّمي</p>
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">الرئيسية</a> ← تقدّمي</p>
   <h1>تقدّمي</h1>
   <p class="lede">تقدّمك محفوظ في متصفحك فقط، لا يغادر جهازك. صدّره نسخة احتياطية أو استورده على جهاز آخر.</p></div>
   <div class="stat-grid">
@@ -938,6 +976,56 @@ async function progressView(){
   });
 }
 
+/* ================= بحث فوري ولوحة أوامر ================= */
+let suggestSeq=0;
+async function prefixResults(q,limit){
+  const nq=norm(q);
+  if(nq.replace(/ /g,'').length<2)return[];
+  const firstTerm=(nq.split(' ')[0]||'').replace(/^ال(?=.{3,})/,'');
+  const pman=await load('search-prefix-manifest.json').catch(()=>null);
+  let idx=[];
+  if(pman){
+    const keys=Object.keys(pman.prefixes).filter(k=>firstTerm.startsWith(k)).sort((a,b)=>b.length-a.length);
+    if(keys.length)idx=await load(pman.prefixes[keys[0]].file).catch(()=>[]);
+  }else idx=await load('search.json').catch(()=>[]);
+  const terms=nq.split(' ').filter(Boolean),scored=[];
+  for(const it of idx){
+    const hay=norm(it.t+' '+(it.a||'')+' '+(it.s||''));
+    if(!terms.every(t=>hay.includes(t)))continue;
+    let score=norm(it.t).includes(nq)?20:0;
+    terms.forEach(t=>{score+=norm(it.t).startsWith(t)?5:1});
+    score+=({'موضوع':4,'نموذج امتحان':3,'برنامج جامعي':2,'خريطة':2,'مصطلح':1,'منهج تاريخي':1,'مجال':2,'موضوع مقترح':1})[it.k]||0;
+    scored.push({it,score});
+  }
+  return scored.sort((a,b)=>b.score-a.score).slice(0,limit||8).map(x=>x.it);
+}
+function renderSuggest(host,items,q){
+  host.innerHTML=items.length?items.map((it,i)=>`<a class="result" role="option" id="sug-${i}" aria-selected="${i===0}"
+    href="${esc(it.u)}"><strong>${highlight(it.t,norm(q))}</strong>
+    <small>${esc(it.k||'')} · ${esc((it.a||'').trim())}</small></a>`).join('')
+    :`<p class="source-note">لا اقتراح فوريًا لـ«${esc(q)}» — اضغط بحث للبحث الكامل.</p>`;
+}
+let qsTimer=null;
+function instantSuggest(input){
+  clearTimeout(qsTimer);
+  const seq=++suggestSeq;
+  qsTimer=setTimeout(async()=>{
+    let host=$('#qsSuggest');
+    if(!host){host=document.createElement('div');host.id='qsSuggest';host.className='palette-results hero-suggest';
+      host.setAttribute('role','listbox');input.closest('form').after(host);}
+    const q=input.value.trim();
+    if(q.length<2){host.innerHTML='';return}
+    const items=await prefixResults(q,6);
+    if(seq!==suggestSeq||input.value.trim()!==q)return;
+    renderSuggest(host,items,q);
+  },180);
+}
+function rememberSearch(q){
+  if(!q)return;
+  const recent=[q,...store.get('recent-search',[]).filter(x=>x!==q)].slice(0,5);
+  store.set('recent-search',recent);
+}
+
 /* ================= الموجّه والأقسام ================= */
 async function route(){
   const raw=location.hash.replace(/^#\/?/,'');
@@ -965,8 +1053,8 @@ async function route(){
       case 'compare':return await compareView();
       default:
         setView(`<div class="view-head"><h1>قسم غير موجود</h1>
-        <p class="lede">هذا المسار لا يقود إلى قسم معروف في المنضدة.</p>
-        <p><a class="btn" href="#/">عودة إلى المنضدة</a></p></div>`,'غير موجود','home');
+        <p class="lede">هذا المسار لا يقود إلى قسم معروف في الفهرس.</p>
+        <p><a class="btn" href="#/">عودة إلى الرئيسية</a></p></div>`,'غير موجود','home');
     }
   }catch(e){fail(e)}
 }
@@ -986,27 +1074,79 @@ window.addEventListener('hashchange',()=>{
 });
 
 /* لوحة الأقسام */
-const layer=$('#compassLayer'),compassBtn=$('#compassBtn');
-let lastFocus=null;
-function openCompass(){
+const layer=$('#compassLayer'),compassBtn=$('#compassBtn'),paletteBtn=$('#paletteBtn');
+let lastFocus=null,paletteActive=0,paletteTimer=null;
+function openCompass(focusSearch){
   lastFocus=document.activeElement;
   layer.hidden=false;compassBtn.setAttribute('aria-expanded','true');
+  if(paletteBtn)paletteBtn.setAttribute('aria-expanded','true');
   document.body.style.overflow='hidden';
-  $('#compassClose').focus();
+  const input=$('#paletteInput');
+  if(focusSearch&&input){input.focus();input.select();showRecent();}
+  else $('#compassClose').focus();
 }
 function closeCompass(){
   if(layer.hidden)return;
   layer.hidden=true;compassBtn.setAttribute('aria-expanded','false');
+  if(paletteBtn)paletteBtn.setAttribute('aria-expanded','false');
   document.body.style.overflow='';
   if(lastFocus)lastFocus.focus({preventScroll:true});
 }
-compassBtn.addEventListener('click',openCompass);
+function showRecent(){
+  const input=$('#paletteInput'),host=$('#paletteResults');
+  if(!input||!host||input.value.trim())return;
+  const recent=store.get('recent-search',[]);
+  host.innerHTML=recent.length?`<p class="source-note">بحثات أخيرة على جهازك:</p>
+    <div class="lens-row">${recent.map(q=>`<button type="button" class="chip" data-recent="${esc(q)}">${esc(q)}</button>`).join('')}</div>`:'';
+  $$('[data-recent]',host).forEach(b=>b.addEventListener('click',()=>{
+    input.value=b.dataset.recent;input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();
+  }));
+}
+compassBtn.addEventListener('click',()=>openCompass(false));
+if(paletteBtn)paletteBtn.addEventListener('click',()=>openCompass(true));
 $('#compassClose').addEventListener('click',closeCompass);
 layer.addEventListener('click',e=>{if(e.target===layer)closeCompass()});
+const paletteInput=$('#paletteInput');
+if(paletteInput){
+  paletteInput.addEventListener('input',()=>{
+    clearTimeout(paletteTimer);
+    const seq=++suggestSeq,q=paletteInput.value.trim();
+    if(q.length<2){paletteInput.setAttribute('aria-expanded','false');showRecent();return}
+    paletteTimer=setTimeout(async()=>{
+      const items=await prefixResults(q,8);
+      if(seq!==suggestSeq||paletteInput.value.trim()!==q)return;
+      paletteActive=0;
+      renderSuggest($('#paletteResults'),items,q);
+      paletteInput.setAttribute('aria-expanded',items.length?'true':'false');
+      if(items.length)paletteInput.setAttribute('aria-activedescendant','sug-0');
+    },180);
+  });
+  paletteInput.addEventListener('keydown',e=>{
+    const opts=$$('#paletteResults .result');
+    if((e.key==='ArrowDown'||e.key==='ArrowUp')&&opts.length){
+      e.preventDefault();
+      paletteActive=(paletteActive+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length;
+      opts.forEach((o,i)=>o.setAttribute('aria-selected',i===paletteActive?'true':'false'));
+      paletteInput.setAttribute('aria-activedescendant','sug-'+paletteActive);
+      opts[paletteActive].scrollIntoView({block:'nearest'});
+    }else if(e.key==='Enter'&&opts.length&&paletteInput.value.trim().length>=2){
+      e.preventDefault();rememberSearch(paletteInput.value.trim());
+      location.hash=opts[paletteActive].getAttribute('href');
+    }
+  });
+  $('#paletteForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    const q=paletteInput.value.trim();rememberSearch(q);
+    location.hash='#/search?q='+encodeURIComponent(q);
+  });
+}
 document.addEventListener('keydown',e=>{
+  const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'');
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openCompass(true);return}
+  if(e.key==='/'&&!typing&&layer.hidden){e.preventDefault();openCompass(true);return}
   if(e.key==='Escape')closeCompass();
   if(e.key==='Tab'&&!layer.hidden){
-    const f=$$('a[href],button',layer).filter(el=>el.offsetParent!==null);
+    const f=$$('a[href],button,input,select',layer).filter(el=>el.offsetParent!==null);
     if(!f.length)return;
     const first=f[0],last=f[f.length-1];
     if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}

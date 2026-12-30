@@ -24,10 +24,10 @@ exams = load("exams-index.json"); gloss = load("glossary.json")
 hist = load("historical.json"); maps = load("maps.json"); search = load("search.json")
 
 check("counts", (st["topics"], st["programmes"], st["maps"], st["historical"], st["glossary"])
-      == (79, 271, 18, 17, 397) and st["exams"] >= 672, str(st))
+      == (79, 271, 27, 17, 397) and st["exams"] == 790, str(st))
 import collections as _c
 _per_topic = _c.Counter(e["topic_id"] for e in exams)
-check("every topic >=8 exam models", all(_per_topic[t["id"]] >= 8 for t in topics),
+check("every topic exactly 10 exam models", all(_per_topic[t["id"]] == 10 for t in topics),
       str({t["id"]: _per_topic[t["id"]] for t in topics if _per_topic[t["id"]] < 8}))
 check("countries honest 117", st["countries"] == 117)
 check("review label in meta+html", "قيد المراجعة التخصصية" in meta["status_note"]
@@ -151,6 +151,121 @@ check("search main gzip <120KB", gz(os.path.join(DATA, "search.json")) < 120000,
       str(gz(os.path.join(DATA, "search.json"))))
 check("meta gzip <6KB", gz(os.path.join(DATA, "meta.json")) < 6000,
       str(gz(os.path.join(DATA, "meta.json"))))
+
+# round 3 gates
+langs = load("languages.json")["languages"]
+check("languages registry 44 arabic first", len(langs) == 44 and langs[0]["code"] == "ar", str(len(langs)))
+_packs = [l for l in langs if (l.get("packs") or {}).get("ui")]
+check("ui packs ar/es/en/fr only", [l["code"] for l in _packs] == ["ar", "es", "en", "fr"])
+check("non-arabic content coverage honest 0",
+      all((l.get("coverage") or {}).get("content_pct") == 0 for l in _packs if l["code"] != "ar"))
+aud = load("audiences.json")
+check("6 proposed topics public (maqasid quarantined)", len(aud.get("proposed_topics") or []) == 6
+      and not any(x.get("field")=="maqasid_strategies" for x in aud["proposed_topics"]))
+check("maqasid needs specialist verification",
+      all(t.get("needs_specialist_verification") for t in aud["proposed_topics"] if t.get("field") == "maqasid"))
+def _norm(x):
+    x = unicodedata.normalize("NFD", str(x).lower())
+    x = "".join(c for c in x if unicodedata.category(c) != "Mn")
+    x = re.sub(r"[^\w]+", " ", x, flags=re.UNICODE).strip()
+    return re.sub(r"(^| )al ", r"\1", x)
+for _q in ["andalus", "al-Andalus", "الأندلس", "cordoba", "قرطبة", "granada", "ibn khaldun", "ابن خلدون"]:
+    _nq = _norm(_q)
+    _hits = [it for it in search if all(t in _norm(it.get("t", "") + " " + (it.get("a") or "") + " " + (it.get("s") or "")) for t in _nq.split())]
+    check(f"search {_q}", bool(_hits), str(len(_hits)))
+check("i18n shell wired", "data-i18n-tier-banner" in html and 'id="langSel"' in html and "i18n/i18n.js" in html)
+check("i18n init/manual in app", "BW_I18N.init" in js and "setLanguage" in js)
+
+# scale architecture gates (round 3 template capacity)
+facets = load("facets.json")
+check("facets countries 117", len(facets["countries"]) == 117)
+check("facets domains present", len(facets["domains"]) >= 10)
+for _f in ["programmes-ma.json", "exams-page-1.json", "topics-page-1.json",
+           "search-manifest.json", "search-topic.json", "maps-index.json"]:
+    check(f"shard exists {_f}", os.path.exists(os.path.join(DATA, _f)))
+check("app loads shards not full indexes in home/world/exams",
+      "programmes-ma.json" in js and "programmes-by-country/" in js
+      and "exams-by-topic/" in js and "search-prefix-manifest.json" in js)
+check("render caps paginated", "per=30" in js)
+
+# desk architecture gates (round 4)
+import glob as _glob
+desk = load("desk-report.json")
+check("desk static topics full", desk["static_pages"]["topic"] == 79)
+check("desk static exams noindex count", desk["noindex_exams"] == 790)
+check("desk search prefix shard <=25KB gzip", desk["search_prefix_max_gzip"] <= 25000,
+      str(desk["search_prefix_max_gzip"]))
+check("desk maqasid quarantined", desk["maqasid_quarantined_proposed"] == 3)
+_exam_html = open(_glob.glob(os.path.join(WEB, "exam", "*.html"))[0], encoding="utf-8").read()
+check("exam static noindex + generated label",
+      'content="noindex' in _exam_html and "مولّد تدريبي" in _exam_html)
+_topic_html = open(os.path.join(WEB, "topic", "intro-history.html"), encoding="utf-8").read()
+check("topic static full handout no-JS", len(_topic_html) > 8000 and "الأدلة والحالة" in _topic_html)
+check("sitemap == indexable (no exam urls)",
+      "/exam/" not in sitemap and sitemap.count("<url>") == desk["indexable_urls"],
+      str(sitemap.count("<url>")) + " vs " + str(desk["indexable_urls"]))
+check("book segmented + real download",
+      os.path.exists(os.path.join(WEB, "book", "index.html"))
+      and os.path.exists(os.path.join(WEB, "book", "bayna-book.md"))
+      and "download" in open(os.path.join(WEB, "book", "index.html"), encoding="utf-8").read())
+check("no excavation identity in shell",
+      all(x not in html + js for x in ["حفرة المغرب", "اللقى والدروس", "اختبار الطبقة", "موقع تنقيب"]))
+check("csp script-src self only", "script-src 'self';" in html or "script-src 'self' " in html)
+check("israel/palestine explicit in shell+static",
+      "إسرائيل (دولة احتلال)" in js and "فلسطين" in js)
+check("first visit budget <=150KB gzip incl shell+meta (font excl, declared)",
+      first <= 150000, str(first))
+
+
+# round 5 gates (living index redesign)
+check("no desk identity in shell/static template",
+      "منضدة المؤرخ" not in html + js + css
+      and "tool-rail" not in html + css)
+check("living index hero + data strip + featured real map/topic",
+      "hero-index" in js and "data-strip" in js and "featured" in js
+      and "feature-map" in js and "topics-page-1.json" in js)
+check("command palette + instant prefix search",
+      "paletteInput" in html and "prefixResults" in js
+      and "search-prefix-manifest.json" in js and "metaKey" in js)
+check("search facets with counts",
+      "تصفية النتائج بالنوع" in js and "aria-pressed" in js)
+for _f in ["NotoSansArabic-Regular.woff2", "NotoSansArabic-SemiBold.woff2",
+           "NotoSansArabic-Bold.woff2", "NotoKufiArabic-Bold.woff2",
+           "NotoNaskhArabic-Regular.woff2"]:
+    check(f"font subset exists {_f}", os.path.exists(os.path.join(WEB, "fonts", _f)))
+check("critical fonts <=50KB", sum(os.path.getsize(os.path.join(WEB, "fonts", _f))
+      for _f in ["NotoSansArabic-Regular.woff2", "NotoKufiArabic-Bold.woff2"]) <= 50000)
+check("css gzip <=18KB", gz(os.path.join(WEB, "styles.css")) <= 18000,
+      str(gz(os.path.join(WEB, "styles.css"))))
+check("sw cache bumped v6", "bw-index-v6" in open(os.path.join(WEB, "sw.js"), encoding="utf-8").read())
+check("theme tri-state no-flash init",
+      "bw2-theme" in open(os.path.join(WEB, "theme-init.js"), encoding="utf-8").read()
+      and 'data-theme="dark"' in css and "prefers-color-scheme:dark" in css)
+def _lum(h):
+    c = [int(h[i:i+2], 16) / 255 for i in (1, 3, 5)]
+    c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+    return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]
+def _cr(a, b):
+    x, y = sorted([_lum(a), _lum(b)], reverse=True)
+    return (x + .05) / (y + .05)
+for _a, _b in [("#161816", "#FAFAF7"), ("#5A625C", "#FAFAF7"), ("#0B5D4E", "#FAFAF7"),
+               ("#FFFFFF", "#0B5D4E"), ("#ECEEEA", "#111312"), ("#A8AEA8", "#111312"),
+               ("#5FC9AE", "#111312"), ("#06231C", "#5FC9AE"), ("#ECEFEA", "#101613")]:
+    check(f"contrast {_a} on {_b} >=4.5", _cr(_a, _b) >= 4.5, f"{_cr(_a, _b):.2f}")
+check("sitemap exactly 545 (534 entities + 8 sections + 3 languages)", sitemap.count("<url>") == 545, str(sitemap.count("<url>")))
+check("exam noindex exactly 790", desk["noindex_exams"] == 790)
+for _sec in ["morocco/index.html", "world/index.html", "topics/index.html",
+             "exams/index.html", "exams/page-1.html", "exams/page-27.html",
+             "atlas/index.html", "pedagogy/index.html", "glossary/index.html",
+             "search/index.html", "en/index.html", "es/index.html", "fr/index.html"]:
+    check(f"real section page {_sec}", os.path.exists(os.path.join(WEB, _sec)))
+check("shell section links are real pages not hash-only",
+      'href="topics/"' in html and 'href="search/"' in html and 'href="morocco/"' in html)
+check("search page instant standalone",
+      os.path.exists(os.path.join(WEB, "search-page.js"))
+      and "search-prefix-manifest.json" in open(os.path.join(WEB, "search-page.js"), encoding="utf-8").read())
+check("language landings honest 0%",
+      "0%" in open(os.path.join(WEB, "en", "index.html"), encoding="utf-8").read())
 
 print("\nFAILURES:", len(fails), fails)
 sys.exit(1 if fails else 0)
