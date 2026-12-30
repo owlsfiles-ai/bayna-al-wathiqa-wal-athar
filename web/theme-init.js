@@ -1,0 +1,1 @@
+(function(){try{var t=localStorage.getItem("bw-theme");if(t==="dark"||t==="light"){document.documentElement.dataset.theme=t;}var f=localStorage.getItem("bw-font");if(f){document.documentElement.dataset.font=f;}}catch(e){}})();

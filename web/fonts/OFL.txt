@@ -1,0 +1,9 @@
+Noto Naskh Arabic
+Copyright 2019-2020 Google LLC. All Rights Reserved.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is available with a FAQ at: https://scripts.sil.org/OFL
+
+The subset WOFF2 files in this directory were generated from the Noto Naskh
+Arabic Regular and Bold fonts for web delivery, retaining the original
+copyright and licence notices in the font metadata.

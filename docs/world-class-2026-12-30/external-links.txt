@@ -1,0 +1,349 @@
+total unique external urls 390
+ok<400 43 failed/other 347
+RemoteDisconnected:  Remote end closed connection without response http://arts.uonbi.ac.ke/sites/default/files/2021-10/BA%20NEW%20STUDENTS%20COURSE%20REGISTRATION%20BOOKLET%202021-2022.docx
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> http://dep.num.edu.mn/history/wp-content/uploads/2021/03/2014-history.pdf
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> http://fzf.ukim.edu.mk/%D1%81%D1%82%D1%83%D0%B4%D0%B8%D1%81%D0%BA%D0%B0-%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%B0-%D0%BF%D1%80-1-4/
+RemoteDisconnected:  Remote end closed connection without response http://historia.fflch.usp.br/novo-curriculo
+HTTPError: 403 HTTP Error 403: Forbidden http://le.ac.uk/course-doc-links/ug/h/27-28/history-and-archaeology-ba
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> http://ow.ly/rQUU30qg5M6
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> http://usm.md/wp-content/uploads/0222.1-Istorie-1.pdf
+RemoteDisconnected:  Remote end closed connection without response http://web.archive.org/web/20260513031629/https://studiegids.universiteitleiden.nl/en/studies/9683/history
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> http://www.ateneo.edu/soss/history/undergraduate-degrees/ab-history
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://academicaffairs.du.ac.in/syllabi/department-of-history/
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://adayogrenci.metu.edu.tr/sites/default/files/tarih.pdf
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://adc.aden-univ.net/Studyplans/Faculty_of_Arts.htm
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://admissionsgh.com/university-of-ghana-archaeology/
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://admreg.yu.edu.jo/images/docs/Historical_Bsc.pdf
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://ais2.uniba.sk/repo2/repository/default/ais/studijneplany/2024-2025/FiF/SK/boHI.xml
+URLError:  <urlopen error Tunnel connection failed: 403 Forbidden> https://akredb.ff.cuni.cz/plany/data/B_1_HIS_2019.doc
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://api.nusmods.com/v2/2025-2026/moduleList.json
+UnicodeEncodeError:  'ascii' codec can't encode characters in position 10-14: ordinal not in range(128) https://ar.wikipedia.org/wiki/جامعة_القرويين
+UnicodeEncodeError:  'ascii' codec can't encode characters in position 10-13: ordinal not in range(128) https://ar.wikisource.org/wiki/مجلة_الرسالة/العدد_269/ماضي_القرويين_وحاضرها
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://archaeology.pku.edu.cn/info/1106/2254.htm
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://archive.ucc.edu.gh/programmes/bachelor-arts-history
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://art.uobasrah.edu.iq/curricula-at-the-department-of-history
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://arts.aswu.edu.eg/history-academic-curricula/
+UnicodeEncodeError:  'ascii' codec can't encode characters in position 32-36: ordinal not in range(128) https://arts.aswu.edu.eg/wp-content/uploads/2022/01/تاريخ.pdf
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://arts.hku.hk/wp-content/uploads/2026/08/BA_syl_2026-27.pdf
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://arts.iugaza.edu.ps/en/postgraduate-studies/history-department/study-plan
+UnicodeEncodeError:  'ascii' codec can't encode characters in position 5-11: ordinal not in range(128) https://arts.iugaza.edu.ps/الأقسام/قـسم-التاريخ-والآثار/الخطة-الدراسية
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://arts.ju.edu.jo/StudyPlans/Bachelor%20of%20History.pdf
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://arts.ku.edu.kw/ar/departments/history-and-archeology-department/academic-affairs/history-undergraduate-programs
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://artsci.calendar.utoronto.ca/program/asmaj0652
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://artsci.calendar.utoronto.ca/program/asspe0652
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://azhar.eg/magazine/home/ArtMID/1089/ArticleID/12122/
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://base.garant.ru/58090285/
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/%D8%A7%D9%84%D8%AE%D8%B7%D8%B7-%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D9%8A%D8%A9/ae-sharjah/art-history-museum-studies
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/%D8%A7%D9%84%D8%AE%D8%B7%D8%B7-%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D9%8A%D8%A9/ae-sharjah/history-islamic-civilization
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/%D8%A7%D9%84%D8%AE%D8%B7%D8%B7-%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D9%8A%D8%A9/ae-sharjah/history-islamic-civilization-tourism-guidance
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/%D8%A7%D9%84%D8%AE%D8%B7%D8%B7-%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D9%8A%D8%A9/ae-uaeu/history-archaeology
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/%D8%A7%D9%84%D8%AE%D8%B7%D8%B7-%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D9%8A%D8%A9/iau/bachelor-of-arts-in-history
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/%D8%A7%D9%84%D8%AE%D8%B7%D8%B7-%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D9%8A%D8%A9/jazanu/bachelor-of-archaeology
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/%D8%A7%D9%84%D8%AE%D8%B7%D8%B7-%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D9%8A%D8%A9/kau/history
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/%D8%A7%D9%84%D8%AE%D8%B7%D8%B7-%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D9%8A%D8%A9/kfu/history-and-civilization
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/%D8%A7%D9%84%D8%AE%D8%B7%D8%B7-%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D9%8A%D8%A9/ksu/archaeology
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/%D8%A7%D9%84%D8%AE%D8%B7%D8%B7-%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D9%8A%D8%A9/ksu/heritage-resources-management
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/%D8%A7%D9%84%D8%AE%D8%B7%D8%B7-%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D9%8A%D8%A9/nbu/nbu-history
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/%D8%A7%D9%84%D8%AE%D8%B7%D8%B7-%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D9%8A%D8%A9/taibah/archeology-and-museums
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/%D8%A7%D9%84%D8%AE%D8%B7%D8%B7-%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D9%8A%D8%A9/taif/taif-history
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/%D8%A7%D9%84%D8%AE%D8%B7%D8%B7-%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D9%8A%D8%A9/ub/bachelor-of-arts-in-archaeology-and-tourism
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/%D8%A7%D9%84%D8%AE%D8%B7%D8%B7-%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D9%8A%D8%A9/uj/archaeology-and-tourism
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/%D8%A7%D9%84%D8%AE%D8%B7%D8%B7-%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D9%8A%D8%A9/uoh/archaeology-and-heritage-resources-manag
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/%D8%A7%D9%84%D8%AE%D8%B7%D8%B7-%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D9%8A%D8%A9/uoh/history
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/%D8%A7%D9%84%D8%AE%D8%B7%D8%B7-%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D9%8A%D8%A9/ut/history-and-civilization
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/en/study-plans/ae-sharjah/art-history-museum-studies
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/en/study-plans/ae-sharjah/history-islamic-civilization
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/en/study-plans/ae-sharjah/history-islamic-civilization-tourism-guidance
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/en/study-plans/ae-uaeu/history-archaeology
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/en/study-plans/iau/bachelor-of-arts-in-history
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/en/study-plans/imamu/history-and-civilization
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/en/study-plans/jazanu/bachelor-of-archaeology
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/en/study-plans/kau/history
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/en/study-plans/kfu/history-and-civilization
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/en/study-plans/ksu/archaeology
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/en/study-plans/ksu/heritage-resources-management
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/en/study-plans/ksu/ksu-chss-history-ba
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/en/study-plans/kw-ku/ma-history
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/en/study-plans/nbu/nbu-history
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/en/study-plans/qa-qu/qu-history
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/en/study-plans/taibah/archeology-and-museums
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/en/study-plans/taif/taif-history
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/en/study-plans/ub/bachelor-of-arts-in-archaeology-and-tourism
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/en/study-plans/uj/archaeology-and-tourism
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/en/study-plans/uoh/archaeology-and-heritage-resources-manag
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/en/study-plans/uoh/history
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://beseyat.com/gpa/en/study-plans/ut/history-and-civilization
+UnicodeEncodeError:  'ascii' codec can't encode characters in position 9-13: ordinal not in range(128) https://beseyat.com/gpa/الخطط-الدراسية/kw-ku/ma-history
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://btk.elte.hu/dstore/document/246209/BTK-BT%25C3%2596RT-NBHU_Tortenelem_BA_2025tol_felvetteknek_nappali.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://catalog.lau.edu.lb/2026-2027/courses/hst.php
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://catalog.registrar.ucla.edu/major/2024/historyba
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://cinumedpub.mmsh.fr/aan/Pdf/AAN-1963-02_19.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://cinumedpub.mmsh.fr/besm/Pdf/143-144-145-146-03.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://clio.lnu.edu.ua/wp-content/uploads/2023/08/OPP_032_bakalavr_2023.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://cms-cdn.lmu.de/media/contenthub/amtliche-veroeffentlichungen/1447-09ge-ba-2020-ps00.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://corsi.unibo.it/laurea/storia/insegnamenti/piano/2024/0962/000/000/2024
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://coursedog-pdfs-public-prod.s3.us-east-2.amazonaws.com/ucberkeley_peoplesoft-catalog-1744057833871.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://courtauld.ac.uk/study/undergraduate/ba-history-of-art
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://csociales.unmsm.edu.pe/ep-historia-plan-de-estudios/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://csociales.unmsm.edu.pe/wp-content/uploads/2026/05/Plan-de-estudios-EP-Historia-2024.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://cssh.inu.edu.et/wp-content/uploads/2025/03/History-Curriculum-Harmonized.pdf
+URLError:  <urlopen error _ssl.c:983: The handshake operation timed out> https://dep.num.edu.mn/history/?page_id=147
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://departement-d-histoire.webnode.fr/programmes-de-cours/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://departementhistoireflahm.wordpress.com/%d8%ac%d8%af%d8%a7%d9%88%d9%84-%d8%a7%d9%84%d8%a3%d9%88%d9%82%d8%a7%d8%aa-%d8%a7%d9%84%d8%b3%d9%86%d8%a9-%d8%a7%d9%84%d8%ac%d8%a7%d9%85%d8%b9%d9%8a%d8%a9-2025-2026/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://diariodarepublica.pt/dr/detalhe/despacho/1587-2024-840715819
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://eaur.ac.rw/wp-content/uploads/2025/01/History-and-Geography.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://ebook.damascusuniversity.edu.sy/human/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://ebs.istanbul.edu.tr/home/dersprogram/?id=1146&birim=tarih__lisans_programi__(orgun_ogretim)&yil=2024
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://educacionsuperior.net/wp-content/uploads/2017/06/351-RPC-SO-07-NO.134-2020-3.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://en.arch.uoa.gr/studies/undergraduate_studies
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://en.arch.uoa.gr/studies/undergraduate_studies/courses/description_of_courses_2024_2025
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://en.jewish-history.huji.ac.il/bachelors-degree
+UnicodeEncodeError:  'ascii' codec can't encode character '\xf6' in position 25: ordinal not in range(128) https://en.wikipedia.org/wiki/University_of_Göttingen
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://english.hi.is/history/ba
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://english.pku.edu.cn/curriculum/11295.html
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://english.pku.edu.cn/curriculum/11331.html
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://epage.pub/doc/grade-curricular-bac-historia-usp-yr7r6njg5d
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://erasmus-ace.com/wp-content/uploads/2024/03/Licenciatura-en-Historia.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://escolar1.unam.mx/planes/f_filosofia/HISTORIA.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://fad.flsh.ucad.sn/course/index.php?categoryid=196
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://fass.nus.edu.sg/hist/discoverhistory/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://fass.nus.edu.sg/hist/wp-content/uploads/sites/7/2025/12/2520-website-UG-26-Dec-2025.pdf
+URLError:  <urlopen error Tunnel connection failed: 403 Forbidden> https://ff.um.si/wp-content/uploads/predmetnik_ZGO_eno_22_23.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://fhce.edu.uy/malla-curricular-de-la-licenciatura-en-historia/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://fhce.edu.uy/wp-content/uploads/2026/07/HISTORIA-por-semestre-julio-2026.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://fib.ui.ac.id/wp-content/uploads/sites/8/2025/08/BUKU-PEDOMAN-SARJANA-2025.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://flshk.rnu.tn/fr/archeologie
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://flshk.rnu.tn/userfiles/files/PLAN-LA-ARCH(1).pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://flshk.rnu.tn/userfiles/files/PLAN-LICENCE%20FONDAMENTAL%20EN%20METHODES%20ET%20TECHNIQUES%20ARCHEOLOGIQUES(1).pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://formations-lettres.sorbonne-universite.fr/fr/index/licence-XA/sciences-humaines-et-sociales-SHS/licence-histoire-LHIST1L_601.html
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://formations-lettres.sorbonne-universite.fr/plugins/odf-web/www/_content/program-lhist1l-601/main/LICENCE%20Histoire.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://formations.pantheonsorbonne.fr/fr/catalogue-des-formations/licence-L/licence-histoire-KBTGNAF1/licence-histoire-KBTGZNNY.html
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://formations.univ-amu.fr/3HHI.html
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://formations.univ-amu.fr/fr/licence/3HHI/PRHHI3AG
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://formations.univ-amu.fr/fr/licence/3HHI/PRHHI3AH
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://formations.univ-amu.fr/fr/licence/3HHI/PRHHI3AI
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://formations.univ-amu.fr/fr/licence/3HHI/PRHHI3AJ
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://fphil.uniba.sk/pk/bc/otvarane/historia
+UnicodeEncodeError:  'ascii' codec can't encode character '\xe9' in position 30: ordinal not in range(128) https://fr.wikipedia.org/wiki/Institut_des_hautes_études_marocaines
+URLError:  <urlopen error Tunnel connection failed: 403 Forbidden> https://graduacao.fflch.usp.br/sites/graduacao.fflch.usp.br/files/GRADE%20CURRICULARbacharelado.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://handbook.unimelb.edu.au/2025/components/b-arts-major-17/print
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://hebron.edu/index.php/arts-dep-2/arts-dep3/arts-dep3-courses.html
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://hi.is/sagnfraedi/ba
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://hist.bogazici.edu.tr/tr/pages/ders-katalogu/12495
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://hist.qau.edu.pk/wp-content/uploads/2017/12/List-of-History-BS-Program-Courses.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://hist.uwr.edu.pl/wp-content/uploads/sites/74/2025/10/Uchwala-Nr-76_2025-Senatu-UWr-z-2025-06-25-w-sprawie-programu-studiow-dla-kierunku-historia-studia-stacjonarne-i-niestacjonarne-I-i-II-stopnia.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://histoire-de-l-art-archeologie.pantheonsorbonne.fr/telechargements/maquettes-parcours
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://historia.filo.uba.ar/content/plan-de-estudios
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://historia.uc.cl/licenciatura/descripcion
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://historia.uj.edu.pl/dla-studentow2/program-harmonogram-studiow
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://historia.uj.edu.pl/documents/d/ih/program-licencjat-cykl-2026-27_nowy-program-20-12-2026
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://historia.uw.edu.pl/studia/historia-i-stopien/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://history.berkeley.edu/undergraduate/major/requirements
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://history.biu.ac.il/node/2431
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://history.biu.ac.il/tracks/history-ba
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://history.buu.ac.th/wp-content/uploads/2024/08/course_HIS-64.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://history.du.ac.in/wp-content/uploads/2021/07/List-of-Papers-Sem-II-2021.docx?Academic-Programmes/Undergraduate
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://history.fas.harvard.edu/main-concentration
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://history.fudan.edu.cn/info/1404/17741.htm
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://history.oauife.edu.ng/wp-content/uploads/2025/06/HISTORY-HANDBOOK-2022-2027-FORMATTED.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://history.snu.ac.kr/curriculum/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://history.upd.edu.ph/undergraduate-program/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://homepage.ntu.edu.tw/~history/001/Upload/1757/ckfile/bcaf2871-88b4-4805-a6ca-684af8b1e0c2.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://homepage.ntu.edu.tw/~history/class_bachelor.html
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://hu.edu.ye/litfac/history/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://hu.edu.ye/openfac/en/history/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://hum.ku.dk/uddannelser/aktuelle_studieordninger/historie
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://humanities.tau.ac.il/yedion/2021-22/archaeology/ba/du1_3
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://humanities.uct.ac.za/department-historical-studies/our-degrees/historical-studies-undergraduate-courses
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://isced-cabinda.com/documentos/PPC_HISTORIA_VIGENTE_2025.pdf#page=21
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://islamansiklopedisi.org.tr/edebiyat-fakultesi
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://istorie.unibuc.ro/facultate/programe/licenta/istorie-id/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://jw.nju.edu.cn/_upload/article/files/2c/7b/aca1a33f48d9aed6f0f217d3753b/2a587eaf-73df-4886-a28f-9abe074b530a.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://jwc.fudan.edu.cn/_upload/article/files/d4/56/707002a8413b8a3cc690244c1118/593e48e4-84ee-4233-856c-0c4a68b3b4ad.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://literature.ut.ac.ir/documents/438025/1053172/BA-Archeology.pdf/c84efb47-2aac-b8e1-26e1-6194f51b6883?t=1710097110677&download=true
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://lsa.umich.edu/lsa/academics/majors-minors/history-major.html
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://mksegypt.org/ar/laws/24185
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://mksegypt.org/ar/laws/24186
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://nek.istanbul.edu.tr/ekos/TEZ/41057.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://news.fudan.edu.cn/2024/1018/c3088a142589/page.htm
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://nmi.gov.in/Others/ArchaeologicalCOURSESSyllabus.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://nmi.gov.in/Others/SyllabusHOAMA.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://nmi.gov.in/Others/SyllabusMuseologyMA.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://nmi.gov.in/departmentsarchaeocourses.htm
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://ocw.mit.edu/courses/21h-102-american-history-since-1865-spring-2018/pages/syllabus/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://ocw.mit.edu/courses/21h-390-theories-and-methods-in-the-study-of-history-fall-2022/pages/readings/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://online.ug.edu.ge/programs/programs_full.php?programID%5B%5D=254&lang=eng
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://online.uni-graz.at/kfu_online/wbSPO.downloadStudienVerlaufsplanPub?pStpStpNr=9476&pVerlaufsplanDocNr=6601837
+URLError:  <urlopen error Tunnel connection failed: 403 Forbidden> https://opinto-opas.jyu.fi/fi/moduuli/hisain/
+URLError:  <urlopen error Tunnel connection failed: 403 Forbidden> https://opinto-opas.jyu.fi/fi/tutkintoohjelma/hiska2024/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://optiuni.ro/program/istorie-9/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://oswego.studioabroad.com/_customtags/ct_FileRetrieve.cfm?File_ID=030F754871720170727004771A00077301140301730A1C00767474047775047000077A06030370
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://polisci.berkeley.edu/sites/default/files/2021-06/History%20Courses%202021C.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://portal.ku.edu.kw/gradscs/arts_programs.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://programsandcourses.anu.edu.au/2026/major/HIST-MAJ
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://pu.edu.pk/home/bs4yearsdegree/bs-4years-history.html
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://registrosacademicos.uc.cl/wp-content/uploads/2025/04/m_560003_2025.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://revues.imist.ma/index.php/Lixus/article/view/63784
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://rtsu.tj/sveden/files/aiw/UP_46.03.01_Istoriya_(Vseobschaya_i_otechestvennaya_istoriya).pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://sebhau.edu.ly/arts/2019/09/14/plan-10/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://sejarah.fib.ugm.ac.id/program-sarjana/mata-kuliah-program-sarjana-2/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://shbabbek.com/show/226818
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://shbabbek.com/show/238916
+UnicodeEncodeError:  'ascii' codec can't encode characters in position 9-16: ordinal not in range(128) https://shnaton2022.haifa.ac.il/108-היסטוריה-כללית/
+URLError:  <urlopen error Tunnel connection failed: 403 Forbidden> https://sigarra.up.pt/flup/pt/cur_geral.cur_planos_estudos_view?pv_ano_lectivo=2026&pv_plano_id=50786
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://silo.tips/download/department-of-history-archaeology-and-political-studies
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://studiegids.universiteitleiden.nl/en/studies/9683/history
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://study.auckland.ac.nz/ords/r/uoa/catalogue/plan?p7_code=HIST-BA
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://study.um.edu.my/bachelor-of-arts-history
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://studyinalgeria.dz/storage/Uploads/pages/21915/_full_curriculum_1744192449.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://su.edu.ye/fah/en/history-and-international-relations.php
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://tarih.29mayis.edu.tr/tr/ders-icerikleri
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://tarih.humanity.ankara.edu.tr/ders-katalogu-programi/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://tarih.humanity.ankara.edu.tr/wp-content/uploads/sites/121/2022/11/2022-2023-Guz-Donemi-Ders-Programi.doc
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://tarih.humanity.ankara.edu.tr/wp-content/uploads/sites/121/2023/09/Ders-Icerikleri-Turkce-ve-Ingilizce.doc
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://tdmi.edu.tm/index.php/ru/glavnaya_stranica/?/Faculty%20of%20Library%20Science/Restoration%20of%20Cultural%20Values%20and%20Museum%20Work/&p=38&i=43&page=ss&in=33
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://tdmi.edu.tm/index.php/tk/kitaphanacylyk-we-muzey-isi-fakulteti/?/Faculty%20of%20Library%20Science/&page=38&in=43
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://tdu.edu.tm/?/Faculty%20of%20History/&page=19&in=68
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://thetha.ffzg.hr/ECTS/Studij/Index/14472
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://thetha.ffzg.hr/ECTS/Studij/Index/14473
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://tsuos.uz/wp-content/uploads/2026/09/60220300-History.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://tt.univ-lyon2.fr/medias/fichier/l1-histoire-2025-2026_1752144914970-pdf?ID_FICHE=84791&INLINE=FALSE
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://tt.univ-lyon2.fr/medias/fichier/l2-histoire-2026-2027_1784615799942-pdf?ID_FICHE=84791&INLINE=FALSE
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://tt.univ-lyon2.fr/medias/fichier/livret-licence-3-2026-2027-22-07-26-nbh_1784784516381-pdf?ID_FICHE=84791&INLINE=FALSE
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://tt.univ-lyon2.fr/presentation/actualites/descriptif-des-enseignements
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://uclouvain.be/prog-2026-hist1ba-programme
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://uclouvain.be/prog-2026-hist1ba.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://udsm.ac.tz/programme/ba-history
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://udsm.ac.tz/sites/default/files/UG_PROSPECTUS_2026-2027.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://ui.edu.ng/sites/default/files/HISTORY%20-%20FACULTY%20OF%20ARTS.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://uni-pr.edu/en/programs/fakulteti-filozofik/histori-2
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://unibl.org/uploads/files/upis/2023/i/FF/I_ciklus_FF_SP_Istorija.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://unisced.edu.mz/wp-content/uploads/2023/10/PLANO-CURRICULAR-DO-CURSO-DE-LIC.-EM-ENSINO-DE-HISTORIA-2022.pdf#page=17
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://unishk.edu.al/fileadmin/user_upload/2024/Plane_mesimore_2024-2027/FSHSH/Pl._Web_BA_Histori__24-27.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://univision.kz/edu-program/28425.html
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://univision.kz/edu-program/67419.html
+UnicodeEncodeError:  'ascii' codec can't encode characters in position 46-51: ordinal not in range(128) https://uomosul.edu.iq/arts/wp-content/uploads/sites/17/2025/05/مفردات-منهج-قسم-التاريخ-2024-2025-1.pdf
+UnicodeEncodeError:  'ascii' codec can't encode characters in position 10-16: ordinal not in range(128) https://uomosul.edu.iq/arts/المناهج-الدراسية-قسم-التاريخ/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://ussh.vnu.edu.vn/uploads/ussh/dao-tao/2026_07/lich-su.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://ussh.vnu.edu.vn/vi/dao-tao/nganh-lich-su/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://ut.ee/et/oppekavad/ajalugu
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://uy1.uninet.cm/departement-dhistoire/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://w.univ-fhb.edu.ci/parcours-formation/licence-archeologie/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://waseda.box.com/s/8mna3raa9d9j5yyrvbgwzsbe13f9ax06
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://waseda.box.com/s/agku7tknko81nkjuof1in2ihby6h59bx
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://waseda.box.com/s/ozp1os4sbcr59ul8m9pqampkrb13o8mf
+RemoteDisconnected:  Remote end closed connection without response https://web.archive.org/web/2020id_/http://hist.qau.edu.pk/wp-content/uploads/2017/12/List-of-History-BS-Program-Courses.pdf
+RemoteDisconnected:  Remote end closed connection without response https://web.archive.org/web/2026/https://su.edu.ye/fah/en/bachelor/bachelors-degree-in-history-and-international-relations/
+RemoteDisconnected:  Remote end closed connection without response https://web.archive.org/web/20260412160656/https://www.alazhar.edu.ps/eng/UnderGr/Arts/History/Academic_Plans.asp?sec_no=611
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://wiki.univie.ac.at/spaces/geschichte/pages/85036608/BA+Geschichte
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.6lib.ru/books/read/obhiy-ustav-imperatorskih-rossiyskih-universitetov-213665?page=3
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.6lib.ru/books/read/obhiy-ustav-imperatorskih-rossiyskih-universitetov-213665?page=7
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.aden-tm.net/news/374438
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.afghanistan-uni.org/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.afghanistan-uni.org/wp-content/uploads/2024/01/5_6111915062673279585.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.alaqsa.edu.ps/ar/page/5899/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.alazhar.edu.ps/eng/UnderGr/Arts/History/Academic_Plans.asp?sec_no=611
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.alquds.edu/ar/faculties-ar/arts-ar/ma-arts/22982/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.arch.uoa.gr/fileadmin/depts/arch.uoa.gr/www/uploads/Tmima/odhgos_spoudwn_2025_2026.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.aub.edu.lb/Registrar/catalogue2026-27/ug/Pages/fas-dha.aspx
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.aub.edu.lb/fas/Documents/362-1-2%20History.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.bgu.ac.il/media/iy1j1klq/shbaton-2027-v4.pdf#page=24
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.bgu.ac.il/media/iy1j1klq/shbaton-2027-v4.pdf#page=51
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.bgu.ac.il/media/iy1j1klq/shbaton-2027-v4.pdf#page=66
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.birzeit.edu/ar/study/programs/BA-major-history-minor-Palestinian-archaeology
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.birzeit.edu/ar/study/programs/BA-major-history-minor-sociology
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.birzeit.edu/ar/study/programs/minor-history
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.birzeit.edu/ar/study/programs/ryysy-ltrykh-fry-llwm-lsysy
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.birzeit.edu/en/study/programs/BA-major-history-minor-Palestinian-archaeology?qt-programs_content_tabs=2
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.bun.kyoto-u.ac.jp/en/department/division-history/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.bun.kyoto-u.ac.jp/en/department/division-history/japanese-history/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.corsidilaurea.uniroma1.it/it/course/33521/study-plan
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.dooz.ps/p/127475
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.dow.cam.ac.uk/sites/default/files/guide_to_history_part_i_updated_2021.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.drps.ed.ac.uk/current/dpt/drps_hca.htm
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.drps.ed.ac.uk/current/dpt/uthisty.htm
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.du.ac.bd/undergrad/HIS
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.ecoledulouvre.fr/fr/formations-etudiantes/premier-cycle-licence/deuxieme-annee
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.ecoledulouvre.fr/fr/formations-etudiantes/premier-cycle-licence/premiere-annee
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.ecoledulouvre.fr/fr/formations-etudiantes/premier-cycle-licence/troisieme-annee
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.ecoledulouvre.fr/sites/default/files/media/document/Programme-1er-cycle-2026-2027v10092026.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.educatly.com/program/776436
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.fac.esn.ac.lk/images/downloads/syllabus/Detailed-Syllabus-History-Special-Degree.pdf
+URLError:  <urlopen error Tunnel connection failed: 403 Forbidden> https://www.ff.cuni.cz/studium/studijni-plany/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.fshst.rnu.tn/portfolio/licence-nationale-en-histoire/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.fshst.rnu.tn/wp-content/uploads/2024/05/licence-en-Histoire.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.fshst.rnu.tn/wp-content/uploads/2025/09/Avis-2-Licence-Hist-et-fiche-25-26-1.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.geschichte.hu-berlin.de/de/lehre-und-studium/studiengaenge-und-studienordnungen-1/ba/studienverlaufsplaene/Bachelor11_KFoLA.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.geschichte.uni-muenchen.de/studium/studiengaenge/bachelor/index.html
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.haramaya.edu.et/cssh/bachelor-of-arts-degree-in-history-and-heritage-management/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.hebron.edu/index.php/arts-dep-2/arts-dep3/arts-dep3-plans.html?download=143:art-p-04
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.hist.msu.ru/about/structure/divisions/umo/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.hist.msu.ru/upload/iblock/f59/STD_46-03-01_46-04-01_im_2021.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.hist.uzh.ch/de/studium/studienstufen/bachelor/aufbau/basisstudium.html
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.hist.uzh.ch/en/studies/programmes/bachelor/studienprogramme.html
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.history.hku.hk/undergraduate
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.hse.ru/en/ba/hist/courses/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.humanas.unal.edu.co/2026/unidades-academicas/departamentos/historia/application/files/6017/7566/8229/ACUERDO_4_2025_HISTORIA_1.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.if.vu.lt/external/if/files/Studijos/Studiju_planai/2026_2027_SP/IST_III_BA_2026_2027.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.if.vu.lt/external/if/files/Studijos/Studiju_planai/2026_2027_SP/IST_II_BA_2026_27.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.if.vu.lt/external/if/files/Studijos/Studiju_planai/2026_2027_SP/IST_IV_BA_2026_27.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.if.vu.lt/external/if/files/Studijos/Studiju_planai/2026_2027_SP/IST_I_BA_2026_27.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.if.vu.lt/studentams/studiju-planai
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.is.ut.ee/pls/ois/!tere.tulemast?leht=OK.BL.PU&systeemi_seaded=1%2C1%2C12%2C1&id_a_oppekava=7026
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.jnu.ac.in/sss/chs
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.jnu.ac.in/sss/chs_courses
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.knu.kg/ky/ru/wp-content/uploads/sites/2/2024/11/530400-%D0%98%D1%81%D1%82%D0%BE%D1%80%D0%B8%D1%8F-%D0%9E%D0%9E%D0%9F-%D0%90.%D0%A8%D0%B5%D0%B9%D1%88%D0%B5%D0%BD%D0%BE%D0%B2-20.11.2024.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.ku.ac.ke/departments/dept-history-political
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.ku.dk/fileadmin/site-2596/Studieordninger/HUM/Historie/Historie_BA_2026_gaeldende_2026-2027.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.kuleuven.be/opleidingen/bachelor-geschiedenis/leuven/studieprogramma
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.l.u-tokyo.ac.jp/eng/undergraduate/chart.html
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.l.u-tokyo.ac.jp/student/schedule.html
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.l.u-tokyo.ac.jp/~toyoshi/coursework2023.html
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.lu.lv/studijas/studiju-celvedis/programmu-un-kursu-katalogi/programmu-mekletajs/?tx_lustudycatalogue_pi1%5Baction%5D=detail&tx_lustudycatalogue_pi1%5Bcontroller%5D=Course&tx_lustudycatalogue_pi1%5Bprogram%5D=20673&cHash=ee131f7f53e3e414b3b58467c9c05e55
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.lu.lv/studijas/studiju-programmas/bakalaura-limena-studijas/vesture-un-arheologija/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.najah.edu/ar/academic/undergraduate-programs/program/history/study-plan/?study_plan=2013-1
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.najah.edu/ar/academic/undergraduate-programs/program/history/study-plan?study_plan=2013-1
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.najah.edu/ar/academic/undergraduate-programs/program/tourism-archeology/study-plan/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.ntu.edu.sg/soh/admissions/undergraduate/history
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.ntu.edu.sg/soh/admissions/undergraduate/history/current-course-offerings/ay2024-25-course-offering
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.nuol.edu.la/index.php/en/2022-05-05-02-51-36/2022-05-05-02-59-24/69-
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.nuol.edu.la/index.php/en/2022-05-05-02-51-36/2022-05-05-02-59-24/70-
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.otago.ac.nz/courses/papers/?subjcode=HIST
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.prijemni.rs/filozofski-fakultet-beograd/beograd/68/istorija/212/osnovne-studije/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.puce.edu.ec/wp-content/uploads/2022/07/Folleto-HISTORIA-DIG_compressed.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.qinfeng.gov.cn/info/1064/232994.htm
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.rupp.edu.kh/academics/faculties_and_institutes/faculty_of_social_science_and_humanities/department_of_history
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.soas.ac.uk/study/find-course/ba-history
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.squ.edu.om/Portals/12/departments/history/studyPlan/historyDegree&StudyPlan2018.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.squ.edu.om/Portals/12/departments/history/studyPlan/historyMasterSP.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.squ.edu.om/art/Departments/History-Department/Academic-programs
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.sydney.edu.au/handbooks/2025/arts/subject-areas/subject-areas-eh/history/history-table.html
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.thecrimson.com/article/1888/1/3/the-curriculum-of-study-at-harvard/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.uanl.mx/wp-content/uploads/2018/08/Plan-de-Estudios_Lic-Historia.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.ucg.ac.me/SP_ECTS.php?oz_del=3&sif_del=16&sif_mat=1
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.ucl.ac.uk/study/prospective-students/undergraduate/courses/archaeology-ba
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.ucl.ac.uk/study/prospective-students/undergraduate/courses/history-ba
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.uct.ac.za/sites/default/files/media/documents/2026-hum-handbook-9a-final-web.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.ug.edu.gh/history/academics/undergraduate-courses
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.um.edu.mt/media/um/docs/faculties/arts/history/ListofStudy-UnitsofferedbytheDepartmentofHistory.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.una.py/carrera/historia
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.una.py/wp-content/uploads/2018/11/HISTORIA.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.unam.edu.na/wp-content/uploads/2026/08/2026-Prospectus-School-of-Humanities-Society-Development.pdf#page=329
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.unam.edu.na/wp-content/uploads/2026/08/2026-Prospectus-School-of-Humanities-Society-Development.pdf#page=330
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.unam.edu.na/wp-content/uploads/2026/08/2026-Prospectus-School-of-Humanities-Society-Development.pdf#page=46
+URLError:  <urlopen error Tunnel connection failed: 403 Forbidden> https://www.uni-sofia.bg/index.php/bul/content/download/340091/2188450/version/1/file/25-26Uch_plan_History+.xls
+URLError:  <urlopen error Tunnel connection failed: 403 Forbidden> https://www.uni-sofia.bg/index.php/bul/universitet_t/fakulteti/istoricheski_fakultet/obrazovatelna_dejnost/bakalav_rski_programi/istoricheski_fakultet/istoriya
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.uni.lu/fhse-fr/study-programs/bachelor-en-cultures-europeennes-histoire/programme
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.uniba.it/it/corsi/storia/manifesto-l-42-2024-25-definitivo-4.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.unine.ch/lettres/wp-content/uploads/sites/19/Histoire_BA.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.unine.ch/lettres/wp-content/uploads/sites/19/Histoire_BA_annexe.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.univ-oeb.dz/fssh/%d9%84%d9%8a%d8%b3%d8%a7%d9%86%d8%b3-%d8%aa%d8%a7%d8%b1%d9%8a%d8%ae/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.uu.se/institution/historiska/utbildning
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.uu.se/utbildning/kursplan?query=30817
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.waseda.jp/flas/glas/assets/uploads/2025/03/2025syllabus34.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.waseda.jp/flas/hss/about/curriculum
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.waseda.jp/flas/hss/students/registration/
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.wits.ac.za/media/wits-university/students/academic-matters/documents/Hum_eBook.pdf
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.wits.ac.za/socialsciences/history
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www.ysu.am/en/print/pdf/node/76720
+URLError:  <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol ( https://www4.uib.no/studier/program/historie-bachelor
