@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#182635" />
+  <title>بين الوثيقة والأثر — منصة جامعية لتاريخ العالم وحضاراته وتراثه</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand" id="brand-home" role="button" tabindex="0">
+        <img src="./icon.svg" alt="شعار بين الوثيقة والأثر" class="brand-logo" />
+        <div>
+          <h1 class="brand-title">بين الوثيقة والأثر</h1>
+          <p class="brand-sub">منصة جامعية لتاريخ العالم وحضاراته وتراثه — <span dir="ltr">Bayna al-Wathiqa wal-Athar</span></p>
+        </div>
+      </div>
+      <div class="header-meta">
+        <span id="offline-pill" class="pill pill-olive">جاهز للعمل دون إنترنت</span>
+      </div>
+    </div>
+    <nav class="main-nav container" aria-label="التنقل الرئيسي">
+      <button class="nav-btn active" data-view="tree">البرامج الجامعية</button>
+      <button class="nav-btn" data-view="exams">بنك الامتحانات</button>
+      <button class="nav-btn" data-view="atlas">الخرائط والخطوط الزمنية</button>
+      <button class="nav-btn" data-view="pedagogy">تاريخ تدريس التاريخ</button>
+      <button class="nav-btn" data-view="audit">حول النسخة</button>
+      <div class="search-wrap">
+        <input id="global-search" type="search" placeholder="ابحث في الوحدات، المحاور، الامتحانات، المصادر…" aria-label="بحث شامل" />
+      </div>
+    </nav>
+  </header>
+
+  <main class="container main-content">
+    <div id="draft-banner" class="notice-banner"><strong>النسخة العامة:</strong> تحتوي هذه النسخة على مواد تعليمية أعدّتها المنصة وبيانات البرامج من أدلة الجامعات. الامتحانات نماذج تدريبية مقترحة وليست أوراقًا رسمية. المحتوى قيد مراجعة المتخصصين.</div>
+
+    <section id="app-root" aria-live="polite">
+      <p class="loading">جارٍ تحميل الفهرس الجامعي…</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>منصة «بين الوثيقة والأثر» (Bayna al-Wathiqa wal-Athar) — منصة جامعية مستقلة لتاريخ العالم وحضاراته وتراثه، مفتوحة المصدر للمحتوى الأصلي مع حفظ حقوق الطرف الثالث.</p>
+      <p class="footer-note">التقدم الدراسي يُحفظ محليًا على جهازك فقط دون تتبع.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

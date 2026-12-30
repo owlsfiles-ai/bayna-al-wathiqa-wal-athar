@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" direction="rtl" font-family="Noto Naskh Arabic, Amiri, Tahoma, Arial, sans-serif">
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D7E6EE"/><stop offset="100%" stop-color="#C2D8E4"/></linearGradient>
+    <linearGradient id="land" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F6EFE2"/><stop offset="100%" stop-color="#EAE0CE"/></linearGradient>
+  </defs>
+  <rect width="800" height="520" fill="url(#sea)" rx="12"/>
+  <rect x="8" y="8" width="784" height="504" fill="none" stroke="#182635" stroke-width="2" rx="10"/>
+  <rect x="14" y="14" width="772" height="54" fill="#182635" rx="6"/>
+  <text x="772" y="38" text-anchor="end" font-size="19" font-weight="bold" fill="#FBF8F3">الغرب الإسلامي في عصر الإمارات المستقلة</text>
+  <text x="772" y="58" text-anchor="end" font-size="13" fill="#E3C884">القرن 2–4هـ / 8–10م | الأدارسة، نكور، برغواطة، سجلماسة، الرستميون، الأغالبة، الأندلس</text>
+  <!-- Compass Rose -->
+  <g transform="translate(56,104)">
+    <circle r="22" fill="#FBF8F3" fill-opacity="0.9" stroke="#182635" stroke-width="1.2"/>
+    <polygon points="0,-16 5,0 0,-4 -5,0" fill="#9C4424"/>
+    <polygon points="0,16 5,0 0,4 -5,0" fill="#182635"/>
+    <text x="0" y="-19" text-anchor="middle" font-size="10" font-weight="bold" fill="#182635">ش</text>
+  </g>
+  
+        <path d="M 35 460 L 85 260 L 145 180 L 210 155 L 330 165 L 480 150 L 610 135 L 685 160 L 725 225 L 770 250 L 770 480 L 35 480 Z" fill="url(#land)" stroke="#7E6B51" stroke-width="2"/>
+        <path d="M 75 72 L 320 72 L 265 130 L 155 135 L 95 108 Z" fill="#E8DFC8" stroke="#6E5D46" stroke-width="1.8"/>
+        <text x="195" y="102" text-anchor="middle" font-size="15" font-weight="bold" fill="#182635">الأَنْدَلُس (الإمارة/الخلافة الأموية — قُرْطُبَة)</text>
+        <!-- Emirates -->
+        <ellipse cx="220" cy="220" rx="68" ry="42" fill="#2F5D4A" fill-opacity="0.22" stroke="#2F5D4A" stroke-width="2"/>
+        <text x="220" y="218" text-anchor="middle" font-size="14" font-weight="bold" fill="#1D4435">الدولة الإدريسية</text>
+        <text x="220" y="234" text-anchor="middle" font-size="11" fill="#1D4435">فاس (172هـ/788م)</text>
+        <circle cx="242" cy="172" r="18" fill="#B89042" fill-opacity="0.35" stroke="#8C6B23" stroke-width="1.5"/>
+        <text x="242" y="176" text-anchor="middle" font-size="11" font-weight="bold" fill="#5F450F">نَكُور</text>
+        <ellipse cx="122" cy="260" rx="40" ry="26" fill="#9C4424" fill-opacity="0.2" stroke="#9C4424" stroke-width="1.8"/>
+        <text x="122" y="264" text-anchor="middle" font-size="12" font-weight="bold" fill="#7D3218">بَرْغَوَاطَة</text>
+        <ellipse cx="255" cy="318" rx="56" ry="30" fill="#B89042" fill-opacity="0.25" stroke="#8C6B23" stroke-width="2"/>
+        <text x="255" y="316" text-anchor="middle" font-size="13" font-weight="bold" fill="#5F450F">سِجِلْمَاسَة</text>
+        <text x="255" y="331" text-anchor="middle" font-size="10.5" fill="#5F450F">(بنو مدرار 140هـ)</text>
+        <ellipse cx="445" cy="230" rx="78" ry="44" fill="#3B5B7C" fill-opacity="0.18" stroke="#3B5B7C" stroke-width="2"/>
+        <text x="445" y="228" text-anchor="middle" font-size="14" font-weight="bold" fill="#1E3A58">الدولة الرستمية</text>
+        <text x="445" y="244" text-anchor="middle" font-size="11" fill="#1E3A58">تَاهَرْت (160–296هـ)</text>
+        <ellipse cx="645" cy="205" rx="68" ry="44" fill="#7A4988" fill-opacity="0.18" stroke="#623570" stroke-width="2"/>
+        <text x="645" y="202" text-anchor="middle" font-size="14" font-weight="bold" fill="#4B2258">إفريقية (الأغالبة)</text>
+        <text x="645" y="218" text-anchor="middle" font-size="11" fill="#4B2258">القَيْرَوَان (50هـ)</text>
+        <!-- Overland conquest route + Gibraltar sea crossing -->
+        <path d="M 730 230 Q 645 220 550 205 Q 430 190 315 188 Q 220 185 165 168" fill="none" stroke="#9C4424" stroke-width="2.5" stroke-dasharray="6,4"/>
+        <path d="M 165 168 Q 160 146 168 130" fill="none" stroke="#1E6B8C" stroke-width="2.8"/>
+        <text x="150" y="150" text-anchor="end" font-size="11" font-weight="bold" fill="#1E6B8C">عبور طارق (92هـ)</text>
+      
+  <!-- Legend Box -->
+  <rect x="520" y="392" width="256" height="114" rx="8" fill="#FBF8F3" fill-opacity="0.94" stroke="#B89042" stroke-width="1.5"/>
+  <rect x="735" y="406" width="20" height="14" rx="3" fill="#2F5D4A" stroke="#182635" stroke-width="0.8"/><text x="727" y="418" text-anchor="end" font-size="13" fill="#182635">الدولة الإدريسية (فاس ووليلى)</text>
+  <rect x="735" y="428" width="20" height="14" rx="3" fill="#B89042" stroke="#182635" stroke-width="0.8"/><text x="727" y="440" text-anchor="end" font-size="13" fill="#182635">إمارتا سجلماسة (مدرار) ونكور</text>
+  <rect x="735" y="450" width="20" height="14" rx="3" fill="#3B5B7C" stroke="#182635" stroke-width="0.8"/><text x="727" y="462" text-anchor="end" font-size="13" fill="#182635">الدولة الرستمية بتاهرت</text>
+  <line x1="720" y1="481" x2="755" y2="481" stroke="#9C4424" stroke-width="3" stroke-dasharray="6,4"/><text x="712" y="486" text-anchor="end" font-size="13" fill="#182635">مسار الفتح البري عبر إفريقية والمغرب</text>
+  <!-- Footer Attribution -->
+  <rect x="14" y="486" width="772" height="22" fill="#F4EFE6" rx="4"/>
+  <text x="776" y="501" text-anchor="end" font-size="11" fill="#4D5B6B">المصدر والتخطيط التاريخي: ابن عذاري والبكري ووحدة الغرب الإسلامي — خريطة تعليمية معاد رسمها حسب حدود العصر (منصة بين الوثيقة والأثر، CC-BY-SA)</text>
+</svg>

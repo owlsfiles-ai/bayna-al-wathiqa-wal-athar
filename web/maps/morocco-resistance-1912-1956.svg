@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" direction="rtl" font-family="Noto Naskh Arabic, Amiri, Tahoma, Arial, sans-serif">
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D7E6EE"/><stop offset="100%" stop-color="#C2D8E4"/></linearGradient>
+    <linearGradient id="land" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F6EFE2"/><stop offset="100%" stop-color="#EAE0CE"/></linearGradient>
+  </defs>
+  <rect width="800" height="520" fill="url(#sea)" rx="12"/>
+  <rect x="8" y="8" width="784" height="504" fill="none" stroke="#182635" stroke-width="2" rx="10"/>
+  <rect x="14" y="14" width="772" height="54" fill="#182635" rx="6"/>
+  <text x="772" y="38" text-anchor="end" font-size="19" font-weight="bold" fill="#FBF8F3">تقسيم الحماية وبؤر المقاومة المسلحة والحركة الوطنية</text>
+  <text x="772" y="58" text-anchor="end" font-size="13" fill="#E3C884">1330–1375هـ / 1912–1956م | المنطقة السلطانية، الخليفية، طنجة الدولية، ومعارك التحرير</text>
+  <!-- Compass Rose -->
+  <g transform="translate(56,104)">
+    <circle r="22" fill="#FBF8F3" fill-opacity="0.9" stroke="#182635" stroke-width="1.2"/>
+    <polygon points="0,-16 5,0 0,-4 -5,0" fill="#9C4424"/>
+    <polygon points="0,16 5,0 0,4 -5,0" fill="#182635"/>
+    <text x="0" y="-19" text-anchor="middle" font-size="10" font-weight="bold" fill="#182635">ش</text>
+  </g>
+  
+        <path d="M 95 480 L 155 340 L 220 240 L 300 160 L 385 100 L 495 104 L 555 140 L 520 295 L 405 390 L 260 480 Z" fill="url(#land)" stroke="#7E6B51" stroke-width="2"/>
+        <!-- Northern Spanish Zone -->
+        <path d="M 385 100 L 495 104 L 520 132 L 365 138 Z" fill="#B89042" fill-opacity="0.32" stroke="#8C6B23" stroke-width="1.8"/>
+        <text x="455" y="122" text-anchor="middle" font-size="12" font-weight="bold" fill="#5F450F">المنطقة الخليفية (إسبانيا)</text>
+        <!-- Southern Spanish Zone -->
+        <path d="M 95 480 L 145 365 L 330 375 L 260 480 Z" fill="#B89042" fill-opacity="0.28" stroke="#8C6B23" stroke-width="1.8"/>
+        <text x="200" y="425" text-anchor="middle" font-size="12" font-weight="bold" fill="#5F450F">الأقاليم الجنوبية (الحماية الإسبانية)</text>
+        <!-- French Zone label -->
+        <text x="350" y="218" text-anchor="middle" font-size="15" font-weight="bold" fill="#182635">المنطقة السلطانية (الحماية الفرنسية)</text>
+        <!-- Tangier International -->
+        <circle cx="388" cy="105" r="8" fill="#3B5B7C" fill-opacity="0.5" stroke="#182635"/><text x="372" y="102" text-anchor="end" font-size="11.5" font-weight="bold" fill="#182635">طنجة الدولية</text>
+        <!-- Armed Resistance Battles -->
+        <circle cx="468" cy="118" r="6" fill="#9C4424"/><text x="480" y="114" text-anchor="start" font-size="12" font-weight="bold" fill="#7D3218">أَنْوَال (1921م — الخطابي)</text>
+        <circle cx="378" cy="202" r="6" fill="#9C4424"/><text x="390" y="205" text-anchor="start" font-size="12" font-weight="bold" fill="#7D3218">الهَرِي (1914م — الزياني)</text>
+        <circle cx="375" cy="292" r="6" fill="#9C4424"/><text x="387" y="296" text-anchor="start" font-size="12" font-weight="bold" fill="#7D3218">بُوكَافَر (1933م — عسو أوبسلام)</text>
+        <circle cx="290" cy="252" r="5.5" fill="#9C4424"/><text x="278" y="256" text-anchor="end" font-size="12" font-weight="bold" fill="#7D3218">سيدي بوعثمان (1912م — الهيبة)</text>
+        <!-- Nationalist Movement Cities -->
+        <circle cx="328" cy="164" r="5.5" fill="#2F5D4A"/><text x="316" y="164" text-anchor="end" font-size="12" font-weight="bold" fill="#214636">الرباط وسلا (وثيقة 11 يناير 1944م)</text>
+        <circle cx="418" cy="168" r="5.5" fill="#2F5D4A"/><text x="430" y="172" text-anchor="start" font-size="12" font-weight="bold" fill="#214636">فاس (كتلة العمل الوطني 1934م)</text>
+      
+  <!-- Legend Box -->
+  <rect x="520" y="392" width="256" height="114" rx="8" fill="#FBF8F3" fill-opacity="0.94" stroke="#B89042" stroke-width="1.5"/>
+  <rect x="735" y="406" width="20" height="14" rx="3" fill="#B89042" stroke="#182635" stroke-width="0.8"/><text x="727" y="418" text-anchor="end" font-size="13" fill="#182635">المنطقة الخليفية والجنوبية (إسبانيا)</text>
+  <rect x="735" y="428" width="20" height="14" rx="3" fill="#3B5B7C" stroke="#182635" stroke-width="0.8"/><text x="727" y="440" text-anchor="end" font-size="13" fill="#182635">منطقة طنجة الدولية</text>
+  <rect x="735" y="450" width="20" height="14" rx="3" fill="#9C4424" stroke="#182635" stroke-width="0.8"/><text x="727" y="462" text-anchor="end" font-size="13" fill="#182635">بؤر المقاومة المسلحة (1912–1934م)</text>
+  <rect x="735" y="472" width="20" height="14" rx="3" fill="#2F5D4A" stroke="#182635" stroke-width="0.8"/><text x="727" y="484" text-anchor="end" font-size="13" fill="#182635">حواضر الحركة الوطنية (1930–1956م)</text>
+  <!-- Footer Attribution -->
+  <rect x="14" y="486" width="772" height="22" fill="#F4EFE6" rx="4"/>
+  <text x="776" y="501" text-anchor="end" font-size="11" fill="#4D5B6B">المصدر والتخطيط التاريخي: مدخل إلى تاريخ المغرب الراهن — ذ. ميمون أزيزا — خريطة تعليمية معاد رسمها حسب حدود العصر (منصة بين الوثيقة والأثر، CC-BY-SA)</text>
+</svg>

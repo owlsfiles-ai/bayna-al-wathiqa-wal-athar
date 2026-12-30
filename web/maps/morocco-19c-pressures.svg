@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" direction="rtl" font-family="Noto Naskh Arabic, Amiri, Tahoma, Arial, sans-serif">
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D7E6EE"/><stop offset="100%" stop-color="#C2D8E4"/></linearGradient>
+    <linearGradient id="land" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F6EFE2"/><stop offset="100%" stop-color="#EAE0CE"/></linearGradient>
+  </defs>
+  <rect width="800" height="520" fill="url(#sea)" rx="12"/>
+  <rect x="8" y="8" width="784" height="504" fill="none" stroke="#182635" stroke-width="2" rx="10"/>
+  <rect x="14" y="14" width="772" height="54" fill="#182635" rx="6"/>
+  <text x="772" y="38" text-anchor="end" font-size="19" font-weight="bold" fill="#FBF8F3">الضغوط الاستعمارية على المغرب في القرن 19م</text>
+  <text x="772" y="58" text-anchor="end" font-size="13" fill="#E3C884">1245–1330هـ / 1830–1912م | الضغوط العسكرية والدبلوماسية والموانئ المفتوحة</text>
+  <!-- Compass Rose -->
+  <g transform="translate(56,104)">
+    <circle r="22" fill="#FBF8F3" fill-opacity="0.9" stroke="#182635" stroke-width="1.2"/>
+    <polygon points="0,-16 5,0 0,-4 -5,0" fill="#9C4424"/>
+    <polygon points="0,16 5,0 0,4 -5,0" fill="#182635"/>
+    <text x="0" y="-19" text-anchor="middle" font-size="10" font-weight="bold" fill="#182635">ش</text>
+  </g>
+  
+        <path d="M 105 480 L 165 345 L 225 245 L 305 160 L 385 102 L 490 105 L 555 135 L 770 130 L 770 480 Z" fill="url(#land)" stroke="#7E6B51" stroke-width="2"/>
+        <!-- Algeria occupied 1830 -->
+        <rect x="550" y="130" width="220" height="250" fill="#9C4424" fill-opacity="0.14"/>
+        <text x="660" y="215" text-anchor="middle" font-size="16" font-weight="bold" fill="#7D3218">الجزائر المحتلة (1830م)</text>
+        <text x="660" y="235" text-anchor="middle" font-size="12" fill="#7D3218">مصدر الضغط الفرنسي البري</text>
+        <!-- Pressure arrows -->
+        <path d="M 595 165 L 520 165" stroke="#9C4424" stroke-width="3.5" marker-end="url(#arr)"/>
+        <path d="M 415 80 L 420 112" stroke="#1E6B8C" stroke-width="3.5"/>
+        <!-- Key sites -->
+        <circle cx="515" cy="164" r="6.5" fill="#9C4424"/><text x="505" y="182" text-anchor="end" font-size="12" font-weight="bold" fill="#7D3218">وَجْدَة وإِيسْلِي (1844م) ولَلَّا مَغْنِيَّة (1845م)</text>
+        <circle cx="422" cy="116" r="6" fill="#1E6B8C"/><text x="434" y="120" text-anchor="start" font-size="12" font-weight="bold" fill="#182635">تِطْوَان وواد راس (1859–1860م)</text>
+        <circle cx="385" cy="108" r="5.5" fill="#B89042"/><text x="374" y="106" text-anchor="end" font-size="12" font-weight="bold" fill="#5F450F">طنجة (السلك القنصلي) والجزيرة الخضراء (1906م)</text>
+        <circle cx="295" cy="182" r="5.5" fill="#2F5D4A"/><text x="284" y="186" text-anchor="end" font-size="12" font-weight="bold" fill="#214636">الدار البيضاء والشاوية (1907م)</text>
+        <circle cx="240" cy="245" r="5" fill="#2F5D4A"/><text x="228" y="249" text-anchor="end" font-size="12" fill="#214636">الصويرة والجديدة (موانئ مفتوحة 1856م)</text>
+        <circle cx="418" cy="175" r="6" fill="#182635"/><text x="412" y="196" text-anchor="end" font-size="13" font-weight="bold" fill="#182635">فاس (معاهدة الحماية 30 مارس 1912م)</text>
+        <circle cx="315" cy="260" r="5" fill="#182635"/><text x="326" y="264" text-anchor="start" font-size="12" fill="#182635">مراكش</text>
+      
+  <!-- Legend Box -->
+  <rect x="520" y="392" width="256" height="114" rx="8" fill="#FBF8F3" fill-opacity="0.94" stroke="#B89042" stroke-width="1.5"/>
+  <rect x="735" y="406" width="20" height="14" rx="3" fill="#9C4424" stroke="#182635" stroke-width="0.8"/><text x="727" y="418" text-anchor="end" font-size="13" fill="#182635">الضغط الفرنسي الشرقي (إيسلي، وجدة)</text>
+  <rect x="735" y="428" width="20" height="14" rx="3" fill="#1E6B8C" stroke="#182635" stroke-width="0.8"/><text x="727" y="440" text-anchor="end" font-size="13" fill="#182635">الضغط الإسباني الشمالي (تطوان/واد راس)</text>
+  <rect x="735" y="450" width="20" height="14" rx="3" fill="#2F5D4A" stroke="#182635" stroke-width="0.8"/><text x="727" y="462" text-anchor="end" font-size="13" fill="#182635">الموانئ المفتوحة والتغلغل التجاري (1856م)</text>
+  <rect x="735" y="472" width="20" height="14" rx="3" fill="#B89042" stroke="#182635" stroke-width="0.8"/><text x="727" y="484" text-anchor="end" font-size="13" fill="#182635">مراكز التدويل الدبلوماسي (طنجة/مدريد/الجزيرة)</text>
+  <!-- Footer Attribution -->
+  <rect x="14" y="486" width="772" height="22" fill="#F4EFE6" rx="4"/>
+  <text x="776" y="501" text-anchor="end" font-size="11" fill="#4D5B6B">المصدر والتخطيط التاريخي: الناصري والمنوني ومحاور وحدة المغرب ق19 — خريطة تعليمية معاد رسمها حسب حدود العصر (منصة بين الوثيقة والأثر، CC-BY-SA)</text>
+</svg>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" direction="rtl" font-family="Noto Naskh Arabic, Amiri, Tahoma, Arial, sans-serif">
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D7E6EE"/><stop offset="100%" stop-color="#C2D8E4"/></linearGradient>
+    <linearGradient id="land" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F6EFE2"/><stop offset="100%" stop-color="#EAE0CE"/></linearGradient>
+  </defs>
+  <rect width="800" height="520" fill="url(#sea)" rx="12"/>
+  <rect x="8" y="8" width="784" height="504" fill="none" stroke="#182635" stroke-width="2" rx="10"/>
+  <rect x="14" y="14" width="772" height="54" fill="#182635" rx="6"/>
+  <text x="772" y="38" text-anchor="end" font-size="19" font-weight="bold" fill="#FBF8F3">المغرب السعدي ومسالك حملة السودان (ق. 10هـ / 16م)</text>
+  <text x="772" y="58" text-anchor="end" font-size="13" fill="#E3C884">916–1012هـ / 1510–1603م | تحرير الثغور، وادي المخازن، وطريق الذهب الصحراوي</text>
+  <!-- Compass Rose -->
+  <g transform="translate(56,104)">
+    <circle r="22" fill="#FBF8F3" fill-opacity="0.9" stroke="#182635" stroke-width="1.2"/>
+    <polygon points="0,-16 5,0 0,-4 -5,0" fill="#9C4424"/>
+    <polygon points="0,16 5,0 0,4 -5,0" fill="#182635"/>
+    <text x="0" y="-19" text-anchor="middle" font-size="10" font-weight="bold" fill="#182635">ش</text>
+  </g>
+  
+        <path d="M 140 480 L 185 330 L 235 235 L 315 155 L 395 100 L 495 102 L 560 135 L 650 185 L 680 480 Z" fill="url(#land)" stroke="#7E6B51" stroke-width="2"/>
+        <text x="115" y="210" text-anchor="middle" font-size="14" fill="#2A5872">المحيط الأطلسي</text>
+        <!-- Saadian Core Domain -->
+        <path d="M 250 245 Q 335 125 465 125 Q 525 180 465 260 Q 340 295 250 245 Z" fill="#9C4424" fill-opacity="0.16" stroke="#9C4424" stroke-width="2"/>
+        <text x="385" y="198" text-anchor="middle" font-size="16" font-weight="bold" fill="#7D3218">المغرب السعدي</text>
+        <!-- Overland Sudan Expedition Route -->
+        <path d="M 335 215 Q 375 265 405 315 Q 430 375 455 435" fill="none" stroke="#9C4424" stroke-width="3" stroke-dasharray="7,4"/>
+        <!-- Cities & Battles -->
+        <circle cx="408" cy="122" r="6" fill="#B89042" stroke="#182635"/><text x="396" y="118" text-anchor="end" font-size="12" font-weight="bold" fill="#182635">وادي المَخَازِن (986هـ/1578م)</text>
+        <circle cx="430" cy="158" r="5.5" fill="#182635"/><text x="442" y="162" text-anchor="start" font-size="13" font-weight="bold" fill="#182635">فَاس (دخولها 956هـ)</text>
+        <circle cx="335" cy="215" r="6.5" fill="#9C4424"/><text x="323" y="218" text-anchor="end" font-size="13" font-weight="bold" fill="#7D3218">مَرَّاكُش (العاصمة)</text>
+        <circle cx="272" cy="245" r="5" fill="#2F5D4A"/><text x="262" y="248" text-anchor="end" font-size="12" font-weight="bold" fill="#214636">أكادير/سوس (تحريرها 948هـ)</text>
+        <circle cx="385" cy="268" r="4.5" fill="#182635"/><text x="395" y="272" text-anchor="start" font-size="12" fill="#182635">دَرْعَة وسِجِلْمَاسَة</text>
+        <circle cx="418" cy="340" r="4.5" fill="#8C6B23"/><text x="408" y="344" text-anchor="end" font-size="12" fill="#5F450F">مناجم الملح (تَغَازَى وتَاوْدِنِّي)</text>
+        <circle cx="455" cy="435" r="6.5" fill="#B89042" stroke="#182635"/><text x="444" y="439" text-anchor="end" font-size="13" font-weight="bold" fill="#182635">تُمْبُكْتُو وكَاوْ — تُونْدِيبِي (999هـ/1591م)</text>
+      
+  <!-- Legend Box -->
+  <rect x="520" y="392" width="256" height="114" rx="8" fill="#FBF8F3" fill-opacity="0.94" stroke="#B89042" stroke-width="1.5"/>
+  <rect x="735" y="406" width="20" height="14" rx="3" fill="#9C4424" stroke="#182635" stroke-width="0.8"/><text x="727" y="418" text-anchor="end" font-size="13" fill="#182635">المجال المركزي للدولة السعدية</text>
+  <rect x="735" y="428" width="20" height="14" rx="3" fill="#2F5D4A" stroke="#182635" stroke-width="0.8"/><text x="727" y="440" text-anchor="end" font-size="13" fill="#182635">الثغور المحررة من البرتغال</text>
+  <rect x="735" y="450" width="20" height="14" rx="3" fill="#B89042" stroke="#182635" stroke-width="0.8"/><text x="727" y="462" text-anchor="end" font-size="13" fill="#182635">المعارك الكبرى (وادي المخازن، توندبي)</text>
+  <line x1="720" y1="481" x2="755" y2="481" stroke="#9C4424" stroke-width="3" stroke-dasharray="6,4"/><text x="712" y="486" text-anchor="end" font-size="13" fill="#182635">المسلك الصحراوي البري لحملة السودان</text>
+  <!-- Footer Attribution -->
+  <rect x="14" y="486" width="772" height="22" fill="#F4EFE6" rx="4"/>
+  <text x="776" y="501" text-anchor="end" font-size="11" fill="#4D5B6B">المصدر والتخطيط التاريخي: الفشتالي والإفراني ومحاضرات أ. رشيد بنعمر — خريطة تعليمية معاد رسمها حسب حدود العصر (منصة بين الوثيقة والأثر، CC-BY-SA)</text>
+</svg>

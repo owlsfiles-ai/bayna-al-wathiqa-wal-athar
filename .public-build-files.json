@@ -1,0 +1,19 @@
+[
+  ".github/workflows/pages.yml",
+  ".nojekyll",
+  "README.md",
+  "web/app.js",
+  "web/data/bundle.json",
+  "web/i18n/ar.json",
+  "web/i18n/locales.json",
+  "web/icon.svg",
+  "web/index.html",
+  "web/manifest.webmanifest",
+  "web/maps/ancient-north-africa.svg",
+  "web/maps/islamic-west-emirates.svg",
+  "web/maps/morocco-19c-pressures.svg",
+  "web/maps/morocco-resistance-1912-1956.svg",
+  "web/maps/saadian-morocco.svg",
+  "web/styles.css",
+  "web/sw.js"
+]
