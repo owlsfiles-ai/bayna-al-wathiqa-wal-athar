@@ -91,6 +91,18 @@ async function homeView(){
       <a href="world/">برنامجي في بلدي</a>
     </nav>
     <p class="hero-review">${tag(meta.review_label,'warn')} ${tag('المحتوى عربي كاملًا؛ واجهات en/fr/es واجهة فقط والمحتوى غير العربي 0٪')}</p>
+    <nav class="persona-paths" aria-label="مسارات بحسب من أنت">
+      <a href="morocco/"><strong>طالب مغربي</strong><span>جامعتك وسداسيك ودروسك</span></a>
+      <a href="world/"><strong>طالب دولي</strong><span>برنامجك كما يُدرَّس في بلدك</span></a>
+      <a href="search/"><strong>باحث</strong><span>مصطلح وجامعة ووثيقة بمصدرها</span></a>
+      <a href="exams/"><strong>ليلة الامتحان</strong><span>نموذج وتصحيح وبطاقات مراجعة</span></a>
+    </nav>
+    <div class="time-ruler">
+      <label for="centuryRange">مسطرة الزمن — حرّك إلى قرن وابحث فيه</label>
+      <input id="centuryRange" type="range" min="7" max="21" step="1" value="12" aria-describedby="centuryOut">
+      <output id="centuryOut" for="centuryRange">القرن 12م</output>
+      <a class="btn ghost small" id="centuryGo" href="#/search?q=${encodeURIComponent('القرن الثاني عشر')}">ابحث في هذا القرن ←</a>
+    </div>
     <div class="data-strip" aria-label="أدلة المنصة وأعدادها">
       <div><b>${num(st.topics)}</b><span>موضوعًا بعمق متفاوت موسوم في صفحته</span></div>
       <div><b>${num(st.exams)}</b><span>نموذجًا مولّدًا تدريبيًا مقترحًا — لا أوراق رسمية</span></div>
@@ -155,11 +167,13 @@ async function homeView(){
   <div class="index-head"><h2>أبواب المجالات</h2>
     <span class="source-note">حالة كل باب على بابه</span></div>
   <div class="routes">
-    ${(aud.fields||[]).map(f=>`<a class="route" href="#/search?q=${encodeURIComponent(f.ar)}">
-      <span class="route-kicker">${f.programmes_count?num(f.programmes_count)+' برنامجًا · '+num(f.countries_count||0)+' دولة':esc((f.audiences||[]).join(' · ')||'باب مجال')}</span>
+    ${(aud.fields||[]).map(f=>{const c=((aud.coverage||{}).by_field||{})[f.id]||{};
+      const closed=f.id==='maqasid_strategies';
+      return `<a class="route" href="#/search?q=${encodeURIComponent(f.ar)}">
+      <span class="route-kicker">${closed?'باب مغلق حتى مراجعة أصولية موقعة':num(c.programmes_primary||0)+' برنامجًا أساسيًا · '+num(c.countries_with_primary||0)+' دولة وإقليمًا · '+num(c.topics_total||0)+' موضوعًا'}</span>
       <strong>${esc(f.ar)}</strong>
       <p>${esc(f.definition||'')}</p>
-      <p class="route-meta">${(f.topic_ids||[]).length?num(f.topic_ids.length)+' موضوعًا أساسيًا · ':''}${f.gap_ar?esc(f.gap_ar):esc((f.includes||[]).join(' · '))}</p></a>`).join('')}
+      <p class="route-meta">${esc((f.audiences||[]).join(' · '))}</p></a>`}).join('')}
   </div>
   ${(aud.proposed_topics||[]).length?`<div class="index-head"><h2>موضوعات مقترحة قيد الإعداد</h2>
     <span class="source-note">ليست دروسًا منشورة</span></div>
@@ -190,6 +204,11 @@ async function homeView(){
   if(cc)cc.addEventListener('click',()=>{store.set('ctx',null);homeView();});
   const qs=$('#qsInput');
   qs.addEventListener('input',()=>{if(qs.value.trim().length>=2)instantSuggest(qs);});
+  const cr=$('#centuryRange');
+  if(cr){const names={7:'السابع',8:'الثامن',9:'التاسع',10:'العاشر',11:'الحادي عشر',12:'الثاني عشر',13:'الثالث عشر',14:'الرابع عشر',15:'الخامس عشر',16:'السادس عشر',17:'السابع عشر',18:'الثامن عشر',19:'التاسع عشر',20:'العشرون',21:'الحادي والعشرون'};
+    const upd=()=>{const v=cr.value;$('#centuryOut').textContent='القرن '+v+'م';
+      $('#centuryGo').href='#/search?q='+encodeURIComponent('القرن '+names[v]);};
+    cr.addEventListener('input',upd);upd();}
   $('#quickSieve').addEventListener('submit',e=>{
     e.preventDefault();
     rememberSearch(qs.value.trim());location.hash='#/search?q='+encodeURIComponent(qs.value.trim());
@@ -452,7 +471,7 @@ async function topicsView(params){
   <p class="lede">${num(total)} موضوعًا${d?' في مجال «'+esc(d)+'»':''}، كلٌّ ملف على وجهه: مجاله وعمقها وعدد نماذج امتحانها على وجهها، بلا تجميل.</p>
   <div class="filters" aria-label="تصفية بالمجال">
     <a class="chip" href="#/topics" aria-pressed="${!d}">كل المجالات</a>
-    ${domains.map(x=>`<a class="chip" href="#/topics?d=${encodeURIComponent(x)}" aria-pressed="${d===x}">${esc(x)}</a>`).join('')}
+    ${(facets?facets.domains:[]).map(x=>`<a class="chip" href="#/topics?d=${encodeURIComponent(x.name)}" aria-pressed="${d===x.name}">${esc(x.name)} <span class="chip-count">${num(x.topics)}</span></a>`).join('')}
   </div>
   <p class="source-note">يُعرض ${num(list.length)} من ${num(total)} موضوعًا — الصفحة ${num(page)} من ${num(pages)}${d?' · حُمّلت شريحة المجال وحدها':''}.</p></div>
   <div class="finds">${list.map(t=>`<a class="find" href="#/topic/${encodeURIComponent(t.id)}">
@@ -745,7 +764,8 @@ async function atlasView(){
   setView(`<div class="view-head"><p class="crumb"><a href="#/">الرئيسية</a> ← الأطلس</p>
   <h1>الأطلس</h1>
   <p class="lede">${num(maps.length)} خرائط، كلٌّ بمفتاحها ومواضعها بإحداثياتها ووصف علاقاتها ومصدرها ودرجة ثقتها. الحدود المهشّرة تقريبية ولا تُقرأ مساحية.</p></div>
-  <div class="finds">${maps.map(m=>`<a class="find" href="#/map/${encodeURIComponent(m.id)}">
+  <div class="finds atlas-grid">${maps.map(m=>`<a class="find atlas-card" href="#/map/${encodeURIComponent(m.id)}">
+    <img class="atlas-thumb" src="${esc(CFG.assetBase+'maps/'+m.id+'.svg')}" alt="" loading="lazy">
     <span class="find-code">${esc(m.era||'')}</span><strong>${esc(m.title)}</strong>
     <p>${esc(m.desc||'')}</p>
     <span class="tag-row">${tag(num(m.places_count||(m.places||[]).length)+' موضعًا بإحداثيات')}${tag('مصدر ودرجة ثقة داخل الخريطة')}</span></a>`).join('')}</div>
@@ -1002,7 +1022,7 @@ async function prefixResults(q,limit){
 function renderSuggest(host,items,q){
   host.innerHTML=items.length?items.map((it,i)=>`<a class="result" role="option" id="sug-${i}" aria-selected="${i===0}"
     href="${esc(it.u)}"><strong>${highlight(it.t,norm(q))}</strong>
-    <small>${esc(it.k||'')} · ${esc((it.a||'').trim())}</small></a>`).join('')
+    <small>${esc(it.k||'')} · ${norm(it.t).includes(norm(q))?'طابق العنوان':'طابق بديلًا أو وصفًا'}${(it.a||'').trim()?' · '+esc(it.a.trim()):''}</small></a>`).join('')
     :`<p class="source-note">لا اقتراح فوريًا لـ«${esc(q)}» — اضغط بحث للبحث الكامل.</p>`;
 }
 let qsTimer=null;

@@ -542,3 +542,28 @@ a.unit-chip:hover{background:var(--surface);color:var(--signal)}
   .exam-sheet,.sieve-box,.flashcard{box-shadow:none}
   section,.chapter,.witness,.find,.route{break-inside:avoid}
 }
+
+/* ===== جولة 6: مسارات، مسطرة زمن، أطلس مصوّر، مرشحات لاصقة ===== */
+.persona-paths{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:1.2rem;max-width:52rem}
+@media(min-width:760px){.persona-paths{grid-template-columns:repeat(4,1fr)}}
+.persona-paths a{display:flex;flex-direction:column;gap:.15rem;min-height:64px;justify-content:center;
+  padding:.7rem .9rem;border:1px solid var(--line-2);border-radius:var(--r-m);background:var(--surface);
+  text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s}
+.persona-paths a:hover{border-color:var(--signal);transform:translateY(-2px)}
+.persona-paths strong{color:var(--signal)}
+.persona-paths span{color:var(--muted);font-size:.88rem;line-height:1.5}
+.time-ruler{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem;margin-top:1.1rem;max-width:52rem;
+  padding:.8rem 1rem;border:1px dashed var(--line-2);border-radius:var(--r-m);background:var(--surface)}
+.time-ruler label{font-weight:700}
+.time-ruler input[type=range]{flex:1 1 160px;min-height:44px;accent-color:var(--signal)}
+.time-ruler output{font-weight:700;color:var(--signal);min-width:5.5rem}
+.atlas-grid .atlas-card{display:block}
+.atlas-thumb{width:100%;height:150px;object-fit:cover;object-position:center;
+  border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface-2);margin-bottom:.6rem}
+.filters{position:sticky;top:0;z-index:40;background:var(--bg);padding:.6rem 0;
+  flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.filters .chip{flex:none}
+.chip-count{opacity:.75;font-size:.85em}
+.sign-brand strong{white-space:normal}
+body{padding-bottom:calc(var(--belt) + env(safe-area-inset-bottom) + 1.2rem)}
+@media(prefers-reduced-motion:reduce){.persona-paths a{transition:none}.persona-paths a:hover{transform:none}}
