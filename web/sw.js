@@ -1,4 +1,4 @@
-const CACHE="bw-v3-2026-12-30";
+const CACHE="bw-v4-round2-2026-12-30";
 const CORE=["./","./index.html","./styles.css","./app.js","./theme-init.js","./icon.svg",
  "./manifest.webmanifest","./offline.html","./licenses.html","./data/meta.json",
  "./fonts/NotoNaskhArabic-Regular.woff2"];

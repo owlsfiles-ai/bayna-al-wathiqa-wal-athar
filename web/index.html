@@ -1,63 +1,136 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>بين الوثيقة والأثر — منصة جامعية لتاريخ العالم وحضاراته وتراثه</title>
-<meta name="description" content="منصة جامعية عربية لتاريخ العالم وحضاراته وتراثه: بطاقات مرجعية، نماذج امتحان تدريبية مقترحة، برامج جامعية من بلدان العالم ببنيتها الأصلية، خرائط موثقة المصدر، تاريخ تدريس التاريخ، ومعجم مصطلحات بالمصطلح الأصلي وسياقه. نسخة أولى قيد المراجعة التخصصية.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#1d2a33">
-<link rel="canonical" href="https://owlsfiles-ai.github.io/bayna-al-wathiqa-wal-athar/">
-<meta property="og:title" content="بين الوثيقة والأثر">
-<meta property="og:description" content="منصة جامعية لتاريخ العالم وحضاراته وتراثه — نسخة أولى قيد المراجعة التخصصية">
-<meta property="og:type" content="website">
-<meta property="og:image" content="https://owlsfiles-ai.github.io/bayna-al-wathiqa-wal-athar/og-image.png">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="./icon.svg" type="image/svg+xml">
-<link rel="manifest" href="./manifest.webmanifest">
-<script src="./theme-init.js"></script>
-<link rel="stylesheet" href="./styles.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"بين الوثيقة والأثر","inLanguage":"ar","description":"منصة جامعية لتاريخ العالم وحضاراته وتراثه","url":"https://owlsfiles-ai.github.io/bayna-al-wathiqa-wal-athar/"}</script>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بين الوثيقة والأثر — موقع تنقيب في التاريخ والحضارة والتراث</title>
+<meta name="description" content="احفر في طبقات التاريخ: دروس ووثائق وخرائط وخطوط زمنية ونماذج امتحان وبرامج جامعات العالم كما تُدرَّس في بلدانها. نسخة أولى قيد المراجعة التخصصية.">
+<meta name="color-scheme" content="light dark">
+<script>
+/* ضبط المسارات: عند الدمج في staging/web اجعلها './data/' و'./' — انظر README */
+window.BW_CONFIG={dataBase:'./data/',assetBase:'./'};
+(function(){try{
+  var q=new URLSearchParams(location.search);
+  if(q.get('data'))window.BW_CONFIG.dataBase=q.get('data');
+  if(q.get('assets'))window.BW_CONFIG.assetBase=q.get('assets');
+  var t=localStorage.getItem('bw2-theme');if(t)document.documentElement.dataset.theme=t;
+  var f=localStorage.getItem('bw2-font');if(f)document.documentElement.dataset.font=f;
+  var s=document.createElement('style');
+  s.textContent="@font-face{font-family:'Noto Naskh Arabic';src:url('"+window.BW_CONFIG.assetBase+"fonts/NotoNaskhArabic-Regular.woff2') format('woff2');font-weight:400;font-display:swap}"
+    +"@font-face{font-family:'Noto Naskh Arabic';src:url('"+window.BW_CONFIG.assetBase+"fonts/NotoNaskhArabic-Bold.woff2') format('woff2');font-weight:700;font-display:swap}";
+  document.head.appendChild(s);
+}catch(e){}})();
+</script>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<a class="skip" href="#main" data-skip>تخطَّ إلى المحتوى</a>
-<header class="site-header">
-  <div class="wrap header-top">
-    <a class="brand" href="#/" aria-label="بين الوثيقة والأثر — الرئيسية">
-      <img src="./icon.svg" alt="" width="40" height="40">
-      <span><strong>بين الوثيقة والأثر</strong><small>منصة جامعية لتاريخ العالم وحضاراته وتراثه</small></span>
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+
+<!-- علامة الموقع: ليست ترويسة، بل لوحة موقع تنقيب عائمة -->
+<div class="site-sign">
+  <a class="sign-brand" href="#/" aria-label="بين الوثيقة والأثر — سطح الموقع">
+    <svg viewBox="0 0 44 44" aria-hidden="true" focusable="false" class="sign-mark">
+      <path d="M4 10c7-3 13 2 20 0s11-2 16 0v6c-5-2-9 1-16 0S11 13 4 16z" class="sm-a"/>
+      <path d="M4 19c7-3 13 2 20 0s11-2 16 0v6c-5-2-9 1-16 0S11 22 4 25z" class="sm-b"/>
+      <path d="M4 28c7-3 13 2 20 0s11-2 16 0v7c-5-2-9 1-16 0S11 31 4 34z" class="sm-c"/>
+      <circle cx="33" cy="13" r="4.5" class="sm-sun"/>
+    </svg>
+    <span><strong>بين الوثيقة والأثر</strong><small id="signNote">موقع قيد التنقيب والمراجعة التخصصية</small></span>
+  </a>
+  <div class="sign-tools">
+    <a class="tool-btn" href="#/search" aria-label="الغربال — البحث">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6M10.5 7.5v6"/></svg>
     </a>
-    <div class="header-tools">
-      <button type="button" id="theme-btn">المظهر: تلقائي</button>
-      <button type="button" id="font-btn">حجم الخط</button>
+    <button class="tool-btn compass-btn" id="compassBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="البوصلة — خريطة الموقع وكل المسارات">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="compass-svg">
+        <circle cx="12" cy="12" r="9.5"/>
+        <path d="M12 4l2.2 5.8L20 12l-5.8 2.2L12 20l-2.2-5.8L4 12l5.8-2.2z" class="compass-star"/>
+        <circle cx="12" cy="12" r="1.6" class="compass-dot"/>
+      </svg>
+      <span>البوصلة</span>
+    </button>
+  </div>
+</div>
+
+<!-- رفّ أدوات الحفر: شريط جانبي على الشاشات الواسعة -->
+<nav class="tool-rail" aria-label="أدوات الحفر — المسارات">
+  <a href="#/" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8c4-2 7 1 11 0s5-1 7 0M3 13c4-2 7 1 11 0s5-1 7 0M3 18c4-2 7 1 11 0s5-1 7 0"/></svg><span>السطح</span></a>
+  <a href="#/morocco" data-nav="morocco"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l6 6M17 3l4 4-8.5 8.5a2.1 2.1 0 0 1-3-3zM5 15l4 4"/></svg><span>حفرة المغرب</span></a>
+  <a href="#/world" data-nav="world"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.3 3.9 5.2 3.9 8.5s-1.3 6.2-3.9 8.5c-2.6-2.3-3.9-5.2-3.9-8.5s1.3-6.2 3.9-8.5z"/></svg><span>قوافل العالم</span></a>
+  <a href="#/topics" data-nav="topics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h13v16H5zM8.5 8h6M8.5 12h6M8.5 16h4"/></svg><span>اللقى والدروس</span></a>
+  <a href="#/exams" data-nav="exams"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2.2L12 21l-3-2.2L6 21zM9 8h6M9 12h6"/></svg><span>اختبار الطبقة</span></a>
+  <a href="#/atlas" data-nav="atlas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14"/></svg><span>الأطلس</span></a>
+  <a href="#/glossary" data-nav="glossary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h11v16H7zM7 4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2M10 8h5M10 12h5"/></svg><span>المعجم</span></a>
+  <a href="#/pedagogy" data-nav="pedagogy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M12 7H6M12 12h7M12 17H7"/></svg><span>عمق التدريس</span></a>
+  <a href="#/progress" data-nav="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V9M12 20V4M19 20v-8"/></svg><span>عمق حفري</span></a>
+</nav>
+
+<!-- خريطة الموقع: طبقة البوصلة -->
+<div class="compass-layer" id="compassLayer" role="dialog" aria-modal="true" aria-labelledby="compassTitle" hidden>
+  <div class="compass-sheet">
+    <div class="compass-head">
+      <h2 id="compassTitle">خريطة الموقع</h2>
+      <p>كل مسار يبدأ من هنا؛ اختر وجهتك أو عد إلى سطح الحفر.</p>
+      <button class="tool-btn" id="compassClose" type="button" aria-label="إغلاق خريطة الموقع">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <svg class="route-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M50 50 C30 35 18 30 8 22M50 50 C65 32 78 28 92 20M50 50 C32 62 20 72 10 84M50 50 C68 64 80 74 90 86M50 50 L50 12M50 50 L14 52M50 50 L86 52M50 50 L50 90"/>
+    </svg>
+    <nav class="compass-routes" aria-label="مسارات الموقع">
+      <a href="#/morocco"><strong>حفرة المغرب</strong><small>جامعة ← سداسي ← وحدة ← درس وامتحان</small></a>
+      <a href="#/world"><strong>قوافل العالم</strong><small>كل برنامج كما يُدرَّس في بلده</small></a>
+      <a href="#/topics"><strong>اللقى والدروس</strong><small>مواضيع بحسب الطبقة والمجال</small></a>
+      <a href="#/exams"><strong>اختبار الطبقة</strong><small>نماذج مقترحة بشبكة تصحيح</small></a>
+      <a href="#/atlas"><strong>الأطلس</strong><small>خرائط ومواضع وعلاقات</small></a>
+      <a href="#/glossary"><strong>المعجم</strong><small>مصطلحات وبطاقات لقى</small></a>
+      <a href="#/pedagogy"><strong>عمق التدريس</strong><small>كيف دُرّس التاريخ عبر العصور</small></a>
+      <a href="#/progress"><strong>عمق حفري</strong><small>تقدّمك وبطاقات مراجعتك</small></a>
+      <a href="#/search" class="compass-center"><strong>الغربال</strong><small>ابحث في كل الطبقات</small></a>
+    </nav>
+    <div class="compass-prefs">
+      <button type="button" id="themeBtn" class="pref-btn">المظهر: <b id="themeState">تلقائي</b></button>
+      <button type="button" id="fontBtn" class="pref-btn">حجم الخط: <b id="fontState">عادي</b></button>
+      <button type="button" id="printBtn" class="pref-btn">طباعة الصفحة</button>
     </div>
   </div>
-  <div class="wrap header-bar">
-    <nav class="main-nav" aria-label="أقسام المنصة">
-      <a href="#/">الرئيسية</a><a href="#/coverage">تغطية المغرب</a><a href="#/topics">المواضيع</a><a href="#/exams">الامتحانات</a><a href="#/programmes">البرامج الجامعية</a><a href="#/maps">الأطلس</a><a href="#/pedagogy">تاريخ التدريس</a><a href="#/glossary">المعجم</a><a href="#/progress">تقدمي</a><a href="#/about">المنهج والمصادر</a>
-    </nav>
-    <form id="global-search" role="search">
-      <label class="sr-only" for="global-q">ابحث في المنصة</label>
-      <input id="global-q" name="q" type="search" placeholder="ابحث: ابن خلدون، Cambridge، وحدة، مصطلح…" autocomplete="off">
-      <button type="submit">بحث</button>
-    </form>
-  </div>
-  <p class="review-banner wrap">نسخة أولى قيد المراجعة التخصصية — البطاقات وعناصر الإجابة صياغة أصلية منسوبة لمصادرها، وما لم يثبت بمصدر ثانٍ موسوم «يحتاج تحققًا».</p>
-</header>
-<main id="main" class="wrap" tabindex="-1">
-  <div id="app"><p class="loading" role="status">جارٍ تحميل المنصة…</p></div>
-  <noscript><p>هذه المنصة تفاعلية وتحتاج JavaScript للبحث والتصفح الكامل. توجد صفحات ثابتة للمواضيع والبرامج والخرائط في <a href="./sitemap.xml">خريطة الموقع</a>.</p></noscript>
+</div>
+
+<main id="main" tabindex="-1">
+  <div id="view" aria-busy="true"><p class="loading">جارٍ كشف الطبقة الأولى…</p></div>
 </main>
-<p id="live-status" class="sr-only" aria-live="polite"></p>
-<footer class="site-footer wrap">
-  <p><strong>بين الوثيقة والأثر</strong> — العربية أولًا، والترجمات بعد اكتمالها. لا ادعاء اكتمال أو توثيق شامل قبل مراجعة تخصصية موقعة. التقدم والعلامات على جهازك فقط، لا تتبع ولا حسابات.</p>
-  <p>
-    <a href="./licenses.html">التراخيص وحقوق المصادر</a> ·
-    <a href="#/about">المنهج ودرجات الثقة</a> ·
-    <a href="https://github.com/owlsfiles-ai/bayna-al-wathiqa-wal-athar/issues" rel="noopener">الإبلاغ عن خطأ</a> ·
-    <a href="./sitemap.xml">خريطة الموقع</a>
-  </p>
+
+<footer class="colophon">
+  <svg class="colophon-strata" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 12C200 2 350 22 600 12s400-8 600 2v14c-200-10-400 4-600-2S200 34 0 26z" class="cs-a"/>
+    <path d="M0 30c200-8 350 10 600 2s400-6 600 2v14c-200-8-400 4-600 0S200 52 0 44z" class="cs-b"/>
+    <path d="M0 48c200-6 350 6 600 0s400-4 600 2v10H0z" class="cs-c"/>
+  </svg>
+  <p><strong>بين الوثيقة والأثر</strong> — موقع تنقيب معرفي في التاريخ والحضارة والتراث وما قرب منهما.
+  الصياغة أصلية قيد المراجعة التخصصية؛ نماذج الامتحان تدريبية مقترحة لا أوراق رسمية؛
+  برامج العالم منقولة كما تُدرَّس في بلدانها بمصدرها وحالتها، وكل فجوة موسومة في مكانها.</p>
+  <p class="colophon-meta" id="footerMeta"></p>
 </footer>
-<script src="./app.js" defer></script>
+
+<nav class="tool-belt" aria-label="حزام الأدوات">
+  <a href="#/" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8c4-2 7 1 11 0s5-1 7 0M3 13c4-2 7 1 11 0s5-1 7 0M3 18c4-2 7 1 11 0s5-1 7 0"/></svg><span>السطح</span></a>
+  <a href="#/morocco" data-nav="morocco"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l6 6M17 3l4 4-8.5 8.5a2.1 2.1 0 0 1-3-3zM5 15l4 4"/></svg><span>المغرب</span></a>
+  <a href="#/world" data-nav="world"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.3 3.9 5.2 3.9 8.5s-1.3 6.2-3.9 8.5c-2.6-2.3-3.9-5.2-3.9-8.5s1.3-6.2 3.9-8.5z"/></svg><span>العالم</span></a>
+  <a href="#/exams" data-nav="exams"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2.2L12 21l-3-2.2L6 21zM9 8h6M9 12h6"/></svg><span>امتحان</span></a>
+  <a href="#/search" data-nav="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6M10.5 7.5v6"/></svg><span>غربال</span></a>
+</nav>
+
+<p class="sr-only" id="announcer" aria-live="polite"></p>
+<noscript><p class="noscript">هذا الموقع تفاعلي ويحتاج JavaScript لكشف طبقاته من بياناته.</p></noscript>
+<script src="app.js" defer></script>
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http')&&!window.Capacitor&&!window.__TAURI__){addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));}</script>
 </body>
 </html>

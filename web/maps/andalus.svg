@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 840" role="img" aria-labelledby="t d" font-family="'Noto Naskh Arabic',Amiri,serif">
+<title id="t">الأندلس: من الفتح إلى مملكة غرناطة</title><desc id="d">خريطة شبه جزيرة إيبيريا: قرطبة وإشبيلية وغرناطة ومالقة وألمرية ومرسية وبلنسية وسرقسطة وطليطلة وبطليوس ولشبونة وبرشلونة، مع نطاق تقريبي للأندلس في أقصى اتساعها ونطاق أصغر لمملكة غرناطة، وسبتة وفاس على الضفة المغربية.</desc>
+<defs>
+<pattern id="hatch" width="7" height="7" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+<rect width="7" height="7" fill="#a0522d" fill-opacity="0.10"/>
+<line x1="0" y1="0" x2="0" y2="7" stroke="#a0522d" stroke-opacity="0.45" stroke-width="1.6"/></pattern>
+<pattern id="hatch2" width="7" height="7" patternTransform="rotate(-45)" patternUnits="userSpaceOnUse">
+<rect width="7" height="7" fill="#1f4e79" fill-opacity="0.10"/>
+<line x1="0" y1="0" x2="0" y2="7" stroke="#1f4e79" stroke-opacity="0.45" stroke-width="1.6"/></pattern>
+<pattern id="hatch3" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect width="9" height="9" fill="#5c6b3c" fill-opacity="0.10"/>
+<circle cx="2" cy="2" r="1.4" fill="#5c6b3c" fill-opacity="0.5"/></pattern>
+<clipPath id="clip"><rect x="48" y="118" width="1104" height="630" rx="10"/></clipPath>
+<clipPath id="landclip"><path d="M991.4,40.2 L991.4,207.1 L921.5,194.7 L859.5,212.5 L854.7,245.5 L805.4,252.6 L757.5,227.8 L742.0,239.6 L663.7,214.7 L646.7,193.4 L668.7,160.6 L676.8,51.4 L668.3,40.2 Z"/><path d="M605.2,825.8 L616.3,814.0 L672.0,804.8 L679.8,783.5 L668.6,771.9 L653.9,714.1 L651.4,680.7 L635.3,645.6 L676.2,615.7 L722.2,606.2 L749.1,583.6 L790.0,566.9 L862.1,557.1 L932.5,552.7 L954.0,560.8 L991.4,540.7 L991.4,825.8 Z"/><path d="M343.3,277.9 L358.7,264.0 L376.1,256.0 L386.7,282.8 L411.8,282.8 L419.1,275.9 L443.9,277.8 L455.8,305.3 L436.2,320.1 L435.6,362.8 L428.7,370.8 L427.0,396.7 L408.6,401.2 L425.7,434.1 L413.9,470.1 L428.6,486.4 L422.7,501.3 L407.0,521.8 L410.5,539.9 L393.4,554.2 L371.0,546.5 L349.0,552.5 L355.5,509.6 L351.5,475.9 L332.5,470.9 L322.3,450.1 L325.7,414.3 L342.7,394.4 L345.7,372.2 L354.6,339.3 L353.6,316.1 L345.1,296.4 L343.3,277.9 Z"/><path d="M410.5,539.9 L407.0,521.8 L422.7,501.3 L428.6,486.4 L413.9,470.1 L425.7,434.1 L408.6,401.2 L427.0,396.7 L428.7,370.8 L435.6,362.8 L436.2,320.1 L455.8,305.3 L443.9,277.8 L419.1,275.9 L411.8,282.8 L386.7,282.8 L376.1,256.0 L358.7,264.0 L343.3,277.9 L345.4,238.9 L328.0,215.2 L388.2,175.6 L440.3,185.5 L497.4,185.2 L542.7,194.5 L578.0,191.6 L646.7,193.4 L663.7,214.7 L742.0,239.6 L757.5,227.8 L805.4,252.6 L854.7,245.5 L856.9,277.3 L816.6,313.8 L762.1,325.4 L758.3,343.8 L732.2,374.2 L715.8,418.8 L732.4,450.1 L707.8,474.5 L698.6,510.1 L666.4,521.0 L636.3,563.2 L582.3,564.0 L541.8,563.0 L515.1,582.3 L498.9,603.0 L478.1,598.5 L462.3,579.9 L450.2,548.4 L410.5,539.9 Z"/><path d="M635.3,645.6 L651.4,680.7 L653.9,714.1 L668.6,771.9 L679.8,783.5 L672.0,804.8 L616.3,814.0 L605.2,825.8 L323.3,825.8 L326.2,817.1 L331.9,788.3 L359.3,751.3 L402.0,726.2 L433.5,703.6 L462.0,646.9 L475.3,613.2 L506.7,613.5 L532.3,636.8 L572.8,633.0 L616.8,645.1 L635.3,645.6 Z"/></clipPath>
+</defs>
+<rect width="1200" height="840" fill="#f7f2e7"/>
+<rect x="10" y="10" width="1180" height="820" fill="none" stroke="#8a7a5c" stroke-width="1.4"/>
+<rect x="16" y="16" width="1168" height="808" fill="none" stroke="#8a7a5c" stroke-opacity=".45"/>
+<text x="1152" y="54" text-anchor="end" font-size="28" font-weight="bold" fill="#1d2a33">الأندلس: من الفتح إلى مملكة غرناطة</text>
+<text x="1152" y="86" text-anchor="end" font-size="16.5" fill="#a0522d">لقطة تركيبية: أقصى اتساع الأندلس (ق 8م) ومملكة غرناطة النصرية (1238–1492م) في خريطة واحدة</text>
+<text x="48" y="54" font-size="13" fill="#1d2a33" opacity=".75">بين الوثيقة والأثر</text>
+<g clip-path="url(#clip)">
+<rect x="48" y="118" width="1104" height="630" fill="#dce8e6"/>
+<path d="M991.4,40.2 L991.4,207.1 L921.5,194.7 L859.5,212.5 L854.7,245.5 L805.4,252.6 L757.5,227.8 L742.0,239.6 L663.7,214.7 L646.7,193.4 L668.7,160.6 L676.8,51.4 L668.3,40.2 Z" fill="#efe6d2" stroke="none"/>
+<path d="M605.2,825.8 L616.3,814.0 L672.0,804.8 L679.8,783.5 L668.6,771.9 L653.9,714.1 L651.4,680.7 L635.3,645.6 L676.2,615.7 L722.2,606.2 L749.1,583.6 L790.0,566.9 L862.1,557.1 L932.5,552.7 L954.0,560.8 L991.4,540.7 L991.4,825.8 Z" fill="#efe6d2" stroke="none"/>
+<path d="M343.3,277.9 L358.7,264.0 L376.1,256.0 L386.7,282.8 L411.8,282.8 L419.1,275.9 L443.9,277.8 L455.8,305.3 L436.2,320.1 L435.6,362.8 L428.7,370.8 L427.0,396.7 L408.6,401.2 L425.7,434.1 L413.9,470.1 L428.6,486.4 L422.7,501.3 L407.0,521.8 L410.5,539.9 L393.4,554.2 L371.0,546.5 L349.0,552.5 L355.5,509.6 L351.5,475.9 L332.5,470.9 L322.3,450.1 L325.7,414.3 L342.7,394.4 L345.7,372.2 L354.6,339.3 L353.6,316.1 L345.1,296.4 L343.3,277.9 Z" fill="#efe6d2" stroke="none"/>
+<path d="M410.5,539.9 L407.0,521.8 L422.7,501.3 L428.6,486.4 L413.9,470.1 L425.7,434.1 L408.6,401.2 L427.0,396.7 L428.7,370.8 L435.6,362.8 L436.2,320.1 L455.8,305.3 L443.9,277.8 L419.1,275.9 L411.8,282.8 L386.7,282.8 L376.1,256.0 L358.7,264.0 L343.3,277.9 L345.4,238.9 L328.0,215.2 L388.2,175.6 L440.3,185.5 L497.4,185.2 L542.7,194.5 L578.0,191.6 L646.7,193.4 L663.7,214.7 L742.0,239.6 L757.5,227.8 L805.4,252.6 L854.7,245.5 L856.9,277.3 L816.6,313.8 L762.1,325.4 L758.3,343.8 L732.2,374.2 L715.8,418.8 L732.4,450.1 L707.8,474.5 L698.6,510.1 L666.4,521.0 L636.3,563.2 L582.3,564.0 L541.8,563.0 L515.1,582.3 L498.9,603.0 L478.1,598.5 L462.3,579.9 L450.2,548.4 L410.5,539.9 Z" fill="#efe6d2" stroke="none"/>
+<path d="M635.3,645.6 L651.4,680.7 L653.9,714.1 L668.6,771.9 L679.8,783.5 L672.0,804.8 L616.3,814.0 L605.2,825.8 L323.3,825.8 L326.2,817.1 L331.9,788.3 L359.3,751.3 L402.0,726.2 L433.5,703.6 L462.0,646.9 L475.3,613.2 L506.7,613.5 L532.3,636.8 L572.8,633.0 L616.8,645.1 L635.3,645.6 Z" fill="#efe6d2" stroke="none"/>
+<path d="M865.5,394.3 L861.4,392.5 L862.0,389.9 L863.7,387.0 L862.3,385.1 L863.7,383.1 L862.0,382.6 L851.2,386.0 L846.1,388.9 L828.5,402.2 L828.5,404.4 L829.5,406.1 L832.2,406.7 L834.0,409.6 L837.2,406.7 L839.7,405.3 L842.5,406.0 L844.5,407.8 L845.5,413.3 L851.0,415.6 L858.4,419.2 L861.8,417.5 L865.7,414.6 L867.7,409.6 L870.1,405.3 L872.9,401.4 L874.9,397.5 L874.4,394.0 L872.1,393.2 L869.8,392.6 L865.5,394.3" fill="none" stroke="#8a7a5c" stroke-width="1.1"/>
+<path d="M900.3,376.8 L891.6,377.5 L891.1,382.3 L896.4,383.9 L909.5,390.3 L911.5,386.6 L907.4,379.2 L900.3,376.8" fill="none" stroke="#8a7a5c" stroke-width="1.1"/>
+<path d="M787.9,450.0 L787.4,453.8 L791.7,453.8 L794.5,454.4 L795.4,452.1 L791.3,451.5 L788.7,448.4" fill="none" stroke="#8a7a5c" stroke-width="1.1"/>
+<path d="M785.0,431.3 L783.0,434.0 L782.9,436.7 L781.1,437.2 L779.7,441.0 L787.6,443.6 L789.1,440.2 L791.2,439.4 L796.7,433.6 L796.3,431.0 L794.2,429.1 L785.0,431.3" fill="none" stroke="#8a7a5c" stroke-width="1.1"/>
+<path d="M679.3,41.0 L680.6,56.4 L682.3,62.9 L683.3,64.7 L683.7,66.4 L680.2,64.9 L676.2,64.8 L676.7,67.9 L690.2,77.6 L694.0,81.4 L696.4,86.0 L700.4,102.1 L702.9,104.2 L704.3,107.0 L700.7,104.5 L698.2,101.9 L695.0,89.8 L692.5,86.2 L687.6,82.0 L681.6,77.9 L678.7,88.3 L677.0,98.2 L674.7,125.3 L676.6,122.0 L678.6,120.0 L681.8,124.0 L677.8,125.6 L674.6,131.2 L670.4,160.7 L664.5,185.7 L658.2,192.6 L651.3,194.3 L642.9,197.7 L634.2,199.0 L628.2,198.6 L616.7,194.0 L605.3,191.7 L602.2,192.5 L598.1,196.3 L582.2,191.9 L577.7,188.6 L574.3,188.2 L567.1,190.4 L562.2,189.2 L556.8,191.2 L544.1,193.9 L535.2,193.8 L510.4,189.1 L501.5,186.3 L486.6,184.7 L478.9,181.3 L469.0,184.0 L462.8,183.5 L452.1,184.9 L446.1,184.2 L434.0,184.5 L427.2,186.3 L418.7,184.0 L412.8,178.5 L408.4,176.1 L404.5,176.8 L400.1,174.7 L393.5,177.9 L387.1,178.6 L381.4,182.1 L376.4,184.8 L375.0,187.0 L376.5,189.4 L376.7,192.5 L372.2,194.9 L369.3,195.5 L364.4,198.1 L359.0,199.3 L350.1,198.3 L343.7,203.5 L340.7,204.9 L337.2,207.1 L334.7,214.6 L334.7,217.9 L337.1,221.5 L339.3,224.0 L343.0,226.8 L347.8,227.6 L347.4,229.4 L343.2,235.1 L343.3,238.9 L345.3,239.3 L352.8,236.3 L353.2,238.5 L352.8,240.6 L352.7,245.6 L354.3,247.6 L356.2,248.8 L354.5,251.8 L352.8,253.1 L352.6,255.8 L356.3,255.7 L357.9,256.4 L354.4,259.9 L349.5,265.6 L349.9,274.3 L354.2,274.6 L349.9,280.6 L349.5,284.3 L351.3,287.5 L355.1,287.9 L352.8,290.5 L353.0,295.5 L355.9,310.6 L358.6,317.7 L359.2,321.4 L359.4,324.6 L358.6,330.7 L358.2,339.7 L356.2,345.3 L354.4,347.8 L350.2,366.8 L349.6,371.1 L351.6,374.6 L344.6,390.8 L338.4,406.0 L334.0,412.4 L331.1,414.3 L328.8,417.2 L329.5,420.2 L329.7,422.1 L327.1,429.6 L326.4,437.9 L324.5,443.8 L324.3,446.8 L324.6,450.5 L327.3,451.8 L329.6,452.3 L334.0,451.5 L339.0,449.8 L340.9,444.8 L346.7,434.9 L350.4,432.1 L353.6,431.5 L347.4,435.8 L344.7,441.1 L345.7,446.5 L343.8,449.6 L340.8,452.4 L337.2,452.8 L334.1,454.5 L336.1,461.0 L335.7,466.0 L340.7,465.6 L348.4,462.5 L350.6,462.6 L353.3,462.1 L356.1,464.1 L358.8,467.3 L349.8,466.1 L352.8,474.1 L353.1,480.5 L349.9,492.8 L352.3,497.5 L353.6,505.2 L352.5,512.8 L352.6,521.7 L347.9,536.2 L344.8,543.5 L347.5,544.4 L351.2,541.2 L355.8,541.2 L361.9,538.7 L366.7,539.8 L381.5,541.1 L389.8,545.0 L394.3,545.0 L408.8,536.1 L412.5,535.5 L422.4,533.9 L430.9,534.4 L432.8,533.5 L435.6,530.0 L435.8,531.7 L434.7,534.7 L451.4,547.8 L455.5,554.5 L458.7,550.3 L463.1,550.0 L461.3,550.8 L458.4,553.6 L454.8,560.2 L456.0,565.2 L460.9,567.4 L461.4,569.1 L461.1,571.2 L462.7,576.7 L465.1,581.8 L470.6,589.8 L474.0,590.1 L480.5,595.2 L488.3,598.7 L491.5,598.0 L495.2,596.0 L496.0,591.8 L498.7,592.7 L500.9,587.2 L505.1,579.6 L507.6,576.9 L517.7,572.6 L528.8,572.3 L536.1,565.6 L539.0,561.7 L541.8,560.7 L564.8,558.7 L575.4,559.6 L581.7,561.3 L589.0,558.7 L593.7,558.5 L604.2,559.4 L609.0,560.9 L614.0,559.1 L617.2,555.9 L623.3,554.6 L629.5,555.2 L634.6,559.2 L637.8,557.5 L645.1,548.3 L651.2,532.5 L657.8,524.1 L671.2,514.6 L687.7,514.0 L692.7,513.5 L694.8,512.6 L696.9,510.7 L692.6,506.3 L693.0,503.1 L695.6,498.7 L696.1,496.8 L698.6,491.0 L700.1,482.2 L704.2,479.4 L705.5,473.1 L711.4,466.7 L725.4,458.4 L733.4,452.4 L736.2,448.9 L734.2,445.3 L726.2,441.7 L721.9,437.4 L718.9,432.3 L713.6,412.9 L713.7,407.3 L724.4,387.8 L729.5,380.2 L734.4,375.1 L743.1,363.5 L753.0,347.3 L755.7,347.4 L758.3,346.4 L764.2,343.4 L765.5,341.4 L761.5,336.9 L758.0,335.9 L762.4,332.1 L771.6,322.8 L778.9,320.8 L794.3,315.5 L816.2,310.4 L818.9,308.6 L825.9,300.6 L855.5,284.1 L861.5,279.0 L865.8,274.4 L865.4,266.9 L862.7,263.9 L862.3,257.3 L864.6,257.1 L868.3,255.6 L867.5,252.6 L865.5,251.2 L864.3,247.8 L863.7,246.1 L859.1,239.0 L857.1,225.5 L857.5,221.3 L862.2,212.2 L866.3,206.0 L888.7,191.3 L891.9,188.3 L894.0,185.8 L900.0,184.1 L902.6,185.8 L904.7,189.0 L907.3,190.3 L913.8,191.6 L924.6,195.4 L928.1,196.2 L931.4,195.9 L933.7,195.0 L936.6,193.2 L939.3,193.2 L942.9,192.3 L942.9,194.4 L943.5,196.5 L945.5,197.5 L948.8,197.3 L954.0,197.7 L957.6,204.1 L968.9,206.9 L974.8,211.2 L984.2,211.1 L987.8,212.6 M985.7,552.7 L971.2,556.3 L958.4,563.1 L952.9,564.6 L948.7,563.0 L940.2,555.8 L935.2,552.8 L930.1,551.0 L888.4,551.0 L877.4,556.5 L854.1,557.1 L848.7,559.6 L838.0,567.2 L827.3,566.7 L811.6,569.0 L781.1,571.6 L769.0,575.8 L761.3,580.6 L749.5,585.7 L740.9,591.2 L734.1,596.6 L729.7,605.5 L725.6,609.2 L719.6,610.0 L712.7,607.6 L709.5,607.7 L688.6,618.3 L681.4,623.2 L676.4,627.7 L670.8,634.9 L664.5,638.3 L656.4,644.8 L646.2,649.7 L641.8,650.2 L633.2,649.2 L624.5,648.1 L615.5,648.7 L611.4,647.5 L606.8,647.9 L605.6,645.4 L603.1,639.1 L601.8,635.0 L601.2,632.6 L597.3,637.5 L591.2,641.8 L583.2,643.3 L574.9,642.4 L570.5,639.5 L566.5,641.5 L558.2,641.5 L543.4,646.0 L530.7,643.6 L521.8,639.5 L510.4,629.2 L504.2,621.2 L500.5,614.0 L500.5,607.9 L503.1,605.4 L498.0,603.9 L492.7,607.6 L488.4,609.5 L483.1,610.2 L475.6,611.8 L474.2,617.6 L457.3,667.1 L440.2,702.4 L434.0,711.3 L423.7,718.9 L405.9,729.4 L374.5,743.9 L365.5,750.6 L361.9,754.2 L351.7,768.8 L334.3,787.9 L334.1,792.6 L332.5,806.0 L330.0,814.5" fill="none" stroke="#8a7a5c" stroke-width="1.1"/>
+<line x1="302.2" y1="118" x2="302.2" y2="748" stroke="#1d2a33" stroke-opacity=".10"/>
+<text x="302.2" y="766" text-anchor="middle" font-size="11" fill="#1d2a33" opacity=".65">-10°</text>
+<line x1="387.3" y1="118" x2="387.3" y2="748" stroke="#1d2a33" stroke-opacity=".10"/>
+<text x="387.3" y="766" text-anchor="middle" font-size="11" fill="#1d2a33" opacity=".65">-8°</text>
+<line x1="472.4" y1="118" x2="472.4" y2="748" stroke="#1d2a33" stroke-opacity=".10"/>
+<text x="472.4" y="766" text-anchor="middle" font-size="11" fill="#1d2a33" opacity=".65">-6°</text>
+<line x1="557.5" y1="118" x2="557.5" y2="748" stroke="#1d2a33" stroke-opacity=".10"/>
+<text x="557.5" y="766" text-anchor="middle" font-size="11" fill="#1d2a33" opacity=".65">-4°</text>
+<line x1="642.5" y1="118" x2="642.5" y2="748" stroke="#1d2a33" stroke-opacity=".10"/>
+<text x="642.5" y="766" text-anchor="middle" font-size="11" fill="#1d2a33" opacity=".65">-2°</text>
+<line x1="727.6" y1="118" x2="727.6" y2="748" stroke="#1d2a33" stroke-opacity=".10"/>
+<text x="727.6" y="766" text-anchor="middle" font-size="11" fill="#1d2a33" opacity=".65">0°</text>
+<line x1="812.7" y1="118" x2="812.7" y2="748" stroke="#1d2a33" stroke-opacity=".10"/>
+<text x="812.7" y="766" text-anchor="middle" font-size="11" fill="#1d2a33" opacity=".65">2°</text>
+<line x1="897.8" y1="118" x2="897.8" y2="748" stroke="#1d2a33" stroke-opacity=".10"/>
+<text x="897.8" y="766" text-anchor="middle" font-size="11" fill="#1d2a33" opacity=".65">4°</text>
+<line x1="48" y1="709.7" x2="1152" y2="709.7" stroke="#1d2a33" stroke-opacity=".10"/>
+<text x="42" y="713.7" text-anchor="end" font-size="11" fill="#1d2a33" opacity=".65">34°</text>
+<line x1="48" y1="600.1" x2="1152" y2="600.1" stroke="#1d2a33" stroke-opacity=".10"/>
+<text x="42" y="604.1" text-anchor="end" font-size="11" fill="#1d2a33" opacity=".65">36°</text>
+<line x1="48" y1="490.5" x2="1152" y2="490.5" stroke="#1d2a33" stroke-opacity=".10"/>
+<text x="42" y="494.5" text-anchor="end" font-size="11" fill="#1d2a33" opacity=".65">38°</text>
+<line x1="48" y1="381.0" x2="1152" y2="381.0" stroke="#1d2a33" stroke-opacity=".10"/>
+<text x="42" y="385.0" text-anchor="end" font-size="11" fill="#1d2a33" opacity=".65">40°</text>
+<line x1="48" y1="271.4" x2="1152" y2="271.4" stroke="#1d2a33" stroke-opacity=".10"/>
+<text x="42" y="275.4" text-anchor="end" font-size="11" fill="#1d2a33" opacity=".65">42°</text>
+<line x1="48" y1="161.8" x2="1152" y2="161.8" stroke="#1d2a33" stroke-opacity=".10"/>
+<text x="42" y="165.8" text-anchor="end" font-size="11" fill="#1d2a33" opacity=".65">44°</text>
+<g clip-path="url(#landclip)">
+<path d="M327.7,545.3 L340.5,441.2 L404.3,375.5 L548.9,293.3 L744.6,276.9 L863.8,260.4 L817.0,348.1 L744.6,441.2 L634.0,556.3 L497.9,600.1 L455.4,567.2 L425.6,534.3 Z" fill="url(#hatch)" stroke="#a0522d" stroke-width="1.8" stroke-dasharray="7 4"/>
+<path d="M514.9,550.8 L540.4,517.9 L591.5,507.0 L646.8,528.9 L638.3,556.3 L583.0,561.7 L531.9,561.7 Z" fill="url(#hatch2)" stroke="#1f4e79" stroke-width="1.8" stroke-dasharray="7 4"/>
+</g>
+<text x="497.9" y="304.3" text-anchor="middle" font-size="16.5" font-weight="bold" fill="#a0522d" style="paint-order:stroke" stroke="#f7f2e7" stroke-width="3.5">الأندلس في أقصى اتساعها (تقريبي)</text>
+<text x="606.4" y="515.2" text-anchor="middle" font-size="16.5" font-weight="bold" fill="#1f4e79" style="paint-order:stroke" stroke="#f7f2e7" stroke-width="3.5">مملكة غرناطة (تقريبي)</text>
+<text x="306.4" y="293.3" text-anchor="middle" font-size="17" font-style="italic" fill="#1f4e79" opacity=".8" transform="rotate(-72 306.4 293.3)">المحيط الأطلسي</text>
+<text x="821.2" y="512.4" text-anchor="middle" font-size="17" font-style="italic" fill="#1f4e79" opacity=".8" transform="rotate(0 821.2 512.4)">البحر المتوسط</text>
+<text x="412.8" y="630.2" text-anchor="middle" font-size="17" font-style="italic" fill="#1f4e79" opacity=".8" transform="rotate(0 412.8 630.2)">مضيق جبل طارق</text>
+<path d="M524.7,489.1 L527.1,494.7 L532.7,497.1 L527.1,499.5 L524.7,505.1 L522.3,499.5 L516.7,497.1 L522.3,494.7 Z" fill="#b8860b" stroke="#1d2a33" stroke-width=".8"><title>قرطبة</title></path>
+<text x="514.7" y="488.1" text-anchor="end" font-size="15.5" fill="#1d2a33" style="paint-order:stroke" stroke="#f7f2e7" stroke-width="3">قرطبة</text>
+<circle cx="472.8" cy="523.9" r="4.2" fill="#f7f2e7" stroke="#1d2a33" stroke-width="1.8"><title>إشبيلية</title></circle>
+<text x="463.8" y="536.9" text-anchor="end" font-size="15.5" fill="#1d2a33" style="paint-order:stroke" stroke="#f7f2e7" stroke-width="3">إشبيلية</text>
+<path d="M574.5,527.4 L576.9,533.0 L582.5,535.4 L576.9,537.8 L574.5,543.4 L572.1,537.8 L566.5,535.4 L572.1,533.0 Z" fill="#b8860b" stroke="#1d2a33" stroke-width=".8"><title>غرناطة</title></path>
+<text x="574.5" y="560.4" text-anchor="middle" font-size="15.5" fill="#1d2a33" style="paint-order:stroke" stroke="#f7f2e7" stroke-width="3">غرناطة</text>
+<circle cx="539.6" cy="560.6" r="4.2" fill="#f7f2e7" stroke="#1d2a33" stroke-width="1.8"><title>مالقة</title></circle>
+<text x="530.6" y="574.6" text-anchor="end" font-size="15.5" fill="#1d2a33" style="paint-order:stroke" stroke="#f7f2e7" stroke-width="3">مالقة</text>
+<circle cx="623.0" cy="554.1" r="4.2" fill="#f7f2e7" stroke="#1d2a33" stroke-width="1.8"><title>ألمرية</title></circle>
+<text x="633.0" y="564.1" text-anchor="start" font-size="15.5" fill="#1d2a33" style="paint-order:stroke" stroke="#f7f2e7" stroke-width="3">ألمرية</text>
+<circle cx="679.6" cy="491.1" r="4.2" fill="#f7f2e7" stroke="#1d2a33" stroke-width="1.8"><title>مرسية</title></circle>
+<text x="689.6" y="495.1" text-anchor="start" font-size="15.5" fill="#1d2a33" style="paint-order:stroke" stroke="#f7f2e7" stroke-width="3">مرسية</text>
+<circle cx="711.5" cy="410.0" r="4.2" fill="#f7f2e7" stroke="#1d2a33" stroke-width="1.8"><title>بلنسية</title></circle>
+<text x="721.5" y="412.0" text-anchor="start" font-size="15.5" fill="#1d2a33" style="paint-order:stroke" stroke="#f7f2e7" stroke-width="3">بلنسية</text>
+<circle cx="690.2" cy="290.6" r="4.2" fill="#f7f2e7" stroke="#1d2a33" stroke-width="1.8"><title>سرقسطة</title></circle>
+<text x="700.2" y="284.6" text-anchor="start" font-size="15.5" fill="#1d2a33" style="paint-order:stroke" stroke="#f7f2e7" stroke-width="3">سرقسطة</text>
+<circle cx="556.6" cy="388.6" r="4.2" fill="#f7f2e7" stroke="#1d2a33" stroke-width="1.8"><title>طليطلة</title></circle>
+<text x="566.6" y="382.6" text-anchor="start" font-size="15.5" fill="#1d2a33" style="paint-order:stroke" stroke="#f7f2e7" stroke-width="3">طليطلة</text>
+<circle cx="431.1" cy="442.3" r="4.2" fill="#f7f2e7" stroke="#1d2a33" stroke-width="1.8"><title>بطليوس</title></circle>
+<text x="441.1" y="434.3" text-anchor="start" font-size="15.5" fill="#1d2a33" style="paint-order:stroke" stroke="#f7f2e7" stroke-width="3">بطليوس</text>
+<circle cx="338.8" cy="451.1" r="4.2" fill="#f7f2e7" stroke="#1d2a33" stroke-width="1.8"><title>لشبونة</title></circle>
+<text x="348.8" y="443.1" text-anchor="start" font-size="15.5" fill="#1d2a33" style="paint-order:stroke" stroke="#f7f2e7" stroke-width="3">لشبونة</text>
+<circle cx="820.0" cy="304.8" r="4.2" fill="#f7f2e7" stroke="#1d2a33" stroke-width="1.8"><title>برشلونة</title></circle>
+<text x="830.0" y="298.8" text-anchor="start" font-size="15.5" fill="#1d2a33" style="paint-order:stroke" stroke="#f7f2e7" stroke-width="3">برشلونة</text>
+<circle cx="500.0" cy="606.1" r="4.2" fill="#f7f2e7" stroke="#1d2a33" stroke-width="1.8"><title>سبتة</title></circle>
+<text x="510.0" y="618.1" text-anchor="start" font-size="15.5" fill="#1d2a33" style="paint-order:stroke" stroke="#f7f2e7" stroke-width="3">سبتة</text>
+<circle cx="514.9" cy="708.0" r="4.2" fill="#f7f2e7" stroke="#1d2a33" stroke-width="1.8"><title>فاس</title></circle>
+<text x="524.9" y="713.0" text-anchor="start" font-size="15.5" fill="#1d2a33" style="paint-order:stroke" stroke="#f7f2e7" stroke-width="3">فاس</text>
+</g>
+<rect x="48" y="118" width="1104" height="630" fill="none" stroke="#8a7a5c" rx="10"/>
+<g><rect x="62" y="132" width="330" height="140" rx="8" fill="#f7f2e7" fill-opacity=".92" stroke="#8a7a5c"/>
+<text x="376" y="156" text-anchor="end" font-size="15" font-weight="bold" fill="#1d2a33">المفتاح</text>
+<path d="M362,172 L364.4,177.6 L370,180 L364.4,182.4 L362,188 L359.6,182.4 L354,180 L359.6,177.6 Z" fill="#b8860b" stroke="#1d2a33" stroke-width=".8"/>
+<text x="344" y="185" text-anchor="end" font-size="13.5" fill="#1d2a33">عاصمة أو مركز رئيس في الفترة</text>
+<circle cx="362" cy="204" r="4.2" fill="#f7f2e7" stroke="#1d2a33" stroke-width="1.8"/>
+<text x="344" y="209" text-anchor="end" font-size="13.5" fill="#1d2a33">مدينة أو موضع مذكور</text>
+<rect x="351" y="221" width="22" height="14" fill="url(#hatch)" stroke="#a0522d" stroke-dasharray="4 3"/>
+<text x="344" y="233" text-anchor="end" font-size="13.5" fill="#1d2a33">نطاق تقريبي مهشّر — لا يُقرأ حدًا مساحيًا</text>
+<line x1="350" y1="252" x2="374" y2="252" stroke="#1f4e79" stroke-opacity=".6" stroke-width="1.6"/>
+<text x="344" y="257" text-anchor="end" font-size="13.5" fill="#1d2a33">نهر (Natural Earth)</text>
+</g>
+<g stroke="#1d2a33" fill="#1d2a33"><path d="M1120,138 L1127,172 L1120,166 L1113,172 Z"/><text x="1120" y="190" text-anchor="middle" font-size="14" stroke="none">شمال</text></g>
+<g font-size="11.5" fill="#1d2a33"><rect x="64" y="723" width="49.2" height="7" fill="#1d2a33"/><rect x="113.2" y="723" width="49.2" height="7" fill="#f7f2e7" fill-opacity=".8" stroke="#1d2a33"/><text x="64" y="745">0</text><text x="162.4" y="745" text-anchor="end">200 كم</text></g>
+<text x="1152" y="788" text-anchor="end" font-size="13" fill="#1d2a33" opacity=".85">الساحل والأنهار: Natural Earth (ملك عام). المواضع بإحداثياتها الحديثة؛ النطاقان تعليميان تقريبيان من كتب الجغرافية والتاريخ الأندلسي.</text>
+<text x="1152" y="810" text-anchor="end" font-size="12.5" fill="#a0522d">الثقة: المواضع عالية؛ النطاقان مهشّران تقريبيان ولا ينتميان إلى سنة واحدة، فلا تُقرأ غرناطة النصرية داخل دولة قرطبة.</text>
+</svg>

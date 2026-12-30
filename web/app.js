@@ -1,974 +1,898 @@
-"use strict";
-const $=s=>document.querySelector(s);
-const app=$("#app");
+'use strict';
+/* بين الوثيقة والأثر — قالب «موقع التنقيب» (جولة 2، 2026-12-30)
+   يقرأ بيانات staging/web/data عبر BW_CONFIG.dataBase القابل للضبط. */
+const CFG=window.BW_CONFIG||{dataBase:'./data/',assetBase:'./'};
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>{try{const x=new URL(u);return['http:','https:'].includes(x.protocol)?x.href:null}catch(e){return null}};
+const num=n=>Number(n||0).toLocaleString('ar-MA');
+/* تطبيع عربي للبحث: حذف التشكيل والتطويل، توحيد الهمزات والتاء والياء */
+const norm=s=>String(s??'').toLowerCase()
+  .replace(/[\u064B-\u0652\u0670\u0640]/g,'')
+  .replace(/[إأآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+  .replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const cache=new Map();
-let META=null;
-
-function esc(x){return String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function safeUrl(u){u=String(u||"").trim();return /^https?:\/\/[^\s"'<>]+$/.test(u)?u:"";}
-function extLink(u,label){const s=safeUrl(u);return s?`<a href="${esc(s)}" rel="noopener" target="_blank">${esc(label||s)}</a>`:"";}
+async function load(name){
+  if(cache.has(name))return cache.get(name);
+  const r=await fetch(CFG.dataBase+name);
+  if(!r.ok)throw new Error('تعذّر تحميل '+name+' ('+r.status+')');
+  const d=await r.json();cache.set(name,d);return d;
+}
+/* تقدّم الطالب محليًا فقط */
 const store={
-  get(k,d){try{const v=localStorage.getItem("bw-"+k);return v?JSON.parse(v):d;}catch(e){return d;}},
-  set(k,v){try{localStorage.setItem("bw-"+k,JSON.stringify(v));}catch(e){}}
+  get(k,d){try{return JSON.parse(localStorage.getItem('bw2-'+k))??d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('bw2-'+k,JSON.stringify(v))}catch(e){}}
 };
-async function fetchJSON(path){
-  if(cache.has(path))return cache.get(path);
-  const r=await fetch(path);
-  if(!r.ok)throw new Error("تعذر تحميل "+path+" ("+r.status+")");
-  const j=await r.json();cache.set(path,j);return j;
+const doneTopics=()=>store.get('done',[]);
+const isDone=id=>doneTopics().includes(id);
+function toggleDone(id){
+  let d=doneTopics();const on=!d.includes(id);
+  d=on?[...d,id]:d.filter(x=>x!==id);store.set('done',d);return on;
 }
-function announce(msg){const el=$("#live-status");if(el)el.textContent=msg;}
-function setTitle(t){document.title=(t?t+" | ":"")+"بين الوثيقة والأثر";}
-function render(html,title,focus=true){
-  app.innerHTML=html;setTitle(title);
-  document.querySelectorAll(".main-nav a").forEach(a=>{
-    const seg=(location.hash.split("/")[1]||"").split("?")[0];
-    const href=a.getAttribute("href").replace("#/","");
-    if(href===seg||(seg===""&&href===""))a.setAttribute("aria-current","page");
-    else a.removeAttribute("aria-current");
-  });
-  if(focus){const h=app.querySelector("h1");if(h){h.setAttribute("tabindex","-1");h.focus({preventScroll:true});}window.scrollTo(0,0);}
+let META=null;
+const view=$('#view');
+function setView(html,title,nav){
+  view.innerHTML=html;view.setAttribute('aria-busy','false');
+  document.title=title+' — بين الوثيقة والأثر';
+  $$('[data-nav]').forEach(a=>a.toggleAttribute('aria-current',a.dataset.nav===nav)&&a.setAttribute('aria-current','page'));
+  $$('[data-nav]').forEach(a=>{if(a.dataset.nav!==nav)a.removeAttribute('aria-current')});
+  const h=$('h1',view);if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}
+  window.scrollTo({top:0});
+  $('#announcer').textContent=title;
 }
-function errorView(err){
-  render(`<h1>تعذر عرض الصفحة</h1><div class="notice notice-warn"><p>${esc(err.message||err)}</p>
-  <p>تحقق من الاتصال ثم أعد المحاولة. الصفحات التي فتحتها سابقًا قد تكون متاحة دون اتصال.</p></div>
-  <div class="actions"><button type="button" data-action="reload">إعادة المحاولة</button><a class="btn" href="#/">الرئيسية</a></div>`,"خطأ");
+function fail(e){
+  setView(`<div class="view-head"><h1>طبقة لم تُكشف بعد</h1>
+  <div class="notice gap"><p>تعذّر تحميل البيانات: ${esc(e.message)}</p>
+  <p>تحقق من خادم محلي ومن مسار البيانات في <code>BW_CONFIG.dataBase</code> (حاليًا: <code>${esc(CFG.dataBase)}</code>).</p></div>
+  <p><a class="btn" href="#/">عودة إلى السطح</a></p></div>`,'خطأ','home');
 }
-function badge(status){
-  if(!status)return "";
-  const cls=status.includes("يحتاج")||status.includes("جزئي")?"badge badge-warn":"badge badge-ok";
-  return `<span class="${cls}">${esc(status)}</span>`;
-}
-function downloadFile(name,content,type){
-  const blob=new Blob([content],{type:type||"text/markdown;charset=utf-8"});
-  const url=URL.createObjectURL(blob);const a=document.createElement("a");
-  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),4000);announce("بدأ تنزيل "+name);
-}
-async function sharePage(title){
-  const url=location.href;
-  try{
-    if(navigator.share){await navigator.share({title,url});}
-    else{await navigator.clipboard.writeText(url);announce("نُسخ رابط الصفحة");}
-  }catch(e){/* user cancelled */}
-}
-async function copyText(text,msg){
-  try{await navigator.clipboard.writeText(text);announce(msg||"نُسخ النص");}
-  catch(e){announce("تعذر النسخ في هذا المتصفح");}
+const tag=(txt,cls='')=>`<span class="tag ${cls}">${esc(txt)}</span>`;
+const gapTag=txt=>tag('فجوة: '+txt,'gap');
+function statusTag(s){
+  if(!s)return gapTag('حالة غير مذكورة');
+  if(/يحتاج تحقق/.test(s))return tag(s,'warn');
+  if(/جزئي/.test(s))return tag(s,'gap');
+  if(/رسمي/.test(s))return tag(s,'ok');
+  return tag(s);
 }
 
-/* ---------- Arabic search ---------- */
-function norm(s){
-  return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
-    .replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d))
-    .replace(/[\u064B-\u065F\u0670\u0640]/g,"")
-    .replace(/[إأآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي")
-    .replace(/ة/g,"ه").replace(/[^a-z0-9\u0600-\u06FF]+/g," ").trim();
-}
-function stem(w){
-  let x=w;
-  if(x.length>4&&x.startsWith("ال"))x=x.slice(2);
-  if(x.length>4&&x.startsWith("وال"))x=x.slice(3);
-  if(x.length>5&&/(ات|ون|ين|ان)$/.test(x))x=x.slice(0,-2);
-  return x;
-}
-const SYN={"امتحان":["اختبار","نموذج"],"اختبار":["امتحان","نموذج"],"برنامج":["جامعه","دراسه"],
- "جامعه":["برنامج","كليه"],"خريطه":["اطلس"],"مصطلح":["معجم","تعريف"],"مغرب":["المغرب"],
- "اندلس":["الاندلس"],"وثيقه":["نص","مصدر"],"وحده":["مقرر"],"مقرر":["وحده"],
- "موريتانيا":["موريطانيا"],"بلوخ":["بلوك"],"مسكوكات":["نميات"],"اقطاع":["فيوداليه"],
- "university":["universidad","universiteit","universite","universitat","uniwersytet","universidade","universita","univerzita","universitet"],
- "universidad":["university"],"universiteit":["university"],"universite":["university"],
- "history":["historia","geschiedenis","histoire","geschichte","storia","historia","tripos"],
- "historia":["history"],"geschiedenis":["history"],"histoire":["history"],
- "ba":["bachelor","licenciatura","tripos"],"bachelor":["ba","licenciatura"]};
-const STOP=new Set(["de","la","el","the","of","von","di","du","des","le","les","en","a","في","من","الى","علي"]);
-function queryTerms(q){
-  return norm(q).split(" ").filter(w=>w&&!STOP.has(w)).map(w=>({raw:w,stem:stem(w),
-    alts:[w,stem(w),...(SYN[stem(w)]||[]),...(SYN[w]||[])]}));
-}
-function searchEntries(entries,q){
-  const terms=queryTerms(q);
-  if(!terms.length||norm(q).replace(/ /g,"").length<2)return[];
-  const phrase=norm(q);
-  const intent=terms.some(t=>["امتحان","اختبار"].includes(t.stem))?"نموذج امتحان":
-    terms.some(t=>["خريطه","اطلس"].includes(t.stem))?"خريطة":
-    terms.some(t=>["مصطلح","معجم"].includes(t.stem))?"مصطلح":
-    terms.some(t=>["برنامج","جامعه"].includes(t.stem))?"برنامج جامعي":null;
-  const scored=[];
-  for(const e of entries){
-    const title=norm(e.t),snip=norm(e.s),alias=norm(e.a);
-    const titleStems=title.split(" ").map(stem).join(" ");
-    let score=0,matched=0;
-    for(const t of terms){
-      let best=0;
-      for(const alt of t.alts){
-        const a=stem(alt);
-        if(title===alt||title===a)best=Math.max(best,30);
-        else if(title.startsWith(alt+" ")||title.startsWith(a+" "))best=Math.max(best,18);
-        else if((" "+title+" ").includes(" "+alt+" ")||(" "+titleStems+" ").includes(" "+a+" "))best=Math.max(best,14);
-        else if(title.includes(alt)||titleStems.includes(a))best=Math.max(best,9);
-        else if(alias.includes(alt)||alias.includes(a))best=Math.max(best,7);
-        else if(snip.includes(alt)||snip.includes(a))best=Math.max(best,4);
-      }
-      if(best>0){matched++;score+=best;}
-    }
-    if(matched<terms.length)continue;
-    if(phrase&&title.includes(phrase))score+=25;
-    if(intent&&e.k===intent)score+=12;
-    if(e.k==="وحدة جامعية")score-=8;
-    if(e.k==="موضوع"||e.k==="برنامج جامعي")score+=4;
-    scored.push({e,score});
-  }
-  scored.sort((x,y)=>y.score-x.score||x.e.t.localeCompare(y.e.t,"ar"));
-  return scored;
-}
-function highlight(text,q){
-  let out=esc(text);
-  for(const t of queryTerms(q)){
-    if(t.raw.length<3)continue;
-    const re=new RegExp("("+t.raw.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi");
-    out=out.replace(re,"<mark>$1</mark>");
-  }
-  return out;
-}
-
-/* ---------- routing helpers ---------- */
-function parseHash(){
-  const raw=location.hash.replace(/^#/,"")||"/";
-  const [path,qs]=raw.split("?");
-  return {parts:path.split("/").filter(Boolean).map(decodeURIComponent),
-          params:new URLSearchParams(qs||"")};
-}
-function pager(base,page,pages,params){
-  if(pages<=1)return "";
-  const mk=p=>{const q=new URLSearchParams(params);q.set("page",p);return `#/${base}?${q}`;};
-  return `<nav class="pager" aria-label="صفحات النتائج">
-    ${page>1?`<a class="btn" href="${mk(page-1)}">السابق</a>`:""}
-    <span>صفحة ${page} من ${pages}</span>
-    ${page<pages?`<a class="btn" href="${mk(page+1)}">التالي</a>`:""}</nav>`;
-}
-function paginate(list,page,per){
-  const pages=Math.max(1,Math.ceil(list.length/per));
-  const p=Math.min(Math.max(1,page||1),pages);
-  return {items:list.slice((p-1)*per,p*per),page:p,pages};
-}
-
-/* ---------- views ---------- */
+/* ================= سطح الموقع ================= */
 async function homeView(){
-  const s=META.stats,last=store.get("last",null);
-  const maps=META.maps.slice(0,4).map(m=>`<article class="card map-card">
-    <img class="map-thumb" src="${esc(m.file)}" alt="معاينة: ${esc(m.title)}" loading="lazy" width="640" height="400">
-    <h3><a href="#/map/${esc(m.id)}">${esc(m.title)}</a></h3><p class="muted">${esc(m.era)}</p></article>`).join("");
-  render(`
-  <section class="hero">
-    <h1>بين الوثيقة والأثر</h1>
-    <p class="lead">منصة جامعية لتاريخ العالم وحضاراته وتراثه: بطاقات مرجعية بمحاور وببليوغرافيا،
-    نماذج امتحان تدريبية بشبكات تصحيح على 20، برامج جامعية من بلدان العالم ببنيتها الأصلية ووحداتها،
-    أطلس تاريخي بمصادر ودرجات ثقة، تاريخ تدريس التاريخ، ومعجم بالمصطلح الأصلي وسياقه.</p>
-    <div class="actions">
-      <a class="btn btn-primary" href="#/topics">ابدأ بالمواضيع</a>
-      <a class="btn" href="#/exams">تدرّب على الامتحانات</a>
-      <a class="btn" href="#/programmes">استكشف البرامج الجامعية</a>
+  const [meta,topics,progs]=await Promise.all([load('meta.json'),load('topics-index.json'),load('programmes-index.json')]);
+  META=meta;const st=meta.stats;
+  $('#footerMeta').textContent=`بيانات مولّدة في ${meta.generated} · المصدر: meta.json في مجلد بيانات المنصة · ${meta.review_label}`;
+  const ma=progs.filter(p=>p.country_code==='ma');
+  const domains={};topics.forEach(t=>domains[t.domain]=(domains[t.domain]||0)+1);
+  const strata=[
+    ['الطبقة العليا','المغرب الراهن والمعاصر','من الحماية إلى اليوم — دروس وامتحانات',topics.filter(t=>/معاصر|راهن/.test(t.domain)).length,'#/topics?d='+encodeURIComponent('تاريخ المغرب المعاصر')],
+    ['طبقة المخزن','المغرب الحديث','السعديون والعلويون وبناء الدولة',topics.filter(t=>/المغرب الحديث/.test(t.domain)).length,'#/morocco'],
+    ['طبقة الغرب الإسلامي','الأندلس والمغرب الوسيط','إمارات ومدن ومسالك قوافل',topics.filter(t=>/الغرب الإسلامي/.test(t.domain)).length,'#/atlas'],
+    ['طبقة العالم','حضارات وبرامج الجامعات','كل برنامج كما يُدرَّس في بلده',st.programmes,'#/world'],
+    ['الطبقة العميقة','القديم والمنهجية والتراث','مصادر ووثائق وآثار ومخطوطات',topics.filter(t=>/قديم|منهج|تراث|وثائق/.test(t.domain)).length,'#/pedagogy'],
+  ];
+  const last=store.get('last',null);
+  const done=doneTopics().length;
+  setView(`
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="hero-sky">
+      <h1 id="heroTitle">بين <span class="w-doc">الوثيقة</span><br>و<span class="w-athar">الأثر</span></h1>
+      <p class="hero-sub">موقع تنقيب حيّ لطالب التاريخ والحضارة والتراث: احفر طبقةً طبقة —
+      درسًا ووثيقةً وخريطةً وخطًّا زمنيًا وامتحانًا — دون أن تغادر الصفحة.</p>
+      <p class="hero-review">${tag(meta.review_label,'warn')} ${tag('كل فجوة موسومة في مكانها')} ${tag('كل رقم بمصدره')}</p>
     </div>
-    ${last?`<p>أكمل من حيث توقفت: <a href="${esc(last.url)}">${esc(last.title)}</a></p>`:""}
+    <div class="strata-stack" role="list" aria-label="طبقات الموقع">
+      ${strata.map((s,i)=>`<a class="stratum s${i+1}" role="listitem" href="${s[4]}">
+        <span class="depth">${esc(s[0])}</span><strong>${esc(s[1])}</strong>
+        <small>${esc(s[2])} · ${num(s[3])} ${i===3?'برنامجًا':'موضوعًا'}</small>
+        <span class="go">احفر ←</span></a>`).join('')}
+    </div>
   </section>
-  <div class="stats" aria-label="أعداد المنصة">
-    <div class="stat"><b>${s.topics}</b>موضوعًا مرجعيًا</div>
-    <div class="stat"><b>${s.exams}</b>نموذج امتحان تدريبي</div>
-    <div class="stat"><b>${s.programmes}</b>برنامجًا في ${s.countries} بلدًا/إقليمًا</div>
-    <div class="stat"><b>${Number(s.units).toLocaleString("ar")}</b>وحدة جامعية</div>
-    <div class="stat"><b>${s.maps}</b>خرائط</div>
-    <div class="stat"><b>${s.glossary}</b>مصطلحًا في المعجم</div>
+
+  <section class="field-notebook" aria-labelledby="fnTitle">
+    <h2 id="fnTitle">دفتر الميدان — أين تحفر اليوم؟</h2>
+    <p class="fn-note">جملة واحدة توصلك إلى دروس سداسيّك. البرامج المغربية محققة جامعة جامعة من مصادرها الرسمية؛ الموثق والجزئي والمحتاج تحققًا موسوم كلٌّ في صفحته.</p>
+    <form class="sentence" id="sentenceForm">
+      <span>أنا طالب في</span>
+      <label class="sr-only" for="uniSel">الجامعة</label>
+      <select id="uniSel">${ma.map(p=>`<option value="${esc(p.id)}">${esc(p.institution)}</option>`).join('')}</select>
+      <span>في السداسي</span>
+      <label class="sr-only" for="semSel">السداسي</label>
+      <select id="semSel">${[1,2,3,4,5,6].map(n=>`<option value="S${n}">S${n}</option>`).join('')}</select>
+      <button class="btn" type="submit">إلى دروسي ←</button>
+    </form>
+    <form class="quick-sieve" id="quickSieve" role="search">
+      <label class="sr-only" for="qsInput">الغربال: ابحث في كل الطبقات</label>
+      <input id="qsInput" type="search" placeholder="غربل الموقع: ابن خلدون، إكودار، كامبريدج، الأندلس…" autocomplete="off">
+      <button class="btn ghost" type="submit">غربلة</button>
+    </form>
+  </section>
+
+  ${last?`<section class="continue-dig" aria-label="أكمل حفرك">
+    <div><strong>أكمل حفرك من حيث توقفت</strong><p>${esc(last.title)} · أنجزت ${num(done)} درسًا حتى الآن</p></div>
+    <a class="btn" href="#/topic/${encodeURIComponent(last.id)}">عودة إلى الدرس ←</a></section>`:''}
+
+  <div class="strata-rule" aria-hidden="true"></div>
+  <h2>أربعة مسارات تنقيب</h2>
+  <div class="routes">
+    <a class="route" href="#/morocco"><span class="route-kicker">للطالب المغربي</span><strong>حفرة المغرب</strong>
+      <p>جامعة وسداسي ووحدة، ثم درس كامل وامتحاناته وتصحيحها في الصفحة نفسها.</p>
+      <p class="route-meta">${num(ma.length)} برامج مغربية في البيانات · حالتها موسومة</p></a>
+    <a class="route" href="#/world"><span class="route-kicker">للطالب الدولي</span><strong>قوافل العالم</strong>
+      <p>برامج التاريخ والحضارة والتراث كما تُدرَّس في بلدانها، بمحطاتها ومصادرها.</p>
+      <p class="route-meta">${num(st.programmes)} برنامجًا في ${num(st.countries)} دولة وإقليمًا</p></a>
+    <a class="route" href="#/exams"><span class="route-kicker">ليلة الامتحان</span><strong>اختبار الطبقة</strong>
+      <p>نماذج تدريبية مقترحة بعادية واستدراكية، عناصر إجابة وشبكة تصحيح من 20.</p>
+      <p class="route-meta">${num(st.exams)} نموذجًا · ليست أوراقًا رسمية</p></a>
+    <a class="route" href="#/search"><span class="route-kicker">للباحث والأستاذ</span><strong>الغربال والحاشية</strong>
+      <p>بحث عربي في المواضيع والبرامج والامتحانات والمصطلحات، ووثائق الدرس بحواشيها ومصادرها.</p>
+      <p class="route-meta">معجم ${num(st.glossary)} مصطلحًا · أطلس ${num(st.maps)} خرائط</p></a>
   </div>
-  <div class="notice"><strong>حالة النسخة:</strong> ${esc(META.status_note)}</div>
-  <h2>مسارات بحسب حاجتك</h2>
-  <div class="grid">
-    <article class="card"><h3>طالب يستعد لامتحان</h3><p>بطاقة الموضوع ومحاورها، ثم نماذج تدريبية بشبكة تصحيح، واختبار ذاتي بعناصر إجابة، وطباعة أو تنزيل.</p><span class="spacer"></span><a class="btn" href="#/exams">إلى الامتحانات</a></article>
-    <article class="card"><h3>باحث يقارن البرامج</h3><p>برامج العالم ببنيتها الأصلية: سنوات وفصول ووحدات برموزها وعناوينها الأصلية وتعريبها، مع نوع المصدر وسنة الدليل وحالة التحقق.</p><span class="spacer"></span><a class="btn" href="#/programmes">إلى البرامج</a></article>
-    <article class="card"><h3>أستاذ يبني مقررًا</h3><p>محاور وببليوغرافيا وأدوات مراجعة، وتاريخ تدريس التاريخ في حضارات وجامعات مختلفة، وخرائط ببدائل نصية للطباعة والعرض.</p><span class="spacer"></span><a class="btn" href="#/pedagogy">تاريخ تدريس التاريخ</a></article>
+
+
+  <h2>أبواب المجالات — كل طالب من العالم يجد بغيته</h2>
+  <div class="routes">
+    ${[['الدراسات التاريخية','65 موضوعًا أساسيًا · 242 برنامجًا في 114 دولة','تاريخ'],
+       ['الأثرية والآثار','4 موضوعات أساسية · 41 برنامجًا في 26 دولة','آثار'],
+       ['السياحة والتراث','5 موضوعات · 19 برنامجًا — السياحة الصريحة أضعف من التراث وموسومة','تراث'],
+       ['الثقافة','12 موضوعًا أساسيًا · 12 برنامجًا أساسيًا','ثقافة'],
+       ['الدبلوماسية والعلاقات الدولية','موضوعان · 3 برامج أساسية — محتوى تاريخي لا تأهيل مهني معاصر','دبلوماسية'],
+       ['المتاحف والأرشيف والمكتبات','6 موضوعات · 7 برامج أساسية','متاحف'],
+       ['التعليم وتدريس التاريخ','موضوعان · 5 برامج أساسية','تدريس التاريخ']]
+      .map(f=>`<a class="route" href="#/search?q=${encodeURIComponent(f[2])}"><strong>${f[0]}</strong><p class="route-meta">${f[1]}</p></a>`).join('')}
+    <div class="route"><strong>الاستراتيجيات المقاصدية</strong>
+      <p class="route-meta">فجوة معلنة: لا محتوى صريح بعد في المنصة، ولا يُفتح هذا الباب قبل محتوى موثق وإقرار متخصص.</p></div>
   </div>
-  <h2>من الأطلس</h2><div class="grid">${maps}</div>
-  <p><a href="#/maps">كل الخرائط الثماني بمفاتيحها وبدائلها النصية</a></p>
-  `,"");
+
+  <h2>سجلّ الموقع — الأعداد بمصدرها</h2>
+  <div class="ledger" role="table" aria-label="أعداد المنصة ومصدرها">
+    ${[[st.topics,'موضوعًا ببطاقة مرجعية متفاوتة العمق — الموجز منها موسوم في صفحته'],
+       [st.exams,'نموذج امتحان تدريبي مقترح بعناصر إجابة وشبكة تصحيح'],
+       [st.programmes,`برنامجًا جامعيًا في ${num(st.countries)} دولة وإقليمًا، و${num(st.units)} وحدة`],
+       [st.maps,'خرائط بمواضع وإحداثيات ووصف علاقات'],
+       [st.glossary,'مصطلحًا في المعجم بسياقه وأصله'],
+       [st.historical,'منهجًا تاريخيًا لتدريس التاريخ عبر العصور']]
+      .map(r=>`<div class="ledger-row"><span class="ledger-num">${num(r[0])}</span><p>${esc(r[1])}</p></div>`).join('')}
+  </div>
+  <p class="source-note">المصدر: ملف <code>meta.json</code> المولّد في ${esc(meta.generated)} من بيانات المنصة نفسها. ${esc(meta.status_note)}</p>
+  `,'سطح الموقع','home');
+  $('#sentenceForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    location.hash=`#/morocco/${encodeURIComponent($('#uniSel').value)}/${$('#semSel').value}`;
+  });
+  $('#quickSieve').addEventListener('submit',e=>{
+    e.preventDefault();
+    location.hash='#/search?q='+encodeURIComponent($('#qsInput').value.trim());
+  });
 }
 
-async function topicsView(params){
-  const topics=await fetchJSON("./data/topics-index.json");
-  const q=params.get("q")||"",sort=params.get("sort")||"title",page=+params.get("page")||1;
-  let list=topics.filter(t=>!q||norm(t.title+" "+(t.domain||"")+" "+(t.international_code||"")).includes(norm(q)));
-  if(sort==="depth")list=[...list].sort((a,b)=>b.word_count-a.word_count);
-  else if(sort==="exams")list=[...list].sort((a,b)=>b.exam_count-a.exam_count);
-  else list=[...list].sort((a,b)=>a.title.localeCompare(b.title,"ar"));
-  const {items,page:p,pages}=paginate(list,page,24);
-  const cards=items.map(t=>`<article class="card">
-    <h2><a href="#/topic/${esc(t.id)}">${esc(t.title)}</a></h2>
-    <p class="muted">${esc(t.domain||"")}${t.international_code?" · "+esc(t.international_code):""}</p>
-    <p>${badge(t.handout_level_ar)} <span class="badge">${t.word_count} كلمة</span> <span class="badge">${t.exam_count} نموذج امتحان</span></p>
-  </article>`).join("");
-  render(`<h1>المواضيع المرجعية (${list.length})</h1>
-  <p>بطاقات بصياغة أصلية متفاوتة العمق وموسومة بعمقها الفعلي؛ الموجزة تُستكمل ولا تُقدَّم مطبوعًا كاملًا.</p>
-  <form class="toolbar" data-filter-form="topics">
-    <label>بحث<input type="search" name="q" value="${esc(q)}" placeholder="عنوان أو مجال أو رمز INT"></label>
-    <label>ترتيب<select name="sort">
-      <option value="title"${sort==="title"?" selected":""}>العنوان</option>
-      <option value="depth"${sort==="depth"?" selected":""}>عمق البطاقة</option>
-      <option value="exams"${sort==="exams"?" selected":""}>عدد الامتحانات</option></select></label>
-    <button type="submit">تطبيق</button>
-  </form>
-  ${items.length?`<div class="grid">${cards}</div>`:`<div class="notice">لا موضوع يطابق «${esc(q)}». جرّب كلمة أقصر أو تصفح الكل.</div>`}
-  ${pager("topics",p,pages,params)}`,"المواضيع");
-  announce(list.length+" موضوعًا");
+/* ================= حفرة المغرب ================= */
+async function moroccoView(progId,sem){
+  const progs=await load('programmes-index.json');
+  const ma=progs.filter(p=>p.country_code==='ma');
+  if(!progId){
+    setView(`<div class="view-head"><p class="crumb"><a href="#/">السطح</a> ← المغرب</p>
+    <h1>حفرة المغرب</h1>
+    <p class="lede">اختر جامعتك ثم سداسيّك: وحداته طبقات، وكل وحدة باب إلى درسها الكامل وامتحاناتها.</p>
+    <div class="notice"><p><strong>صدق البيانات:</strong> هندسة الإجازة الحالية 42 وحدة (7×6): الفصول الأربعة الأولى جذع وطني مشترك «التاريخ والتراث» (وثيقة أبريل 2023)، والتمايز الجامعي في مسار S5/S6. كل برنامج موسوم بحالة تحققه وروابط مصادره الرسمية؛ ما لم يثبت علنًا موسوم «جزئي» أو «يحتاج تحققًا». لا نسبة تغطية مضللة هنا.</p></div></div>
+    <div class="finds">${ma.map(p=>`<a class="find" href="#/morocco/${encodeURIComponent(p.id)}">
+      <span class="find-code">${esc(p.city||p.country_ar||'')}</span><strong>${esc(p.institution)}</strong>
+      <p>${esc(p.degree_ar||p.label||'')}</p>
+      <span class="tag-row">${statusTag(p.status_ar)}${tag(num(p.unit_count)+' وحدة')}${p.city?tag(p.city):gapTag('المدينة غير مذكورة')}</span></a>`).join('')}</div>
+    `,'حفرة المغرب','morocco');return;
+  }
+  const p=await load('programme-'+progId+'.json');
+  const semesters=p.semesters||[];
+  const focus=sem?semesters.find(s=>s.label===sem):null;
+  const shown=focus?[focus]:semesters;
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">السطح</a> ← <a href="#/morocco">المغرب</a> ← ${esc(p.institution)}</p>
+  <h1>${esc(p.institution)}</h1>
+  <p class="lede">${esc(p.degree_ar||p.label||'')} — وحدات كل سداسي طبقة، والنقر على وحدة يفتح درسها الكامل داخل المنصة.</p>
+  <div class="tag-row">${statusTag(p.status_ar)}${tag('لغة التدريس: '+(p.language_ar||'غير مذكورة في المصدر'))}${tag('سنة الدليل: '+(p.catalogue_year_ar||'غير مذكورة'))}
+  ${(p.urls||[]).length?tag('روابط مصدر: '+p.urls.length,'ok'):gapTag('لا رابط مصدر رسمي بعد')}</div>
+  <div class="filters" role="group" aria-label="اختيار السداسي">
+    <a class="chip" href="#/morocco/${encodeURIComponent(progId)}" aria-pressed="${!sem}">كل السداسيات</a>
+    ${semesters.map(s=>`<a class="chip" href="#/morocco/${encodeURIComponent(progId)}/${encodeURIComponent(s.label)}" aria-pressed="${sem===s.label}">${esc(s.label)}</a>`).join('')}
+  </div></div>
+  <div class="sem-layers">${shown.map((s,i)=>`
+    <section class="sem-layer s${(i%5)+1}" aria-label="السداسي ${esc(s.label)}">
+      <h3>السداسي ${esc(s.label)} <small>· ${num((s.units||[]).length)} وحدات</small></h3>
+      <div class="units">${(s.units||[]).map(u=>{
+        const t=(u.topics||[])[0];
+        const inner=`<strong>${esc(u.name||'وحدة بلا اسم في المصدر')}</strong>
+          <small>${u.code?esc(u.code)+' · ':''}${u.type_ar?esc(u.type_ar):'النوع غير مذكور في المصدر'}${t?'':' · <span class="no-lesson">لا درس مرتبط بعد — فجوة</span>'}</small>`;
+        return t?`<a class="unit-chip" href="#/topic/${encodeURIComponent(t)}">${inner}</a>`
+                 :`<span class="unit-chip" aria-disabled="true">${inner}</span>`;
+      }).join('')}</div>
+    </section>`).join('')}</div>
+  <p class="source-note">حالة هذا البرنامج: ${esc(p.status_ar||'غير مذكورة')}. الوحدة بلا درس موسومة فجوةً ولا تُخفى.</p>
+  `,p.institution,'morocco');
 }
 
-function listOrEmpty(arr,fn){return (arr&&arr.length)?arr.map(fn).join(""):"";}
-async function topicView(id){
-  const [t,exams]=await Promise.all([fetchJSON("./data/topic-"+id+".json"),fetchJSON("./data/exams-index.json")]);
-  store.set("last",{url:"#\/topic/"+id,title:t.title});
-  const h=t.course_handout||{},aids=t.study_aids||{};
-  const read=store.get("readTopics",[]).includes(id);
-  const axes=listOrEmpty(t.official_axes,a=>`<li><strong>${esc(a.title)}</strong>${
-    a.subtopics&&a.subtopics.length?`<ul>${a.subtopics.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:""}</li>`);
-  const chapters=listOrEmpty(h.chapters,c=>`<section><h3>${esc(c.title)}</h3><p>${esc(c.body)}</p></section>`);
-  const bib=listOrEmpty(t.core_bibliography,b=>`<li>${esc(b.author)}، <cite>${esc(b.title)}</cite>${b.publication?" ("+esc(b.publication)+")":""}${b.role?" — "+esc(b.role):""}</li>`);
-  const dates=listOrEmpty(aids.key_dates,d=>`<li><strong>${esc(d.date)}</strong> — ${esc(d.event)}</li>`);
-  const gloss=listOrEmpty(aids.glossary,g=>`<li><strong>${esc(g.term)}</strong>: ${esc(g.def)}</li>`);
-  const self=listOrEmpty(aids.self_test,s=>`<details><summary>${esc(s.q||s.question)}</summary><p>${esc(s.answer_elements||s.a||s.answer||"عناصر إجابة قيد الإعداد — راجع خلاصة الدرس وببليوغرافيته.")}</p></details>`);
-  const myExams=exams.filter(e=>e.topic_id===id);
-  const objectives=(t.learning_objectives&&t.learning_objectives.length?t.learning_objectives:
-    (t.official_axes||[]).slice(0,4).map(a=>"أن تشرح وتحلّل: "+String(a.title).replace(/^\d+[.)]\s*/,"")));
-  const completeness=[
-    ["أهداف تعلم صريحة",(t.learning_objectives||[]).length>0],["محاور",!!axes],["شرح مرجعي",(h.chapters||[]).length>0],
-    ["خط زمني/تواريخ",!!dates],["مصطلحات",!!gloss],["خلاصة مراجعة",!!aids.summary],
-    ["اختبار ذاتي بعناصر إجابة حاضرة",(aids.self_test||[]).some(s=>s.answer_elements||s.a)],
-    ["نماذج امتحان وتصحيح",myExams.length>0],
-    ["ببليوغرافيا",!!bib],["سجل مصادر وحالة حقوق",!!(t.sources_note||(t.sources||[]).length)]];
-  const doneCount=completeness.filter(x=>x[1]).length;
-  const relatedMaps=(META.maps||[]).filter(m=>(t.map_ids||[]).includes(m.id));
-  render(`<p><a href="#/topics">المواضيع</a> / ${esc(t.domain||"")}</p>
-  <h1>${esc(t.title)}</h1>
-  <p>${badge(t.handout_level_ar)} <span class="badge">${h.word_count||0} كلمة</span>
-     <span class="badge">${esc(t.review_status_ar||"قيد المراجعة التخصصية")}</span>
-     ${t.international_code?`<span class="badge">${esc(t.international_code)}</span>`:""}</p>
-  <div class="actions">
-    <button type="button" data-action="toggle-read" data-id="${esc(id)}">${read?"أُلغي وسم القراءة":"وسم كمقروء"}</button>
-    <button type="button" data-action="download-topic" data-id="${esc(id)}">تنزيل البطاقة (Markdown)</button>
-    <button type="button" data-action="print">طباعة</button>
-    <button type="button" data-action="share" data-title="${esc(t.title)}">مشاركة الرابط</button>
-    <a class="btn" href="#/exams?topic=${esc(id)}">نماذج امتحان هذا الموضوع (${myExams.length})</a>
+/* ================= قوافل العالم ================= */
+async function worldView(params){
+  const progs=await load('programmes-index.json');
+  const countries={};
+  progs.forEach(p=>{countries[p.country_ar]=(countries[p.country_ar]||0)+1});
+  const country=params.get('c')||'';
+  const q=norm(params.get('q')||'');
+  let list=progs.filter(p=>(!country||p.country_ar===country)&&
+    (!q||norm(p.institution+' '+p.institution_original+' '+p.country_ar+' '+p.degree_ar).includes(q)));
+  const page=Math.max(1,parseInt(params.get('p')||'1',10));
+  const per=30,pages=Math.max(1,Math.ceil(list.length/per));
+  const slice=list.slice((page-1)*per,page*per);
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">السطح</a> ← العالم</p>
+  <h1>قوافل العالم</h1>
+  <p class="lede">كل برنامج كما يُدرَّس في بلده وبنيته ولغته، لا بإطار مغربي. فلسطين و«إسرائيل (دولة احتلال)» حاضرتان معًا؛ لا استبعاد في فضاء المعرفة.</p>
+  <form class="sieve-row" id="worldSearch" role="search" style="margin-top:1rem">
+    <label class="sr-only" for="wq">ابحث عن جامعة أو بلد أو شهادة</label>
+    <input id="wq" type="search" value="${esc(params.get('q')||'')}" placeholder="جامعة، بلد، شهادة… مثال: كامبريدج، اليابان، تراث">
+    <button class="btn" type="submit">غربلة</button>
+  </form>
+  <div class="country-cloud" aria-label="البلدان">
+    <a class="chip" href="#/world" aria-pressed="${!country}">كل البلدان (${num(Object.keys(countries).length)})</a>
+    ${Object.entries(countries).sort((a,b)=>a[0].localeCompare(b[0],'ar')).slice(0,40)
+      .map(([c,n])=>`<a class="chip" href="#/world?c=${encodeURIComponent(c)}" aria-pressed="${country===c}">${esc(c)} · ${num(n)}</a>`).join('')}
   </div>
-  <div class="notice"><strong>عناصر الدرس الحاضرة للمراجعة داخل الصفحة: ${doneCount}/${completeness.length} (الحضور لا يعني اكتمال العمق أو المراجعة التخصصية)</strong>
-    <ul>${completeness.map(([label,ok])=>`<li>${ok?"✓":"○ فجوة:"} ${esc(label)}</li>`).join("")}</ul>
-    <p class="muted">المصادر والملفات: ما تسمح رخصته يُضمَّن هنا للقراءة والتنزيل؛ المحمي أو غير المأذون لا يُعاد نشره عامًا، بل درس أصلي وبيانات مصدره ورابطه الأصلي وحالة حقوقه في الببليوغرافيا أدناه.</p></div>
-  <form class="toolbar" data-lesson-search>
-    <label>بحث داخل هذا الدرس<input type="search" name="lq" placeholder="كلمة أو اسم أو تاريخ"></label>
-    <button type="submit">ابحث في الدرس</button><span data-lesson-count aria-live="polite"></span>
-  </form>
-  ${objectives.length?`<h2>أهداف التعلم</h2><ul>${objectives.map(o=>`<li>${esc(o)}</li>`).join("")}</ul>`:""}
-  ${h.intro?`<p class="lead">${esc(h.intro)}</p>`:""}
-  ${relatedMaps.length?`<h2>خرائط الدرس</h2><div class="grid">${relatedMaps.map(m=>`<article class="card map-card"><img class="map-thumb" src="${esc(m.file)}" alt="معاينة: ${esc(m.title)}" loading="lazy"><h3><a href="#/map/${esc(m.id)}">${esc(m.title)}</a></h3></article>`).join("")}</div>`:""}
-  ${axes?`<h2>المحاور</h2><ol>${axes}</ol>`:""}
-  ${chapters?`<h2>البطاقة المرجعية</h2>${chapters}`:""}
-  ${aids.summary?`<h2>خلاصة للمراجعة</h2><p>${esc(aids.summary)}</p>`:""}
-  ${dates?`<h2>تواريخ مفتاحية</h2><ul class="timeline">${dates}</ul>`:""}
-  ${gloss?`<h2>مصطلحات الموضوع</h2><ul>${gloss}</ul>`:""}
-  ${self?`<h2>اختبار ذاتي بعناصر إجابة</h2>${self}`:""}
-  ${bib?`<h2>ببليوغرافيا أساسية</h2><ul>${bib}</ul>`:""}
-  ${t.sources_note?`<div class="notice"><strong>المصادر وحالة التحقق:</strong> ${esc(t.sources_note)}</div>`:""}
-  `,t.title);
-}
-
-async function programmesView(params){
-  const progs=await fetchJSON("./data/programmes-index.json");
-  const q=params.get("q")||"",country=params.get("country")||"",status=params.get("status")||"",
-        sort=params.get("sort")||"country",page=+params.get("page")||1;
-  const countries=[...new Set(progs.map(p=>p.country_ar).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ar"));
-  let list=progs.filter(p=>
-    (!country||p.country_ar===country)&&
-    (!status||(status==="partial"?p.partial:status==="verify"?p.needs_verification:!p.partial&&!p.needs_verification))&&
-    (!q||norm([p.institution,p.institution_original,p.label,p.country_ar,p.city].join(" ")).includes(norm(q))));
-  if(sort==="units")list=[...list].sort((a,b)=>b.unit_count-a.unit_count);
-  else if(sort==="name")list=[...list].sort((a,b)=>a.institution.localeCompare(b.institution,"ar"));
-  else list=[...list].sort((a,b)=>(a.country_ar||"").localeCompare(b.country_ar||"","ar")||a.institution.localeCompare(b.institution,"ar"));
-  const compare=store.get("compare",[]);
-  const {items,page:p,pages}=paginate(list,page,24);
-  const cards=items.map(x=>`<article class="card">
-    <h2><a href="#/programme/${esc(x.id)}">${esc(x.institution)}</a></h2>
-    ${x.institution_original?`<p class="muted" dir="ltr" lang="en">${esc(x.institution_original)}</p>`:""}
-    <p>${esc(x.country_ar||"")}${x.city?" — "+esc(x.city):""}</p>
-    <p class="muted">${esc(x.label||"")}</p>
-    <p>${badge(x.status_ar)} <span class="badge">${x.unit_count} وحدة</span> <span class="badge">${esc(x.source_type||"")}</span></p>
-    <span class="spacer"></span>
-    <label><input type="checkbox" data-compare="${esc(x.id)}"${compare.includes(x.id)?" checked":""}> أضف للمقارنة (حتى 3)</label>
-  </article>`).join("");
-  render(`<h1>البرامج الجامعية (${list.length})</h1>
-  <p>كل برنامج كما يُدرَّس في بلده: بنيته الأصلية ووحداته بعناوينها الأصلية وتعريبها، مع نوع المصدر وحالة التحقق.
-  «جزئي» و«يحتاج تحققًا» وسمان صادقان لا يُخفيان.</p>
-  <div class="actions"><a class="btn" href="#/coverage">خريطة تغطية المغرب سداسيًا ووحدة وحدة</a>
-  <a class="btn" href="#/compare">مقارنة المختارة (${compare.length})</a></div>
-  <form class="toolbar" data-filter-form="programmes">
-    <label>بحث<input type="search" name="q" value="${esc(q)}" placeholder="جامعة بالعربية أو الأصلية، مدينة…"></label>
-    <label>البلد<select name="country"><option value="">كل البلدان</option>
-      ${countries.map(c=>`<option${c===country?" selected":""}>${esc(c)}</option>`).join("")}</select></label>
-    <label>الحالة<select name="status">
-      <option value="">الكل</option>
-      <option value="official"${status==="official"?" selected":""}>مصدر رسمي</option>
-      <option value="partial"${status==="partial"?" selected":""}>جزئي</option>
-      <option value="verify"${status==="verify"?" selected":""}>يحتاج تحققًا</option></select></label>
-    <label>ترتيب<select name="sort">
-      <option value="country"${sort==="country"?" selected":""}>البلد</option>
-      <option value="name"${sort==="name"?" selected":""}>الجامعة</option>
-      <option value="units"${sort==="units"?" selected":""}>عدد الوحدات</option></select></label>
-    <button type="submit">تطبيق</button>
-  </form>
-  ${items.length?`<div class="grid">${cards}</div>`:`<div class="notice">لا برنامج يطابق هذه الفلاتر.</div>`}
-  ${pager("programmes",p,pages,params)}`,"البرامج الجامعية");
-  announce(list.length+" برنامجًا");
+  <p class="source-note">يُعرض ${num(slice.length)} من ${num(list.length)} برنامجًا${country?' في '+esc(country):''} — الصفحة ${num(page)} من ${num(pages)}. البلدان المعروضة كرقائق أول 40 أبجديًا؛ الباقي بالبحث.</p></div>
+  <div class="finds">${slice.map(p=>`<a class="find" href="#/programme/${encodeURIComponent(p.id)}">
+    <span class="find-code">${esc(p.country_ar)}${p.city?' · '+esc(p.city):''}</span>
+    <strong>${esc(p.institution)}</strong>
+    <p>${esc(p.degree_ar||p.label||'')}${p.institution_original?` <span dir="auto">(${esc(p.institution_original)})</span>`:''}</p>
+    <span class="tag-row">${statusTag(p.status_ar)}${tag(num(p.unit_count)+' وحدة')}${tag(p.language_ar||'اللغة غير مذكورة')}</span></a>`).join('')||'<p class="empty">لا برنامج يطابق غربلتك. جرّب اسمًا آخر أو بلدًا آخر.</p>'}</div>
+  <nav class="pager" aria-label="صفحات البرامج">
+    ${page>1?`<a class="btn ghost small" href="#/world?c=${encodeURIComponent(country)}&q=${encodeURIComponent(params.get('q')||'')}&p=${page-1}">السابق</a>`:''}
+    <span>صفحة ${num(page)} / ${num(pages)}</span>
+    ${page<pages?`<a class="btn ghost small" href="#/world?c=${encodeURIComponent(country)}&q=${encodeURIComponent(params.get('q')||'')}&p=${page+1}">التالي</a>`:''}
+  </nav>`,'قوافل العالم','world');
+  $('#worldSearch').addEventListener('submit',e=>{
+    e.preventDefault();location.hash='#/world?q='+encodeURIComponent($('#wq').value.trim());
+  });
 }
 
 async function programmeView(id){
-  const p=await fetchJSON("./data/programme-"+id+".json");
-  store.set("last",{url:"#\/programme/"+id,title:p.institution});
-  const sems=listOrEmpty(p.semesters,s=>{
-    const units=(s.units||[]).map(u=>{
-      const linked=(u.linked_topics||u.topics||[]).filter(Boolean);
-      return `<tr><td>${esc(u.code||"—")}</td>
-      <td>${esc(u.name||u.title_ar||"—")}${linked.length?` <a href="#/topic/${esc(linked[0])}">درس المنصة</a>`:""}</td>
-      <td dir="auto">${esc(u.original_name||"—")}</td>
-      <td>${esc(u.type_ar||"—")}</td><td>${esc(u.credits??"—")}</td></tr>`;}).join("");
-    return `<h3>${esc(s.label||"")}</h3>
-    <div class="table-wrap"><table><caption>وحدات ${esc(s.label||"")} — ${esc(p.institution)}</caption>
-    <thead><tr><th scope="col">الرمز</th><th scope="col">الوحدة بالعربية</th><th scope="col">العنوان الأصلي</th><th scope="col">النوع</th><th scope="col">الأرصدة</th></tr></thead>
-    <tbody>${units||`<tr><td colspan="5">لا وحدات مدرجة في المصدر — برنامج جزئي.</td></tr>`}</tbody></table></div>`;});
-  const urls=(p.urls||[]).map(u=>`<li>${extLink(u)}</li>`).join("");
-  render(`<p><a href="#/programmes">البرامج الجامعية</a> / ${esc(p.country_ar||"")}</p>
+  const p=await load('programme-'+id+'.json');
+  const urls=[...new Set([...(p.urls||[]),p.url].filter(Boolean))].map(safeUrl).filter(Boolean);
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">السطح</a> ← <a href="#/world">العالم</a> ← ${esc(p.country_ar||'')}</p>
   <h1>${esc(p.institution)}</h1>
-  ${p.institution_original?`<p class="muted" dir="ltr" lang="en">${esc(p.institution_original)}</p>`:""}
-  <p>${badge(p.status_ar)} <span class="badge">${esc(p.source_type_ar||"")}</span>
-     <span class="badge">${p.unit_count||0} وحدة</span></p>
-  <div class="table-wrap"><table><caption>بطاقة البرنامج</caption><tbody>
-    <tr><th scope="row">البلد والمدينة</th><td>${esc(p.country_ar||"—")} — ${esc(p.city||"المدينة غير مذكورة في المصدر")}</td></tr>
-    <tr><th scope="row">البرنامج</th><td>${esc(p.label||"—")}</td></tr>
-    <tr><th scope="row">الشهادة</th><td>${esc(p.degree_ar||p.degree||"—")}</td></tr>
-    <tr><th scope="row">لغة التدريس</th><td>${esc(p.language_ar||"غير مذكورة في المصدر")}</td></tr>
-    <tr><th scope="row">سنة الدليل</th><td>${esc(p.catalogue_year_ar||"غير مذكورة في المصدر")}</td></tr>
-    <tr><th scope="row">الكلية/القسم</th><td>${esc(p.faculty_or_department_ar||p.faculty_or_department||"—")}</td></tr>
-  </tbody></table></div>
-  <div class="actions">
-    <button type="button" data-action="download-programme" data-id="${esc(id)}">تنزيل بطاقة البرنامج (Markdown)</button>
-    <button type="button" data-action="cite-programme" data-id="${esc(id)}">نسخ إحالة</button>
-    <button type="button" data-action="print">طباعة</button>
-    <button type="button" data-action="share" data-title="${esc(p.institution)}">مشاركة الرابط</button>
+  <p class="lede">${esc(p.degree_ar||p.label||'')} — كما يُدرَّس في ${esc(p.country_ar||'بلده')}، بمحطاته الأصلية.</p>
+  <div class="tag-row">${statusTag(p.status_ar)}${tag('المصدر: '+(p.source_type_ar||'غير محدد النوع'))}
+  ${tag('لغة التدريس: '+(p.language_ar||'غير مذكورة في المصدر'))}${tag('سنة الدليل: '+(p.catalogue_year_ar||'غير مذكورة'))}
+  ${tag(num(p.unit_count)+' وحدة')}${p.partial?gapTag('برنامج جزئي'):''}</div>
+  ${p.structure_notes_ar?`<div class="notice"><p>${esc(p.structure_notes_ar)}</p></div>`:''}
+  ${p.assessment_style_ar?`<p><strong>أسلوب التقويم:</strong> ${esc(p.assessment_style_ar)}</p>`:''}
+  ${urls.length?`<p><strong>مصادر البرنامج:</strong> ${urls.map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">رابط المصدر ${num(i+1)} ↗</a>`).join(' · ')}</p>`
+    :`<div class="notice gap"><p>فجوة: لا رابط مصدر لهذا البرنامج في البيانات الحالية؛ حالته موسومة أعلاه ولا يُدّعى توثيقه.</p></div>`}
   </div>
-  ${p.structure_notes_ar?`<h2>بنية البرنامج كما في مصدره</h2><p>${esc(p.structure_notes_ar)}</p>`:""}
-  ${p.assessment_style_ar?`<h2>أسلوب التقييم</h2><p>${esc(p.assessment_style_ar)}</p>`:""}
-  <h2>الوحدات ببنيتها الأصلية</h2>${sems||`<div class="notice">لا بنية وحدات في المصدر الحالي — سجل جزئي يحتاج استكمالًا من الدليل الرسمي.</div>`}
-  ${urls?`<h2>روابط المصدر الأصلية</h2><ul>${urls}</ul>
-  <p class="muted">الروابط الخارجية لمصادر الجامعات؛ محتواها وحقوقها لأصحابها، والمنصة تلخص وتنسب ولا تعيد نشر المحمي.</p>`:""}
-  `,p.institution);
+  <h2>مسار القافلة — الفصول محطات</h2>
+  <div class="itinerary">${(p.semesters||[]).map(s=>`
+    <section class="station"><h3>${esc(s.label)} <small>· ${num((s.units||[]).length)} وحدات</small></h3>
+    <ul class="units">${(s.units||[]).map(u=>{
+      const t=(u.topics||[])[0];
+      return `<li>${t?`<a href="#/topic/${encodeURIComponent(t)}">${esc(u.name||'وحدة بلا اسم')}</a>`:`<strong>${esc(u.name||'وحدة بلا اسم في المصدر')}</strong>`}
+      <small>${[u.code,u.original_name,u.type_ar,u.credits?('أرصدة: '+u.credits):''].filter(Boolean).map(esc).join(' · ')||'الرمز والنوع والأرصدة غير مذكورة في المصدر'}</small></li>`;
+    }).join('')}</ul></section>`).join('')||'<p class="empty">فجوة: لا فصول معروضة لهذا البرنامج في البيانات الحالية.</p>'}</div>
+  <p class="lesson-actions"><button class="btn ghost" id="dlProg" type="button">تنزيل البرنامج Markdown</button>
+  <button class="btn ghost" type="button" data-print="1">طباعة</button></p>
+  `,p.institution,'world');
+  $('#dlProg').addEventListener('click',()=>{
+    const md='# '+p.institution+'\n\n'+(p.degree_ar||'')+' — '+(p.country_ar||'')+'\nالحالة: '+(p.status_ar||'')+'\n\n'+
+      (p.semesters||[]).map(s=>'## '+s.label+'\n'+(s.units||[]).map(u=>'- '+(u.name||'')+(u.code?' ('+u.code+')':'')).join('\n')).join('\n\n');
+    download(p.id+'.md',md);
+  });
+}
+function download(name,text){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([text],{type:'text/markdown;charset=utf-8'}));
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
 
-async function compareView(){
-  const ids=store.get("compare",[]);
-  if(!ids.length){render(`<h1>مقارنة البرامج</h1><div class="notice">اختر حتى ثلاثة برامج من <a href="#/programmes">قائمة البرامج</a> لمقارنتها جنبًا إلى جنب.</div>`,"المقارنة");return;}
-  const ps=await Promise.all(ids.map(id=>fetchJSON("./data/programme-"+id+".json")));
-  const row=(label,fn)=>`<tr><th scope="row">${label}</th>${ps.map(p=>`<td>${esc(fn(p)||"—")}</td>`).join("")}</tr>`;
-  render(`<h1>مقارنة البرامج (${ps.length})</h1>
-  <div class="table-wrap"><table><caption>مقارنة برامج جامعية مختارة</caption>
-  <thead><tr><th scope="col">وجه المقارنة</th>${ps.map(p=>`<th scope="col"><a href="#/programme/${esc(p.id)}">${esc(p.institution)}</a></th>`).join("")}</tr></thead>
-  <tbody>
-  ${row("البلد",p=>p.country_ar)}${row("المدينة",p=>p.city||"غير مذكورة")}
-  ${row("الشهادة",p=>p.degree_ar||p.degree)}${row("لغة التدريس",p=>p.language_ar)}
-  ${row("سنة الدليل",p=>p.catalogue_year_ar)}${row("الوحدات",p=>String(p.unit_count||0))}
-  ${row("نوع المصدر",p=>p.source_type_ar)}${row("الحالة",p=>p.status_ar)}
-  </tbody></table></div>
-  <div class="actions"><button type="button" data-action="clear-compare">مسح المقارنة</button>
-  <button type="button" data-action="print">طباعة</button></div>`,"المقارنة");
+/* ================= اللقى والدروس ================= */
+async function topicsView(params){
+  const topics=await load('topics-index.json');
+  const d=params.get('d')||'';
+  const domains=[...new Set(topics.map(t=>t.domain))].sort((a,b)=>a.localeCompare(b,'ar'));
+  const list=d?topics.filter(t=>t.domain===d):topics;
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">السطح</a> ← المواضيع</p>
+  <h1>اللقى والدروس</h1>
+  <p class="lede">${num(topics.length)} موضوعًا، كلٌّ بطاقة لقى مربوطة بخيط: مجالها وعمقها وعدد نماذج امتحانها على وجهها، بلا تجميل.</p>
+  <div class="filters" aria-label="تصفية بالمجال">
+    <a class="chip" href="#/topics" aria-pressed="${!d}">كل المجالات</a>
+    ${domains.map(x=>`<a class="chip" href="#/topics?d=${encodeURIComponent(x)}" aria-pressed="${d===x}">${esc(x)}</a>`).join('')}
+  </div>
+  <p class="source-note">يُعرض ${num(list.length)} موضوعًا${d?' في مجال «'+esc(d)+'»':''}.</p></div>
+  <div class="finds">${list.map(t=>`<a class="find" href="#/topic/${encodeURIComponent(t.id)}">
+    <span class="find-code">${esc(t.domain)}${t.international_code?' · '+esc(t.international_code):''}</span>
+    <strong>${esc(t.title)}</strong>
+    <span class="tag-row">${tag(t.handout_level_ar||'بطاقة مرجعية')}${tag(num(t.word_count)+' كلمة شرح')}
+    ${t.word_count<350?gapTag('موجزة — تُستكمل'):''}${tag(num(t.exam_count)+' نماذج امتحان')}
+    ${isDone(t.id)?'<span class="done-mark">✓ أنجزتَها</span>':''}</span></a>`).join('')}</div>
+  `,'اللقى والدروس','topics');
 }
 
-async function coverageView(params){
-  const [progs,topics]=await Promise.all([fetchJSON("./data/programmes-index.json"),fetchJSON("./data/topics-index.json")]);
-  const morocco=progs.filter(p=>p.country_ar==="المغرب");
-  const sel=params.get("programme")||(morocco[0]&&morocco[0].id);
-  const topicById=Object.fromEntries(topics.map(t=>[t.id,t]));
-  let detail="",covered=0,total=0,gaps=[];const shallow=new Set();
-  if(sel){
-    const p=await fetchJSON("./data/programme-"+sel+".json");
-    detail=listOrEmpty(p.semesters,s=>{
-      const rows=(s.units||[]).map(u=>{
-        total++;
-        const linked=(u.linked_topics||u.topics||[]).filter(id=>topicById[id]);
-        const t=linked.length?topicById[linked[0]]:null;
-        if(t){covered++;if(t.word_count<700)shallow.add(t.id);}else gaps.push(u.name||u.original_name||"وحدة بلا عنوان");
-        return `<tr><td>${esc(u.code||"—")}</td><td>${esc(u.name||u.title_ar||u.original_name||"—")}</td>
-        <td>${t?`<a href="#/topic/${esc(t.id)}">${esc(t.title)}</a> <span class="badge">${t.word_count} كلمة</span> <span class="badge">${t.exam_count} امتحانًا</span>`:`<span class="badge badge-warn">فجوة: لا درس مرتبط بعد</span>`}</td></tr>`;}).join("");
-      return `<h3>${esc(s.label||"")}</h3><div class="table-wrap"><table>
-      <caption>تغطية ${esc(s.label||"")} في ${esc(p.institution)}</caption>
-      <thead><tr><th scope="col">الرمز</th><th scope="col">الوحدة</th><th scope="col">درس المنصة وحالته</th></tr></thead>
-      <tbody>${rows}</tbody></table></div>`;});
-  }
-  render(`<h1>خريطة تغطية المغرب: سداسيًا ووحدة وحدة</h1>
-  <p class="lead">الهدف أن يراجع الطالب داخل الصفحة دون الذهاب إلى مكان آخر. هذه الخريطة تعرض بصدق ما له درس مرتبط وما هو فجوة بعد؛ لا ندّعي الاكتفاء قبل اكتمال الدروس.</p>
-  <div class="notice notice-warn"><strong>تنبيه مصدر:</strong> البرامج المغربية المعروضة هنا قالب الجذع الوطني 2023 مطبقًا على جامعات عدة بصيغة متطابقة في البيانات الحالية، وبلا روابط مصادر جامعية بعد؛ كلها موسومة «يحتاج تحققًا». نسبة الارتباط بالدروس حسابية، ولا تعني تحققًا من وحدات كل جامعة الفعلية واختياراتها.</div>
-  <form class="toolbar" data-filter-form="coverage">
-    <label>الجامعة/البرنامج المغربي<select name="programme">
-      ${morocco.map(p=>`<option value="${esc(p.id)}"${p.id===sel?" selected":""}>${esc(p.institution)} — ${esc(p.label||"")}</option>`).join("")}
-    </select></label><button type="submit">عرض التغطية</button>
-  </form>
-  ${sel?`<div class="notice">الوحدات ذات درس مرتبط: <strong>${covered}</strong> من <strong>${total}</strong>
-    (${total?Math.round(covered*100/total):0}%). الفجوات: ${gaps.length} وحدة بلا درس مرتبط،
-    و${shallow.size} درسًا مرتبطًا ما يزال دون 700 كلمة فيحتاج تعميقًا قبل ادعاء الاكتفاء.</div>${detail}`:""}
-  `,"خريطة تغطية المغرب");
+function dateLabel(k){
+  if(typeof k==='string')return['',k];
+  return[[k.gregorian,k.hijri,k.date].filter(Boolean).join(' · '),k.event||''];
+}
+async function topicView(id){
+  const [t,examsIdx,maps]=await Promise.all([load('topic-'+id+'.json'),load('exams-index.json'),load('maps.json')]);
+  store.set('last',{id:t.id,title:t.title});
+  const sa=t.study_aids||{},ch=t.course_handout||{};
+  const axes=t.official_axes||[],bib=t.core_bibliography||[];
+  const dates=(sa.key_dates||[]).map(dateLabel).filter(x=>x[0]||x[1]);
+  const self=(sa.self_test||[]);
+  const myExams=examsIdx.filter(e=>e.topic_id===t.id);
+  const myMaps=maps.filter(m=>(t.map_ids||[]).includes(m.id));
+  const words=ch.word_count||0;
+  const sections=[
+    ['goals','ماذا ستتقن؟'],['axes','المحاور'],['explain','الشرح'],['witnesses','الوثائق والشواهد'],
+    ['map','الخريطة'],['timeline','الخط الزمني'],['terms','المصطلحات'],['summary','الخلاصة'],
+    ['selftest','الغربلة الذاتية'],['exams','اختبار الطبقة'],['cards','بطاقات اللقى']
+  ];
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">السطح</a> ← <a href="#/topics">اللقى والدروس</a> ← ${esc(t.domain||'')}</p>
+  <h1>${esc(t.title)}</h1>
+  <div class="tag-row">${tag(t.handout_level_ar||'بطاقة مرجعية')}${tag(num(words)+' كلمة شرح')}
+  ${words<350?gapTag('بطاقة موجزة دون 350 كلمة — تُستكمل'):''}
+  ${tag(t.review_status_ar||'قيد المراجعة التخصصية','warn')}
+  ${t.national_code?tag('رمز وطني: '+t.national_code):''}
+  ${t.institutions_count?tag('تُدرَّس في '+num(t.institutions_count)+' مؤسسة'):''}</div>
+  ${ch.intro?`<p class="lede">${esc(ch.intro)}</p>`:''}
+  <div class="lesson-actions">
+    <button class="btn" id="doneBtn" type="button" aria-pressed="${isDone(t.id)}">${isDone(t.id)?'✓ أنجزتَ هذا الدرس — اضغط للتراجع':'علّم الدرس منجزًا'}</button>
+    <a class="btn ghost" href="#sec-exams">إلى نماذج الامتحان (${num(myExams.length)})</a>
+    <button class="btn ghost" id="dlLesson" type="button">تنزيل الدرس Markdown</button>
+    <button class="btn ghost" type="button" data-print="1">طباعة الدرس</button>
+  </div></div>
+
+  <div class="folio">
+    <aside class="margin" aria-label="حاشية الدرس">
+      <h2>حاشية المخطوط</h2>
+      <nav aria-label="أقسام الدرس">${sections.map(s=>`<a href="#sec-${s[0]}"><span class="dot" aria-hidden="true"></span>${s[1]}</a>`).join('')}</nav>
+      <div class="margin-box">
+        <p><strong>حالة الطبقة:</strong> ${esc(t.review_status_ar||'قيد المراجعة التخصصية')}</p>
+        <p><strong>العمق الحالي:</strong> ${num(words)} كلمة شرح في ${num((ch.chapters||[]).length)} فصول.</p>
+        ${words<700?'<p>'+gapTag('عمق دون درس مقرر كامل — ملخص مراجعة')+'</p>':''}
+        ${(t.aliases||[]).length?`<p><strong>أسماء أخرى:</strong> ${t.aliases.map(esc).join(' · ')}</p>`:''}
+      </div>
+      ${dates.length?`<div class="depth-ruler"><h2>مسطرة العمق الزمني</h2>
+        <div class="ruler-track">${dates.slice(0,8).map(d=>`<div class="ruler-stop"><b>${esc(d[0])}</b><br>${esc(d[1])}</div>`).join('')}</div></div>`:''}
+    </aside>
+
+    <div class="folio-body">
+      <section id="sec-goals"><h2><span class="sec-no">١</span>ماذا ستتقن؟</h2>
+        ${axes.length?`<div class="notice"><p>الأهداف التالية <strong>مستنتجة من محاور البطاقة</strong>، ليست أهدافًا رسمية منشورة من جامعة — فجوة موثقة لا تُخفى.</p></div>
+        <ul class="axes">${axes.map(a=>`<li><strong>أن تشرح وتحلّل: ${esc(a.title.replace(/^\d+[.)]\s*/,''))}</strong></li>`).join('')}</ul>`
+        :`<div class="notice gap"><p>فجوة: لا محاور مسجلة لهذا الموضوع بعد، فلا أهداف تُستنتج.</p></div>`}
+      </section>
+
+      <section id="sec-axes"><h2><span class="sec-no">٢</span>المحاور</h2>
+        ${axes.length?`<ul class="axes">${axes.map(a=>`<li><strong>${esc(a.title)}</strong>
+          ${(a.subtopics||[]).length?`<span>${a.subtopics.map(esc).join(' · ')}</span>`:''}</li>`).join('')}</ul>`
+          :'<div class="notice gap"><p>فجوة: المحاور غير مسجلة بعد.</p></div>'}
+      </section>
+
+      <section id="sec-explain"><h2><span class="sec-no">٣</span>الشرح</h2>
+        ${(ch.chapters||[]).map(c=>`<article class="chapter"><h3>${esc(c.heading)}</h3>
+          ${c.verification_grade?`<p class="grade">${esc(c.verification_grade)}</p>`:''}
+          <div class="prose">${String(c.body||'').split(/\n+/).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')||'<p>فجوة: نص هذا الفصل غير مكتوب بعد.</p>'}</div></article>`).join('')
+          ||'<div class="notice gap"><p>فجوة: لا شرح مكتوبًا لهذا الموضوع بعد.</p></div>'}
+      </section>
+
+      <section id="sec-witnesses"><h2><span class="sec-no">٤</span>الوثائق والشواهد</h2>
+        <p class="source-note">نُضمّن البيان الببليوغرافي ودور كل شاهد؛ نصوص المصادر نفسها لا تُنسخ هنا احترامًا لحقوقها ما لم يثبت إذن أو ملك عام — اقرأها في طبعاتها.</p>
+        ${bib.length?`<div class="witnesses">${bib.map(b=>`<article class="witness">
+          <strong>${esc(b.title||'بلا عنوان مسجل')}</strong>
+          <p>${esc(b.author||'مؤلف غير مذكور')}${b.publication?' — '+esc(b.publication):' — بيان النشر غير مذكور'}</p>
+          ${b.role?`<p>${tag(b.role)}</p>`:''}</article>`).join('')}</div>`
+          :'<div class="notice gap"><p>فجوة: لا ببليوغرافيا مسجلة لهذا الموضوع بعد.</p></div>'}
+      </section>
+
+      <section id="sec-map"><h2><span class="sec-no">٥</span>الخريطة</h2>
+        ${myMaps.length?myMaps.map(m=>`<div class="map-frame">
+          <img src="${esc(CFG.assetBase+'maps/'+m.id+'.svg')}" alt="${esc(m.desc||m.title)}" loading="lazy">
+          <p><strong>${esc(m.title)}</strong> — ${esc(m.era||'')}</p>
+          <p class="source-note">المصدر: ${esc(m.source||'غير مذكور')} · ${esc(m.confidence||'')}</p>
+          <p><a class="btn ghost small" href="#/map/${encodeURIComponent(m.id)}">افتح الخريطة بمواضعها وجدولها ←</a></p></div>`).join('')
+          :`<div class="notice gap"><p>فجوة: لا خريطة مرتبطة بهذا الدرس بعد. تصفح <a href="#/atlas">الأطلس</a> لخرائط المجالات القريبة.</p></div>`}
+      </section>
+
+      <section id="sec-timeline"><h2><span class="sec-no">٦</span>الخط الزمني</h2>
+        ${dates.length?`<div class="table-scroll"><table><caption>تواريخ مفتاحية — هجرية وميلادية كما في البيانات</caption>
+          <thead><tr><th scope="col">التاريخ</th><th scope="col">الحدث</th></tr></thead>
+          <tbody>${dates.map(d=>`<tr><td><strong>${esc(d[0]||'غير مذكور')}</strong></td><td>${esc(d[1])}</td></tr>`).join('')}</tbody></table></div>`
+          :'<div class="notice gap"><p>فجوة: لا تواريخ مفتاحية مسجلة بعد.</p></div>'}
+      </section>
+
+      <section id="sec-terms"><h2><span class="sec-no">٧</span>المصطلحات</h2>
+        ${(sa.glossary||[]).length?`<div class="terms">${sa.glossary.map(g=>`<div class="term"><strong>${esc(g.term)}</strong><p>${esc(g.def)}</p></div>`).join('')}</div>`
+          :'<div class="notice gap"><p>فجوة: لا مصطلحات مسجلة لهذا الدرس بعد.</p></div>'}
+      </section>
+
+      <section id="sec-summary"><h2><span class="sec-no">٨</span>الخلاصة</h2>
+        ${sa.summary?`<div class="prose"><p>${esc(sa.summary)}</p></div>`:'<div class="notice gap"><p>فجوة: الخلاصة غير مكتوبة بعد.</p></div>'}
+      </section>
+
+      <section id="sec-selftest"><h2><span class="sec-no">٩</span>الغربلة الذاتية</h2>
+        <p class="source-note">أجب في ذهنك أو على ورقة، ثم اكشف عناصر الإجابة وقارن.</p>
+        ${self.length?`<div class="selftest">${self.map((s,i)=>`<div class="st-item">
+          <p class="st-q">${num(i+1)}. ${esc(s.q||'سؤال غير مكتوب — فجوة')}</p>
+          ${s.answer_elements?`<button class="btn ghost small" type="button" data-reveal="${i}" aria-expanded="false">اكشف عناصر الإجابة</button>
+            <div class="st-a" id="st-a-${i}" hidden>${esc(s.answer_elements)}</div>`
+            :gapTag('عناصر الإجابة قيد الإعداد')}
+        </div>`).join('')}</div>`
+        :'<div class="notice gap"><p>فجوة: لا اختبار ذاتي لهذا الدرس بعد.</p></div>'}
+      </section>
+
+      <section id="sec-exams"><h2><span class="sec-no">١٠</span>اختبار الطبقة — نماذج هذا الدرس</h2>
+        ${myExams.length?`<div class="exam-links">${myExams.map((e,i)=>`<a class="exam-link" href="#/exam/${encodeURIComponent(e.id)}">
+          <span class="exam-no">${num(i+1)}</span><span><strong>${esc(e.title)}</strong>
+          <small>${esc(e.model_format||'')} · ${esc(e.duration||'')} · عناصر إجابة ${num(e.answer_words)} كلمة · نموذج مقترح لا ورقة رسمية</small></span></a>`).join('')}</div>`
+          :'<div class="notice gap"><p>فجوة: لا نماذج امتحان مرتبطة بهذا الدرس بعد.</p></div>'}
+      </section>
+
+      <section id="sec-cards"><h2><span class="sec-no">١١</span>بطاقات اللقى — مراجعة سريعة</h2>
+        <div id="flashHost"></div>
+      </section>
+    </div>
+  </div>`,t.title,'topics');
+  $('#doneBtn').addEventListener('click',e=>{
+    const on=toggleDone(t.id);
+    e.currentTarget.setAttribute('aria-pressed',on);
+    e.currentTarget.textContent=on?'✓ أنجزتَ هذا الدرس — اضغط للتراجع':'علّم الدرس منجزًا';
+  });
+  $$('[data-reveal]').forEach(b=>b.addEventListener('click',()=>{
+    const a=$('#st-a-'+b.dataset.reveal);const open=a.hidden;
+    a.hidden=!open;b.setAttribute('aria-expanded',open);
+    b.textContent=open?'أخفِ عناصر الإجابة':'اكشف عناصر الإجابة';
+  }));
+  const cards=[...(sa.glossary||[]).map(g=>({k:'مصطلح',f:g.term,b:g.def})),
+               ...dates.map(d=>({k:'تاريخ مفتاحي',f:d[0],b:d[1]}))];
+  renderFlash($('#flashHost'),cards,'لا بطاقات لهذا الدرس بعد — مصطلحاته وتواريخه فجوة موسومة أعلاه.');
+  $('#dlLesson').addEventListener('click',()=>{
+    const md='# '+t.title+'\n\n'+(ch.intro||'')+'\n\n'+(ch.chapters||[]).map(c=>'## '+c.heading+'\n\n'+(c.body||'')).join('\n\n')+
+      '\n\n## الخلاصة\n\n'+(sa.summary||'')+'\n\n## المصادر\n\n'+bib.map(b=>'- '+(b.author||'')+'، '+(b.title||'')+'، '+(b.publication||'')).join('\n');
+    download(t.id+'.md',md);
+  });
 }
 
+function renderFlash(host,cards,emptyMsg){
+  if(!host)return;
+  if(!cards.length){host.innerHTML=`<div class="notice gap"><p>${esc(emptyMsg)}</p></div>`;return}
+  let i=0,flipped=false;
+  const draw=()=>{
+    const c=cards[i];
+    host.innerHTML=`<div class="flash-wrap">
+      <button class="flashcard" type="button" id="fcBtn" aria-label="بطاقة مراجعة ${num(i+1)} من ${num(cards.length)} — اضغط لقلبها">
+        <span class="fc-kicker">${esc(c.k)} · بطاقة ${num(i+1)} / ${num(cards.length)}</span>
+        <span class="fc-front">${esc(c.f)}</span>
+        ${flipped?`<span class="fc-back">${esc(c.b)}</span>`:'<span class="fc-back">اضغط البطاقة لكشف ظهرها</span>'}
+      </button>
+      <div class="flash-nav">
+        <button class="btn ghost small" type="button" id="fcPrev">السابقة</button>
+        <button class="btn ghost small" type="button" id="fcFlip">${flipped?'أخفِ الظهر':'اكشف الظهر'}</button>
+        <button class="btn small" type="button" id="fcNext">التالي ←</button>
+      </div></div>`;
+    const flip=()=>{flipped=!flipped;draw()};
+    $('#fcBtn',host).addEventListener('click',flip);
+    $('#fcFlip',host).addEventListener('click',flip);
+    $('#fcNext',host).addEventListener('click',()=>{i=(i+1)%cards.length;flipped=false;draw()});
+    $('#fcPrev',host).addEventListener('click',()=>{i=(i-1+cards.length)%cards.length;flipped=false;draw()});
+  };
+  draw();
+}
+
+/* ================= اختبار الطبقة ================= */
 async function examsView(params){
-  const [exams,topics]=await Promise.all([fetchJSON("./data/exams-index.json"),fetchJSON("./data/topics-index.json")]);
-  const q=params.get("q")||"",topic=params.get("topic")||"",fmt=params.get("format")||"",page=+params.get("page")||1;
-  const formats=[...new Set(exams.map(e=>e.model_format).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ar"));
-  const done=store.get("doneExams",[]);
-  let list=exams.filter(e=>(!topic||e.topic_id===topic)&&(!fmt||e.model_format===fmt)&&
-    (!q||norm(e.title+" "+(e.topic_title||"")).includes(norm(q))));
-  const {items,page:p,pages}=paginate(list,page,24);
-  const cards=items.map(e=>`<article class="card">
-    <h2><a href="#/exam/${esc(e.id)}">${esc(e.title)}</a></h2>
-    <p class="muted">${esc(e.topic_title||"")}</p>
-    <p><span class="badge">${esc(e.model_format||"نموذج تدريبي")}</span>
-    ${e.duration?`<span class="badge">${esc(e.duration)}</span>`:""}
-    ${done.includes(e.id)?`<span class="badge badge-ok">أنجزته</span>`:""}</p>
-  </article>`).join("");
-  render(`<h1>نماذج الامتحانات التدريبية (${list.length})</h1>
-  <p>نماذج مقترحة من المنصة للتمرين، ليست أوراقًا رسمية. لكل نموذج شبكة تصحيح على 20 وعناصر إجابة مقترحة قيد المراجعة التخصصية.</p>
-  <form class="toolbar" data-filter-form="exams">
-    <label>بحث<input type="search" name="q" value="${esc(q)}" placeholder="عنوان النموذج أو الموضوع"></label>
-    <label>الموضوع<select name="topic"><option value="">كل المواضيع</option>
-      ${topics.map(t=>`<option value="${esc(t.id)}"${t.id===topic?" selected":""}>${esc(t.title)}</option>`).join("")}</select></label>
-    <label>الصيغة<select name="format"><option value="">كل الصيغ</option>
-      ${formats.map(f=>`<option${f===fmt?" selected":""}>${esc(f)}</option>`).join("")}</select></label>
-    <button type="submit">تطبيق</button>
+  const [exams,topics]=await Promise.all([load('exams-index.json'),load('topics-index.json')]);
+  const tid=params.get('t')||'';
+  const list=tid?exams.filter(e=>e.topic_id===tid):exams;
+  const page=Math.max(1,parseInt(params.get('p')||'1',10)),per=30;
+  const pages=Math.max(1,Math.ceil(list.length/per));
+  const slice=list.slice((page-1)*per,page*per);
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">السطح</a> ← الامتحانات</p>
+  <h1>اختبار الطبقة</h1>
+  <p class="lede">${num(exams.length)} نموذجًا تدريبيًا مقترحًا — عادية واستدراكية — بعناصر إجابة وشبكة تصحيح مجموعها 20. ليست أوراقًا رسمية ولا تصحيحًا رسميًا، وكل نموذج يقول ذلك على وجهه.</p>
+  <form class="sieve-row" id="examFilter" style="margin-top:1rem">
+    <label for="examTopic" style="align-self:center">الدرس:</label>
+    <select id="examTopic" style="flex:1"><option value="">كل الدروس (${num(exams.length)} نموذجًا)</option>
+    ${topics.map(t=>`<option value="${esc(t.id)}" ${t.id===tid?'selected':''}>${esc(t.title)} (${num(t.exam_count)})</option>`).join('')}</select>
+    <button class="btn" type="submit">اعرض</button>
   </form>
-  ${items.length?`<div class="grid">${cards}</div>`:`<div class="notice">لا نموذج يطابق هذه الفلاتر.</div>`}
-  ${pager("exams",p,pages,params)}`,"نماذج الامتحانات");
-  announce(list.length+" نموذجًا");
+  <p class="source-note">يُعرض ${num(slice.length)} من ${num(list.length)} نموذجًا — الصفحة ${num(page)} من ${num(pages)}.</p></div>
+  <div class="exam-links">${slice.map((e,i)=>`<a class="exam-link" href="#/exam/${encodeURIComponent(e.id)}">
+    <span class="exam-no">${num((page-1)*per+i+1)}</span><span><strong>${esc(e.title)}</strong>
+    <small>${esc(e.topic_title||'')} · ${esc(e.model_format||'')} · ${esc(e.duration||'')} · عناصر إجابة ${num(e.answer_words)} كلمة</small></span></a>`).join('')}</div>
+  <nav class="pager" aria-label="صفحات النماذج">
+    ${page>1?`<a class="btn ghost small" href="#/exams?t=${encodeURIComponent(tid)}&p=${page-1}">السابق</a>`:''}
+    <span>صفحة ${num(page)} / ${num(pages)}</span>
+    ${page<pages?`<a class="btn ghost small" href="#/exams?t=${encodeURIComponent(tid)}&p=${page+1}">التالي</a>`:''}
+  </nav>`,'اختبار الطبقة','exams');
+  $('#examFilter').addEventListener('submit',e=>{
+    e.preventDefault();location.hash='#/exams?t='+encodeURIComponent($('#examTopic').value);
+  });
 }
 
 async function examView(id){
-  const e=await fetchJSON("./data/exam-"+id+".json");
-  store.set("last",{url:"#\/exam/"+id,title:e.title});
+  const e=await load('exam-'+id+'.json');
   const va=e.verified_answer||{};
-  const grid=listOrEmpty(e.correction_grid,g=>`<tr><td>${esc(g.criterion||g.label||"")}</td><td>${esc(g.points??"")}</td><td>${esc(g.descriptor||g.note||"")}</td></tr>`);
-  const total=(e.correction_grid||[]).reduce((a,g)=>a+(+g.points||0),0);
-  const sources=listOrEmpty(va.sources||e.sources,s=>`<li>${esc(typeof s==="string"?s:(s.title||JSON.stringify(s)))}</li>`);
-  const done=store.get("doneExams",[]).includes(id);
-  render(`<p><a href="#/exams">نماذج الامتحانات</a>${e.topic_id?` / <a href="#/topic/${esc(e.topic_id)}">درس الموضوع</a>`:""}</p>
+  const grid=e.correction_grid||[];
+  const total=grid.reduce((s,g)=>s+(+g.points||0),0);
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">السطح</a> ← <a href="#/exams">اختبار الطبقة</a>${e.topic_id?` ← <a href="#/topic/${encodeURIComponent(e.topic_id)}">${esc(e.module_title||e.module||'الدرس')}</a>`:''}</p>
   <h1>${esc(e.title)}</h1>
-  <p><span class="badge">${esc(e.model_format||"نموذج تدريبي")}</span>
-     ${e.duration?`<span class="badge">المدة المقترحة: ${esc(e.duration)}</span>`:""}
-     <span class="badge badge-warn">نموذج تدريبي مقترح — ليس ورقة رسمية</span></p>
-  <div class="actions">
-    <button type="button" data-action="toggle-done" data-id="${esc(id)}">${done?"أُلغي وسم الإنجاز":"وسم كمنجز"}</button>
-    <button type="button" data-action="download-exam" data-id="${esc(id)}" data-mode="question">تنزيل السؤال فقط</button>
-    <button type="button" data-action="download-exam" data-id="${esc(id)}" data-mode="full">تنزيل مع عناصر الإجابة والشبكة</button>
-    <button type="button" data-action="print">طباعة</button>
-    <button type="button" data-action="share" data-title="${esc(e.title)}">مشاركة الرابط</button>
-  </div>
-  <h2>نص النموذج</h2><div class="card"><p>${esc(e.content||e.prompt||"")}</p></div>
-  ${e.document_status_ar?`<div class="notice notice-warn"><strong>حالة النص:</strong> ${esc(e.document_status_ar)}</div>`:""}
-  ${e.quote_verification?`<div class="notice notice-warn"><strong>الاقتباس:</strong> ${esc(e.quote_verification.display_label||"يحتاج تحققًا")}</div>`:""}
-  ${grid?`<h2>شبكة التصحيح (${total}/20)</h2>
-  <div class="table-wrap"><table><caption>شبكة تصحيح النموذج على 20</caption>
-  <thead><tr><th scope="col">المعيار</th><th scope="col">النقاط</th><th scope="col">الوصف</th></tr></thead>
-  <tbody>${grid}</tbody></table></div>`:""}
-  <details><summary>عناصر الإجابة المقترحة (${va.word_count||0} كلمة) — افتح بعد محاولتك</summary>
-    <p>${esc(va.body||"")}</p>
-    <p class="muted">${esc(va.review_status_ar||"عناصر إجابة مقترحة قيد المراجعة التخصصية")}</p>
-    ${sources?`<h3>مصادر عناصر الإجابة</h3><ul>${sources}</ul>`:""}
-  </details>
-  <p class="muted">${esc(e.notice||"")}</p>
-  `,e.title);
+  <div class="tag-row">${tag(e.exam_kind||'نموذج مقترح','warn')}${e.semester?tag('السداسي '+e.semester):''}
+  ${e.session_type?tag(e.session_type+' — مقترحة لا رسمية'):''}${tag(e.format||e.model_format||'')}
+  ${tag('المدة: '+(e.duration||'غير مذكورة'))}${tag('المجموع: '+num(e.points_total||20)+' نقطة')}</div>
+  <div class="notice"><p>${esc(e.notice||'نموذج تدريبي مقترح من المنصة، وليست ورقة امتحان رسمية ولا تصحيحًا رسميًا.')}
+  ${esc(e.verification_status||e.answer_status||'')}</p></div>
+  <div class="lesson-actions">
+    <button class="btn" id="timerBtn" type="button">ابدأ مؤقّت ساعتين</button>
+    <span class="timer" id="timer" role="timer" aria-label="الوقت المتبقي"></span>
+    <button class="btn ghost" id="dlExam" type="button">تنزيل السؤال والتصحيح Markdown</button>
+    <button class="btn ghost" type="button" data-print="1">طباعة</button>
+  </div></div>
+
+  <article class="exam-sheet">
+    <h2>ورقة النموذج</h2>
+    <p class="exam-prompt">${esc(e.prompt||e.content||'فجوة: نص السؤال غير مسجل في البيانات.')}</p>
+    <div class="strata-rule" aria-hidden="true"></div>
+    <h2>عناصر الإجابة المقترحة</h2>
+    <p class="source-note">اكتب إجابتك أولًا، ثم اكشف وقارن. ${va.word_count?'طول العناصر: '+num(va.word_count)+' كلمة.':''}
+    ${va.review_status_ar?esc(va.review_status_ar):''}</p>
+    ${va.body?`<button class="btn ghost" id="revealAns" type="button" aria-expanded="false">اكشف عناصر الإجابة</button>
+      <div id="ansBody" hidden><p class="answer-body">${esc(va.body)}</p></div>`
+      :gapTag('عناصر الإجابة غير مسجلة بعد')}
+    <h2 style="margin-top:1.6rem">شبكة التصحيح — مجموعها ${num(total)} / ${num(e.points_total||20)}</h2>
+    ${grid.length?`<div class="table-scroll"><table><caption>معايير التصحيح المقترحة ونقاطها</caption>
+      <thead><tr><th scope="col">المعيار</th><th scope="col">النقاط</th><th scope="col">ملاحظة</th></tr></thead>
+      <tbody>${grid.map(g=>`<tr><td>${esc(g.criterion)}</td><td><strong>${num(g.points)}</strong></td><td>${esc(g.notes||'—')}</td></tr>`).join('')}</tbody></table></div>`
+      :gapTag('شبكة التصحيح غير مسجلة بعد')}
+    <h2 style="margin-top:1.6rem">مصادر عناصر الإجابة</h2>
+    ${(e.sources||va.sources||[]).length?`<ul>${(e.sources||va.sources).map(s=>`<li>${esc(s)}</li>`).join('')}</ul>
+      <p class="source-note">حيث ذُكر اسم جهة أو مؤلف دون عنوان وسنة وصفحة، فذلك نقص توثيق موسوم هنا ولا يُخفى.</p>`
+      :gapTag('لا مصادر مسجلة لعناصر الإجابة')}
+  </article>`,e.title,'exams');
+  const rb=$('#revealAns');
+  if(rb)rb.addEventListener('click',()=>{
+    const b=$('#ansBody');b.hidden=!b.hidden;
+    rb.setAttribute('aria-expanded',!b.hidden);
+    rb.textContent=b.hidden?'اكشف عناصر الإجابة':'أخفِ عناصر الإجابة';
+  });
+  let timerId=null;
+  $('#timerBtn').addEventListener('click',ev=>{
+    if(timerId){clearInterval(timerId);timerId=null;$('#timer').textContent='';ev.currentTarget.textContent='ابدأ مؤقّت ساعتين';return}
+    let left=2*3600;ev.currentTarget.textContent='أوقف المؤقّت';
+    const tick=()=>{const h=Math.floor(left/3600),m=Math.floor(left%3600/60),s=left%60;
+      $('#timer').textContent=[h,m,s].map(x=>String(x).padStart(2,'0')).join(':');
+      if(left--<=0){clearInterval(timerId);timerId=null;$('#timer').textContent='انتهى الوقت'}};
+    tick();timerId=setInterval(tick,1000);
+  });
+  $('#dlExam').addEventListener('click',()=>{
+    download(e.id+'.md','# '+e.title+'\n\n'+(e.notice||'')+'\n\n## السؤال\n\n'+(e.prompt||e.content||'')+
+      '\n\n## عناصر الإجابة المقترحة\n\n'+(va.body||'')+'\n\n## شبكة التصحيح\n\n'+
+      grid.map(g=>'- '+g.criterion+': '+g.points+' ن').join('\n'));
+  });
 }
 
-async function mapsView(){
-  const cards=META.maps.map(m=>`<article class="card map-card">
-    <img class="map-thumb" src="${esc(m.file)}" alt="معاينة: ${esc(m.title)}" loading="lazy" width="640" height="400">
-    <h2><a href="#/map/${esc(m.id)}">${esc(m.title)}</a></h2>
-    <p class="muted">${esc(m.era)}</p><p>${esc(m.desc)}</p></article>`).join("");
-  render(`<h1>الأطلس التاريخي (${META.maps.length} خرائط)</h1>
-  <p>سواحل وأنهار من Natural Earth (ملك عام). النطاقات التاريخية مهشّرة تقريبية لا حدود مساحية،
-  ولكل خريطة مفتاح ووصف علاقات وجدول مواضع وتنزيل SVG.</p>
-  <div class="grid">${cards}</div>`,"الأطلس التاريخي");
+/* ================= الأطلس ================= */
+async function atlasView(){
+  const maps=await load('maps.json');
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">السطح</a> ← الأطلس</p>
+  <h1>الأطلس</h1>
+  <p class="lede">${num(maps.length)} خرائط، كلٌّ بمفتاحها ومواضعها بإحداثياتها ووصف علاقاتها ومصدرها ودرجة ثقتها. الحدود المهشّرة تقريبية ولا تُقرأ مساحية.</p></div>
+  <div class="finds">${maps.map(m=>`<a class="find" href="#/map/${encodeURIComponent(m.id)}">
+    <span class="find-code">${esc(m.era||'')}</span><strong>${esc(m.title)}</strong>
+    <p>${esc(m.desc||'')}</p>
+    <span class="tag-row">${tag(num((m.places||[]).length)+' موضعًا بإحداثيات')}${tag('مصدر ودرجة ثقة داخل الخريطة')}</span></a>`).join('')}</div>
+  `,'الأطلس','atlas');
 }
-
 async function mapView(id){
-  const allMaps=await fetchJSON("./data/maps.json");
-  const m=allMaps.find(x=>x.id===id);
-  if(!m)throw new Error("خريطة غير موجودة: "+id);
-  store.set("last",{url:"#\/map/"+id,title:m.title});
-  let svg="";
-  try{const r=await fetch(m.file);if(r.ok)svg=await r.text();}catch(e){}
-  const places=listOrEmpty(m.places,p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.lon??"—")}</td><td>${esc(p.lat??"—")}</td></tr>`);
-  const legend=listOrEmpty(m.legend,l=>`<span class="badge"><strong>${esc(l.mark)}</strong>: ${esc(l.meaning)}</span>`);
-  render(`<p><a href="#/maps">الأطلس</a></p><h1>${esc(m.title)}</h1>
-  <p class="muted">${esc(m.era)}</p><p>${esc(m.desc)}</p>
-  <div class="legend" aria-label="مفتاح الخريطة">${legend}</div>
-  <div class="actions">
-    <button type="button" data-action="map-zoom" data-dir="in">تكبير الخريطة</button>
-    <button type="button" data-action="map-zoom" data-dir="out">تصغير</button>
-    <button type="button" data-action="map-zoom" data-dir="reset">الحجم الأصلي</button>
-    <label><input type="checkbox" data-map-layer="labels" checked> طبقة التسميات</label>
-    <label><input type="checkbox" data-map-layer="places" checked> طبقة المواضع</label>
-    <label><input type="checkbox" data-map-layer="regions" checked> طبقة النطاقات المهشّرة</label>
-    <a class="btn" href="${esc(m.file)}" download>تنزيل SVG</a>
-    <a class="btn" href="${esc(m.file)}" target="_blank" rel="noopener">فتح بحجم كامل</a>
-    <button type="button" data-action="print">طباعة</button>
+  const maps=await load('maps.json');
+  const m=maps.find(x=>x.id===id);
+  if(!m)throw new Error('خريطة غير موجودة: '+id);
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">السطح</a> ← <a href="#/atlas">الأطلس</a></p>
+  <h1>${esc(m.title)}</h1><p class="lede">${esc(m.era||'')}</p>
+  <div class="tag-row">${tag(num((m.places||[]).length)+' موضعًا')}${(m.regions||[]).map(r=>tag(r)).join('')}</div></div>
+  <div class="map-frame">
+    <img src="${esc(CFG.assetBase+'maps/'+m.id+'.svg')}" alt="${esc(m.desc||m.title)}">
+    <p class="source-note">على الهاتف: كبّر بإصبعيك أو افتح ملف SVG. التسميات الصغيرة لا تُقرأ مصغّرة، لذلك جدول المواضع أسفله جزء من الخريطة لا ملحق.</p>
+    <p class="lesson-actions"><a class="btn ghost small" href="${esc(CFG.assetBase+'maps/'+m.id+'.svg')}" download>تنزيل SVG</a>
+    <button class="btn ghost small" type="button" data-print="1">طباعة</button></p>
   </div>
-  <p class="muted">اسحب الخريطة للتحريك، وكبّر بالأزرار، وبدّل الطبقات؛ المواضع في الجدول أدناه بديل نصي كامل.</p>
-  <div class="map-viewer" id="map-viewer" tabindex="0" aria-label="عارض خريطة تفاعلي قابل للسحب والتكبير: ${esc(m.title)}">
-    <div class="map-viewer-inner" id="map-inner">${svg||`<img src="${esc(m.file)}" alt="${esc(m.title)}">`}</div>
-  </div>
-  <div id="map-place-info" aria-live="polite"></div>
-  ${(m.places||[]).length?`<div class="actions" aria-label="نقاط الخريطة">${m.places.slice(0,24).map(p=>`<button type="button" data-action="map-place" data-name="${esc(p.name)}" data-lon="${esc(p.lon??"")}" data-lat="${esc(p.lat??"")}">${esc(p.name)}</button>`).join("")}</div>`:""}
-  <h2>وصف العلاقات المكانية</h2><p>${esc(m.relation_alt||m.relational_alternative_ar||m.desc)}</p>
-  <div class="notice"><strong>المصدر:</strong> ${esc(m.source)}<br><strong>درجة الثقة:</strong> ${esc(m.confidence)}</div>
-  ${places?`<div class="table-wrap"><table><caption>مواضع الخريطة وإحداثياتها الحديثة المقابلة</caption>
+  <h2 style="margin-top:1.6rem">مفتاح الخريطة</h2>
+  ${(m.legend||[]).length?`<ul class="axes">${m.legend.map(l=>`<li><strong>${esc(l.mark)}</strong><span>${esc(l.meaning)}</span></li>`).join('')}</ul>`:gapTag('لا مفتاح مسجل')}
+  <h2 style="margin-top:1.6rem">وصف العلاقات — بديل نصي كامل</h2>
+  <div class="prose"><p>${esc(m.relational_alternative_ar||m.relation_alt||m.desc||'فجوة: لا وصف علاقات مسجلًا.')}</p></div>
+  <h2 style="margin-top:1.6rem">المواضع بإحداثياتها</h2>
+  <div class="table-scroll"><table><caption>مواضع ${esc(m.title)} — إحداثيات حديثة مقابلة</caption>
   <thead><tr><th scope="col">الموضع</th><th scope="col">خط الطول</th><th scope="col">خط العرض</th></tr></thead>
-  <tbody>${places}</tbody></table></div>`:""}
-  `,m.title);
+  <tbody>${(m.places||[]).map(p=>`<tr><td><strong>${esc(p.name)}</strong></td><td dir="ltr">${esc(p.lon)}</td><td dir="ltr">${esc(p.lat)}</td></tr>`).join('')}</tbody></table></div>
+  <div class="notice"><p><strong>المصدر:</strong> ${esc(m.source||'غير مذكور — فجوة')}</p>
+  <p><strong>درجة الثقة:</strong> ${esc(m.confidence||'غير مذكورة — فجوة')}</p></div>
+  `,m.title,'atlas');
 }
 
-async function pedagogyView(id){
-  const hist=await fetchJSON("./data/historical.json");
-  if(id){
-    const h=hist.find(x=>x.id===id);
-    if(!h)throw new Error("منهج تاريخي غير موجود");
-    const mods=listOrEmpty(h.modules,m=>`<tr><td>${esc(m.code||"—")}</td><td>${esc(m.ar_name||m.name||"—")}</td><td dir="auto">${esc(m.original_name||"—")}</td></tr>`);
-    const urls=(h.urls||[]).map(u=>`<li>${extLink(u)}</li>`).join("");
-    render(`<p><a href="#/pedagogy">تاريخ تدريس التاريخ</a></p>
-    <h1>${esc(h.university_ar||h.degree_ar)}</h1>
-    ${h.university_en?`<p class="muted" dir="ltr" lang="en">${esc(h.university_en)}</p>`:""}
-    <p><span class="badge">${esc(h.country_ar||"")}</span> <span class="badge">${esc(h.era||"")}</span>
-       <span class="badge">${esc(h.year||"")}</span> <span class="badge">${esc(h.source_type_ar||"")}</span></p>
-    ${h.history_position_ar?`<p class="lead">${esc(h.history_position_ar)}</p>`:""}
-    <p>${esc(h.structure_notes_ar||"")}</p>
-    ${mods?`<div class="table-wrap"><table><caption>مكونات المنهج التاريخي</caption>
-    <thead><tr><th scope="col">الرمز</th><th scope="col">المكون بالعربية</th><th scope="col">الأصلي</th></tr></thead>
-    <tbody>${mods}</tbody></table></div>`:""}
-    ${(h.sources||[]).length?`<h2>المصادر</h2><ul>${h.sources.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:""}
-    ${urls?`<h2>روابط المصدر</h2><ul>${urls}</ul>`:""}
-    <div class="actions"><button type="button" data-action="print">طباعة</button></div>
-    `,h.university_ar);
-    return;
-  }
-  const cards=[...hist].sort((a,b)=>(a.year_start||9999)-(b.year_start||9999)).map(h=>`<article class="card">
-    <h2><a href="#/pedagogy/${esc(h.id)}">${esc(h.university_ar||h.degree_ar)}</a></h2>
-    <p class="muted">${esc(h.country_ar||"")} — ${esc(h.era||"")} — ${esc(h.year||"")}</p>
-    <p>${esc(h.history_position_ar||"")}</p>
-    <p><span class="badge">${esc(h.source_type_ar||"")}</span></p></article>`).join("");
-  render(`<h1>تاريخ تدريس التاريخ (${hist.length} منهجًا)</h1>
-  <p>كيف دُرّس التاريخ في حضارات وجامعات مختلفة، من ديوان التاريخ في الصين الإمبراطورية إلى المناهج الجامعية الحديثة، بنوع مصدر كل مدخل.</p>
-  <div class="grid">${cards}</div>`,"تاريخ تدريس التاريخ");
-}
-
-async function glossaryView(id,params){
-  const gloss=await fetchJSON("./data/glossary.json");
-  const q=(params&&params.get("q"))||"",page=+(params&&params.get("page"))||1;
-  let list=gloss.filter(g=>!q||norm([g.term,g.original,g.def,g.context].join(" ")).includes(norm(q)));
-  if(id){const hit=gloss.find(g=>g.id===id);if(hit)list=[hit,...list.filter(g=>g.id!==id)];}
-  const {items,page:p,pages}=paginate(list,page,40);
-  const conf=c=>c==="high"?"ثقة عالية":c==="medium"?"ثقة متوسطة":"يحتاج تحققًا";
-  const cards=items.map(g=>`<article class="card" id="term-${esc(g.id)}">
-    <h2>${esc(g.term)}</h2>
-    ${g.original?`<p><strong>المصطلح الأصلي:</strong> <span dir="auto">${esc(g.original)}</span>${g.language?" ("+esc(g.language)+")":""}</p>`
-      :`<p>${badge("المصطلح الأصلي يحتاج تحققًا")}</p>`}
-    <p>${esc(g.def)}</p>
-    ${g.context?`<p class="muted"><strong>سياق الاستعمال:</strong> ${esc(g.context)}</p>`:""}
-    <p><span class="badge">${esc(conf(g.confidence))}</span>
-    ${g.topic?`<a href="#/topic/${esc(g.topic)}">موضوعه في المنصة</a>`:""}</p>
-  </article>`).join("");
-  render(`<h1>معجم المصطلحات (${list.length} من ${gloss.length})</h1>
-  <p>المصطلح العربي وأصله ولغته وسياق استعماله حيث يثبت؛ ما لم يثبت موسوم «يحتاج تحققًا» ولا يُخترع له أصل.</p>
-  <form class="toolbar" data-filter-form="glossary">
-    <label>بحث<input type="search" name="q" value="${esc(q)}" placeholder="مصطلح عربي أو أصلي"></label>
-    <button type="submit">بحث</button>
-    <button type="button" data-action="download-glossary">تنزيل المعجم كاملًا (Markdown)</button>
+/* ================= المعجم ================= */
+async function glossaryView(params){
+  const g=await load('glossary.json');
+  const q=params.get('q')||'',nq=norm(q);
+  const list=nq?g.filter(x=>norm(x.term+' '+x.original+' '+x.def).includes(nq)):g;
+  const page=Math.max(1,parseInt(params.get('p')||'1',10)),per=40;
+  const pages=Math.max(1,Math.ceil(list.length/per));
+  const slice=list.slice((page-1)*per,page*per);
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">السطح</a> ← المعجم</p>
+  <h1>المعجم</h1>
+  <p class="lede">${num(g.length)} مصطلحًا بتعريفه وسياقه وأصله في لغته. ما لم يثبت أصله موسوم «يحتاج تحققًا» ولا يُخترع له أصل.</p>
+  <form class="sieve-row" id="glossSearch" role="search" style="margin-top:1rem">
+    <label class="sr-only" for="gq">ابحث في المعجم</label>
+    <input id="gq" type="search" value="${esc(q)}" placeholder="مصطلح بالعربية أو أصله… مثال: مفارقة، anachronisme، إكودار">
+    <button class="btn" type="submit">غربلة</button>
   </form>
-  ${items.length?`<div class="grid">${cards}</div>`:`<div class="notice">لا مصطلح يطابق «${esc(q)}».</div>`}
-  ${pager("glossary",p,pages,params||new URLSearchParams())}`,"المعجم");
-  announce(list.length+" مصطلحًا");
+  <p class="source-note">يُعرض ${num(slice.length)} من ${num(list.length)} مصطلحًا — الصفحة ${num(page)} من ${num(pages)}، بلا اقتطاع صامت.</p>
+  <div class="lesson-actions"><button class="btn ghost" id="glossCards" type="button">راجعها بطاقات لقى</button>
+  <button class="btn ghost" id="dlGloss" type="button">تنزيل المعجم Markdown</button></div>
+  <div id="glossFlash"></div></div>
+  <div class="terms">${slice.map(x=>`<article class="term"><strong>${esc(x.term)}</strong>
+    <p>${esc(x.def)}</p>
+    <p class="source-note">${x.original?`الأصل: <span dir="auto">${esc(x.original)}</span> (${esc(x.language||'لغة غير مذكورة')})`:'الأصل: يحتاج تحققًا — فجوة'}
+    ${x.context?' · '+esc(x.context):''}</p></article>`).join('')||'<p class="empty">لا مصطلح يطابق غربلتك.</p>'}</div>
+  <nav class="pager" aria-label="صفحات المعجم">
+    ${page>1?`<a class="btn ghost small" href="#/glossary?q=${encodeURIComponent(q)}&p=${page-1}">السابق</a>`:''}
+    <span>صفحة ${num(page)} / ${num(pages)}</span>
+    ${page<pages?`<a class="btn ghost small" href="#/glossary?q=${encodeURIComponent(q)}&p=${page+1}">التالي</a>`:''}
+  </nav>`,'المعجم','glossary');
+  $('#glossSearch').addEventListener('submit',e=>{
+    e.preventDefault();location.hash='#/glossary?q='+encodeURIComponent($('#gq').value.trim());
+  });
+  $('#glossCards').addEventListener('click',()=>{
+    renderFlash($('#glossFlash'),list.slice(0,60).map(x=>({k:'مصطلح',f:x.term,b:x.def+(x.original?' — الأصل: '+x.original:'')})),
+      'لا بطاقات.');
+    $('#glossFlash').scrollIntoView({behavior:'smooth'});
+  });
+  $('#dlGloss').addEventListener('click',()=>download('glossary.md',
+    '# المعجم\n\n'+g.map(x=>'## '+x.term+'\n\n'+x.def+'\n').join('\n')));
 }
 
+/* ================= عمق التدريس ================= */
+async function pedagogyView(){
+  const h=(await load('historical.json')).slice().sort((a,b)=>(b.year_start||0)-(a.year_start||0));
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">السطح</a> ← تاريخ التدريس</p>
+  <h1>عمق التدريس</h1>
+  <p class="lede">كيف دُرّس التاريخ نفسه عبر العصور: كلما نزلت في الصفحة نزلت في الزمن، من مناهج اليوم إلى دواوين التدوين الأولى. ${num(h.length)} منهجًا تاريخيًا بمصدره وحالته.</p></div>
+  <div class="deep-timeline">${h.map(x=>`<article class="deep-stop">
+    <span class="deep-year">${esc(x.year||x.era||'')}</span>
+    <h2 style="font-size:1.3rem">${esc(x.university_ar)}</h2>
+    <div class="tag-row">${tag(x.country_ar||'')}${tag(x.era||'')}${tag('نوع المصدر: '+(x.source_type_ar||'غير محدد النوع — فجوة'))}</div>
+    ${x.history_position_ar?`<p><strong>موضع التاريخ:</strong> ${esc(x.history_position_ar)}</p>`:''}
+    ${x.structure_notes_ar?`<p>${esc(x.structure_notes_ar)}</p>`:''}
+    ${(x.modules||[]).length?`<p><strong>وحدات/مواد:</strong> ${x.modules.map(m=>esc(typeof m==='string'?m:(m.name||m.title||''))).filter(Boolean).join(' · ')}</p>`:''}
+    ${(x.urls||[]).map(safeUrl).filter(Boolean).map((u,i)=>`<p><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">رابط المصدر ${num(i+1)} ↗</a></p>`).join('')}
+  </article>`).join('')}</div>
+  <p class="source-note">حيث نوع المصدر «غير محدد» فتلك فجوة توثيق معلنة، لا درجة ثقة مخترعة.</p>
+  `,'عمق التدريس','pedagogy');
+}
+
+/* ================= الغربال ================= */
+function highlight(text,nq){
+  const words=nq.split(' ').filter(w=>w.length>1);
+  let out=esc(text);
+  words.forEach(w=>{
+    const re=new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');
+    out=out.replace(re,'<mark>$1</mark>');
+  });
+  return out;
+}
 async function searchView(params){
-  const q=params.get("q")||"";
-  const [entries,units]=await Promise.all([
-    fetchJSON("./data/search.json"),
-    q?fetchJSON("./data/search-units.json").catch(()=>[]):Promise.resolve([])]);
-  const unitEntries=(units||[]).map(u=>({t:u[0],k:"وحدة جامعية",u:"#\/programme/"+u[3],
-    s:u[4]+" — "+u[5],a:(u[1]||"")+" "+(u[2]||"")+" وحدة مقرر"}));
-  const results=q?searchEntries([...entries,...unitEntries],q):[];
-  const page=+params.get("page")||1;
-  const {items,page:p,pages}=paginate(results,page,30);
-  const cards=items.map(({e})=>`<article class="card">
-    <h2><a href="${esc(e.u)}">${highlight(e.t,q)}</a></h2>
-    <p><span class="badge">${esc(e.k)}</span></p><p class="muted">${highlight(e.s||"",q)}</p></article>`).join("");
-  render(`<h1>البحث في المنصة</h1>
-  <form class="toolbar" data-filter-form="search">
-    <label>عبارة البحث<input type="search" name="q" value="${esc(q)}" placeholder="ابن خلدون، Cambridge، امتحان الأندلس…"></label>
-    <button type="submit">بحث</button>
-  </form>
-  ${q?`<p>وجدنا <strong>${results.length}</strong> نتيجة لـ«${esc(q)}» في المواضيع والامتحانات والبرامج ووحداتها والخرائط والمعجم وتاريخ التدريس.</p>`:""}
-  ${q&&!results.length?`<div class="notice">لا نتيجة تطابق كل كلمات «${esc(q)}». جرّب كلمات أقل أو صيغة أخرى؛ البحث يفهم الهمزات والتاء المربوطة و«ال» التعريف والأسماء الأصلية اللاتينية.</div>`:""}
-  <div class="grid">${cards}</div>
-  ${pager("search",p,pages,params)}`,"البحث");
-  announce(results.length+" نتيجة بحث");
+  const q=(params.get('q')||'').trim();
+  const nq=norm(q);
+  let body='';
+  if(q&&nq.replace(/ /g,'').length<2){
+    body=`<div class="notice"><p>غربال بحرف واحد يُغرقك بآلاف النتائج؛ اكتب حرفين على الأقل أو كلمة أدق.</p></div>`;
+  }else if(q){
+    const idx=await load('search.json');
+    const terms=nq.split(' ').filter(Boolean);
+    const scored=[];
+    for(const it of idx){
+      const hay=norm(it.t+' '+(it.a||'')+' '+(it.s||''));
+      if(!terms.every(t=>hay.includes(t)))continue;
+      let score=0;const nt=norm(it.t);
+      if(nt.includes(nq))score+=20;
+      if(norm(it.a||'').includes(nq))score+=6;
+      terms.forEach(t=>{if(nt.startsWith(t))score+=5;else if(nt.includes(t))score+=3;else score+=1});
+      score+=({'موضوع':4,'نموذج امتحان':3,'برنامج جامعي':2,'خريطة':2,'مصطلح':1,'منهج تاريخي':1})[it.k]||0;
+      scored.push({it,score});
+    }
+    scored.sort((a,b)=>b.score-a.score);
+    const groups={};
+    scored.forEach(({it,score})=>{(groups[it.k]=groups[it.k]||[]).push({it,score})});
+    const order=Object.keys(groups).sort((a,b)=>Math.max(...groups[b].map(x=>x.score))-Math.max(...groups[a].map(x=>x.score)));
+    body=`<p class="source-note">غربلة «${esc(q)}»: ${num(scored.length)} نتيجة في المواضيع والامتحانات والبرامج والخرائط والمصطلحات والمناهج التاريخية.
+      أجساد البطاقات الكاملة ومصادر الخرائط ليست مفهرسة بعد — نطاق البحث معلن كما هو.</p>`+
+      (scored.length?order.filter(k=>groups[k]).map(k=>`<section class="result-group">
+        <h2>${esc(k)} (${num(groups[k].length)})</h2>
+        <div class="result-list">${groups[k].slice(0,25).map(({it})=>`<a class="result" href="${esc(it.u)}">
+          <strong>${highlight(it.t,nq)}</strong><small>${esc((it.a||'').trim())}</small></a>`).join('')}</div>
+        ${groups[k].length>25?`<p class="source-note">و${num(groups[k].length-25)} نتيجة أخرى في هذه المجموعة — ضيّق غربلتك بكلمة إضافية.</p>`:''}
+      </section>`).join('')
+      :`<div class="notice gap"><p>لا نتيجة لـ«${esc(q)}» في الفهرس الحالي. قد تكون فجوة بيانات (جامعة أو اسم غير مسجل بعد) لا خطأ منك؛ جرّب صيغة أخرى أو الأصل الأجنبي.</p></div>`)+
+      `<div class="sieve-box"><h2>غربلة أعمق: أسماء الوحدات</h2>
+        <p>فهرس أسماء وحدات الجامعات ملف إضافي كبير (نحو 2.5MB قبل الضغط)؛ لا يُحمَّل إلا بطلبك صراحة، احترامًا لبيانات هاتفك.</p>
+        <button class="btn ghost" id="unitsBtn" type="button">حمّل فهرس الوحدات واغربل فيه</button>
+        <div id="unitsOut" style="margin-top:1rem"></div></div>`;
+  }
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">السطح</a> ← البحث</p>
+  <h1>الغربال</h1>
+  <p class="lede">بحث عربي يفهم التشكيل والهمزات والتاء المربوطة: «ابن خلدون» و«إكودار» و«كامبريدج» و«Cambridge» كلها تصل.</p>
+  <form class="sieve-box" id="sieveForm" role="search">
+    <div class="sieve-row">
+      <label class="sr-only" for="sq">كلمة الغربلة</label>
+      <input id="sq" type="search" value="${esc(q)}" placeholder="ماذا تبحث عنه في الطبقات؟" autocomplete="off">
+      <button class="btn" type="submit">غربلة</button>
+    </div>
+    <p class="source-note" style="margin:.6rem 0 0">أمثلة:
+      ${['ابن خلدون','إكودار','امتحان الأندلس','كامبريدج','الخرائطية'].map(x=>`<a href="#/search?q=${encodeURIComponent(x)}">${x}</a>`).join(' · ')}</p>
+  </form></div>${body}`,'الغربال','search');
+  $('#sieveForm').addEventListener('submit',e=>{
+    e.preventDefault();location.hash='#/search?q='+encodeURIComponent($('#sq').value.trim());
+  });
+  const ub=$('#unitsBtn');
+  if(ub)ub.addEventListener('click',async()=>{
+    ub.disabled=true;ub.textContent='جارٍ تحميل فهرس الوحدات…';
+    try{
+      const units=await load('search-units.json');
+      const terms=nq.split(' ').filter(Boolean);
+      const hits=units.filter(u=>terms.every(t=>norm(u.join(' ')).includes(t))).slice(0,40);
+      $('#unitsOut').innerHTML=hits.length?`<p class="source-note">${num(hits.length)} وحدة مطابقة (أول 40):</p>
+        <div class="result-list">${hits.map(u=>`<a class="result" href="#/programme/${encodeURIComponent(u[3])}">
+        <strong>${highlight(u[0]||u[1]||'',nq)}</strong><small>${esc(u[4]||'')} · ${esc(u[5]||'')} ${u[2]?'· '+esc(u[2]):''}</small></a>`).join('')}</div>`
+        :'<p class="empty">لا وحدة بهذا الاسم في الفهرس.</p>';
+      ub.textContent='حُمّل فهرس الوحدات';
+    }catch(e){ub.disabled=false;ub.textContent='تعذّر التحميل — حاول مجددًا'}
+  });
 }
 
+/* ================= عمق حفري ================= */
 async function progressView(){
-  const [topics,exams,gloss]=await Promise.all([
-    fetchJSON("./data/topics-index.json"),fetchJSON("./data/exams-index.json"),fetchJSON("./data/glossary.json")]);
-  const read=store.get("readTopics",[]),done=store.get("doneExams",[]),cards=store.get("flash",{});
-  const due=gloss.filter(g=>{const c=cards[g.id];return !c||c.due<=Date.now();});
-  const pct=(a,b)=>b?Math.round(a*100/b):0;
-  render(`<h1>تقدمي وبطاقات المراجعة</h1>
-  <p>كل شيء محفوظ على جهازك فقط. المراجعة المتباعدة: بطاقة تعرفها تعود بعد أيام، والتي تنساها تعود غدًا.</p>
-  <div class="stats">
-    <div class="stat"><b>${read.length}/${topics.length}</b>موضوعًا مقروءًا (${pct(read.length,topics.length)}%)</div>
-    <div class="stat"><b>${done.length}/${exams.length}</b>نموذجًا منجزًا (${pct(done.length,exams.length)}%)</div>
-    <div class="stat"><b>${due.length}</b>بطاقة مصطلح مستحقة اليوم</div>
+  const [topics,gloss]=await Promise.all([load('topics-index.json'),load('glossary.json')]);
+  const done=doneTopics();
+  const pct=topics.length?Math.round(done.length/topics.length*100):0;
+  const last=store.get('last',null);
+  setView(`<div class="view-head"><p class="crumb"><a href="#/">السطح</a> ← تقدّمي</p>
+  <h1>عمق حفري</h1>
+  <p class="lede">تقدّمك محفوظ في متصفحك فقط، لا يغادر جهازك. صدّره نسخة احتياطية أو استورده على جهاز آخر.</p></div>
+  <div class="stat-grid">
+    <div class="stat-box"><span class="num">${num(done.length)} / ${num(topics.length)}</span><p>درسًا أنجزتَه من مواضيع المنصة</p></div>
+    <div class="stat-box"><span class="num">${num(pct)}٪</span><p>عمق حفرك في طبقات المواضيع</p></div>
+    <div class="stat-box"><span class="num">${num(gloss.length)}</span><p>مصطلحًا في المعجم لبطاقات مراجعتك</p></div>
   </div>
-  <div class="progress-bar" role="img" aria-label="نسبة المواضيع المقروءة ${pct(read.length,topics.length)} بالمئة"><i style="width:${pct(read.length,topics.length)}%"></i></div>
-  <h2>بطاقة مراجعة</h2>
-  <div id="flash-zone"></div>
-  <div class="actions">
-    <button type="button" data-action="export-progress">تنزيل تقدمي (JSON)</button>
-    <label class="btn">استيراد تقدم<input type="file" id="import-progress" accept="application/json" class="sr-only"></label>
-    <button type="button" data-action="reset-progress">تصفير التقدم</button>
+  <div class="depth-meter" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="نسبة الدروس المنجزة"><i style="width:${pct}%"></i></div>
+  ${last?`<section class="continue-dig"><div><strong>آخر طبقة فتحتها</strong><p>${esc(last.title)}</p></div>
+    <a class="btn" href="#/topic/${encodeURIComponent(last.id)}">أكمل من هناك ←</a></section>`:''}
+  <h2 style="margin-top:1.8rem">دروس أنجزتها</h2>
+  ${done.length?`<div class="finds">${topics.filter(t=>done.includes(t.id)).map(t=>`<a class="find" href="#/topic/${encodeURIComponent(t.id)}">
+    <span class="find-code">${esc(t.domain)}</span><strong>${esc(t.title)}</strong>
+    <span class="tag-row"><span class="done-mark">✓ منجز</span>${tag(num(t.exam_count)+' نماذج امتحان')}</span></a>`).join('')}</div>`
+    :'<p class="empty">لم تُعلّم درسًا منجزًا بعد. ابدأ من <a href="#/morocco">حفرة المغرب</a> أو <a href="#/topics">اللقى والدروس</a>.</p>'}
+  <h2 style="margin-top:1.8rem">بطاقات لقى من المعجم</h2>
+  <div id="progFlash"></div>
+  <h2 style="margin-top:1.8rem">نسخة تقدّمك</h2>
+  <div class="lesson-actions">
+    <button class="btn ghost" id="exportBtn" type="button">تصدير التقدّم JSON</button>
+    <label class="btn ghost" for="importFile" style="cursor:pointer">استيراد تقدّم<input id="importFile" type="file" accept="application/json" class="sr-only"></label>
+    <button class="btn ghost" id="resetBtn" type="button">تصفير التقدّم</button>
   </div>
-  <h2>مواضيع قرأتها</h2>
-  ${read.length?`<ul>${topics.filter(t=>read.includes(t.id)).map(t=>`<li><a href="#/topic/${esc(t.id)}">${esc(t.title)}</a></li>`).join("")}</ul>`:`<p class="muted">لم توسم موضوعًا كمقروء بعد.</p>`}
-  `,"تقدمي");
-  showFlash(gloss);
-}
-function showFlash(gloss){
-  const zone=$("#flash-zone");if(!zone)return;
-  const cards=store.get("flash",{});
-  const due=gloss.filter(g=>{const c=cards[g.id];return !c||c.due<=Date.now();});
-  if(!due.length){zone.innerHTML=`<div class="notice">لا بطاقات مستحقة الآن. عد غدًا أو تصفح <a href="#/glossary">المعجم</a>.</div>`;return;}
-  const g=due[0];
-  zone.innerHTML=`<article class="card"><h3>${esc(g.term)}</h3>
-    ${g.original?`<p class="muted" dir="auto">${esc(g.original)}</p>`:""}
-    <details><summary>أظهر التعريف والسياق</summary><p>${esc(g.def)}</p>
-    ${g.context?`<p class="muted">${esc(g.context)}</p>`:""}</details>
-    <div class="actions">
-      <button type="button" data-action="flash" data-id="${esc(g.id)}" data-grade="again">نسيتها — غدًا</button>
-      <button type="button" data-action="flash" data-id="${esc(g.id)}" data-grade="good">أعرفها — بعد أيام</button>
-    </div><p class="muted">المستحقة المتبقية: ${due.length}</p></article>`;
-  zone.dataset.glossary="1";
-  window.__gloss=gloss;
+  <p class="source-note" id="progMsg" role="status"></p>
+  `,'عمق حفري','progress');
+  renderFlash($('#progFlash'),gloss.slice(0,80).map(x=>({k:'مصطلح',f:x.term,b:x.def})),'لا بطاقات.');
+  $('#exportBtn').addEventListener('click',()=>download('bayna-progress.json',
+    JSON.stringify({done:doneTopics(),last:store.get('last',null)},null,2)));
+  $('#importFile').addEventListener('change',async e=>{
+    try{
+      const d=JSON.parse(await e.target.files[0].text());
+      if(Array.isArray(d.done))store.set('done',d.done.filter(x=>typeof x==='string'));
+      if(d.last)store.set('last',d.last);
+      $('#progMsg').textContent='استُورد تقدّمك. حدّث الصفحة لتراه.';
+    }catch(err){$('#progMsg').textContent='ملف غير صالح؛ لم يتغير تقدّمك.'}
+  });
+  $('#resetBtn').addEventListener('click',()=>{
+    store.set('done',[]);store.set('last',null);
+    $('#progMsg').textContent='صُفّر تقدّمك المحلي.';
+  });
 }
 
-async function registryView(params){
-  const reg=await fetchJSON("./data/registry.json");
-  const q=params.get("q")||"",page=+params.get("page")||1;
-  const list=reg.units.filter(u=>!q||norm([u.name,...u.aliases,...u.original_names].join(" ")).includes(norm(q)));
-  const {items,page:p,pages}=paginate(list,page,30);
-  const rows=items.map(u=>`<tr><td>${esc(u.name)}</td>
-    <td>${u.aliases.length?esc(u.aliases.slice(0,3).join("؛ ")):"—"}</td>
-    <td>${esc(u.versions.join("، ")||"—")}</td>
-    <td>${u.programme_count}</td>
-    <td>${u.linked_topics.length?`<a href="#/topic/${esc(u.linked_topics[0])}">درس المنصة</a>`:"فجوة"}</td>
-    <td>${u.relation_flag?badge("علاقة اسم/دمج محتملة — يحتاج تحققًا"):"—"}</td></tr>`).join("");
-  render(`<h1>سجل أسماء الوحدات ومرادفاتها وإصداراتها (${list.length})</h1>
-  <p>${esc(reg.note)}</p>
-  <p>أسماء المواد تتغير وتندمج وتُضاف مع توسع البحث في الجامعات والمعاهد؛ هذا السجل الحي يربط الاسم بمرادفاته المحتملة وإصدارات سنواته وبرامجه ودرسه، بدل قوائم ثابتة تنكسر عند أول تغيير.</p>
-  <form class="toolbar" data-filter-form="registry">
-    <label>بحث في السجل<input type="search" name="q" value="${esc(q)}" placeholder="اسم وحدة حالي أو قديم أو أصلي"></label>
-    <button type="submit">بحث</button></form>
-  <div class="table-wrap"><table><caption>سجل أسماء الوحدات الجامعية</caption>
-  <thead><tr><th scope="col">الاسم</th><th scope="col">مرادفات/أسماء مرتبطة</th><th scope="col">إصدارات السنوات</th><th scope="col">برامج</th><th scope="col">الدرس</th><th scope="col">علاقة الاسم</th></tr></thead>
-  <tbody>${rows}</tbody></table></div>
-  ${pager("registry",p,pages,params)}`,"سجل أسماء الوحدات");
-}
-
-async function languagesView(){
-  const data=await fetchJSON("./data/languages.json");
-  const rows=data.languages.map(l=>`<tr><td>${esc(l.name_ar)}</td><td dir="ltr">${esc(l.code)}</td>
-    <td>${esc(l.tier)}</td><td>${esc(l.status)}</td><td>${esc(l.coverage)}</td></tr>`).join("");
-  render(`<h1>لغات المنصة ودرجات الترجمة</h1>
-  <p>${esc(data.note)}</p>
-  <div class="table-wrap"><table><caption>سجل اللغات ودرجاتها وتغطيتها الفعلية</caption>
-  <thead><tr><th scope="col">اللغة</th><th scope="col">الرمز</th><th scope="col">الدرجة</th><th scope="col">الحالة</th><th scope="col">التغطية</th></tr></thead>
-  <tbody>${rows}</tbody></table></div>
-  <p>الترجمة الضعيفة تحمل دائمًا تنبيه: «ترجمة آلية قد ترد فيها أخطاء». لا تُنشر ترجمة قبل اكتمال العربية ومراجعة درجتها.</p>
-  `,"اللغات");
-}
-
-function aboutView(){
-  render(`<h1>المنهج والمصادر ودرجات الثقة</h1>
-  <p class="lead">«بين الوثيقة والأثر» منصة مراجعة جامعية هدفها أن يجد طالب التاريخ والحضارة دروسه ومصادره داخل صفحة واحدة، في المغرب والجامعات الأخرى، دون قفز بين ملفات مبعثرة.</p>
-  <h2>حالة النسخة بصدق</h2><div class="notice">${esc(META.status_note)}</div>
-  <h2>قواعد العمل</h2>
-  <ul>
-    <li>كل ادعاء منسوب لمصدره ونوعه؛ ما لم يثبت بمصدر ثانٍ موسوم «يحتاج تحققًا».</li>
-    <li>البطاقات وعناصر الإجابة صياغة أصلية؛ مطبوعات الأساتذة المحمية لا تُعاد نشرها عامًا، بل درس أصلي وبيانات مصدر ورابطه الأصلي وحالة حقوقه.</li>
-    <li>النصوص التدريبية المركبة موسومة بتصرّفها ولا تُقدَّم اقتباسًا حرفيًا بلا طبعة ومترجم وصفحة.</li>
-    <li>البرامج كما تُدرَّس في بلدانها ببنيتها الأصلية، لا بإسقاط البنية المغربية عليها.</li>
-    <li>العربية أولًا وتُكمل قبل الترجمات. لا تتبع ولا حسابات؛ تقدمك على جهازك.</li>
-  </ul>
-  <h2>درجات الثقة</h2>
-  <ul>
-    <li><strong>مصدر رسمي — قيد المراجعة التخصصية:</strong> بيانات من مصدر الجامعة الرسمي، والمراجعة التخصصية الموقعة لم تتم بعد.</li>
-    <li><strong>جزئي:</strong> بنية أو وحدات ناقصة في المصدر المتاح.</li>
-    <li><strong>يحتاج تحققًا:</strong> مصدر غير رسمي أو بلا رابط أو بلا مصدر ثانٍ.</li>
-  </ul>
-  <h2>التراخيص والحقوق</h2>
-  <p>الشيفرة GPL-3.0-or-later، والمحتوى الأصلي CC BY-SA 4.0، وخرائط الأساس Natural Earth (ملك عام)،
-  والخط Noto Naskh Arabic برخصة SIL OFL 1.1. التفاصيل في <a href="./licenses.html">صفحة التراخيص</a>.</p>
-  <p><a href="#/registry">سجل أسماء الوحدات ومرادفاتها وإصداراتها</a> ·
-     <a href="#/languages">لغات المنصة ودرجات الترجمة</a> ·
-     <a href="#/coverage">خريطة تغطية المغرب</a></p>
-  <p>وجدت خطأ في اسم أو تاريخ أو نسبة؟ <a href="https://github.com/owlsfiles-ai/bayna-al-wathiqa-wal-athar/issues" rel="noopener">أبلغ عنه في قضايا المستودع</a> مع مصدر التصحيح.</p>
-  `,"المنهج والمصادر");
-}
-
-/* ---------- downloads ---------- */
-async function downloadTopic(id){
-  const t=await fetchJSON("./data/topic-"+id+".json");
-  const h=t.course_handout||{},aids=t.study_aids||{};
-  let md=`# ${t.title}\n\n> بين الوثيقة والأثر — ${t.handout_level_ar||""}، قيد المراجعة التخصصية\n\n`;
-  if(h.intro)md+=h.intro+"\n\n";
-  if((t.official_axes||[]).length)md+="## المحاور\n"+t.official_axes.map(a=>"- "+a.title).join("\n")+"\n\n";
-  for(const c of h.chapters||[])md+=`## ${c.title}\n\n${c.body}\n\n`;
-  if(aids.summary)md+=`## خلاصة للمراجعة\n\n${aids.summary}\n\n`;
-  if((aids.key_dates||[]).length)md+="## تواريخ مفتاحية\n"+aids.key_dates.map(d=>`- **${d.date}** — ${d.event}`).join("\n")+"\n\n";
-  if((aids.glossary||[]).length)md+="## مصطلحات\n"+aids.glossary.map(g=>`- **${g.term}**: ${g.def}`).join("\n")+"\n\n";
-  if((aids.self_test||[]).length)md+="## اختبار ذاتي بعناصر إجابة\n"+aids.self_test.map(s=>`### ${s.q||s.question}\n\n${s.answer_elements||s.answer||""}`).join("\n\n")+"\n\n";
-  if((t.core_bibliography||[]).length)md+="## ببليوغرافيا أساسية\n"+t.core_bibliography.map(b=>`- ${b.author}، *${b.title}*${b.publication?" ("+b.publication+")":""}`).join("\n")+"\n";
-  downloadFile(id+".md",md);
-}
-async function downloadExam(id,mode){
-  const e=await fetchJSON("./data/exam-"+id+".json");
-  const va=e.verified_answer||{};
-  let md=`# ${e.title}\n\n> نموذج تدريبي مقترح من منصة «بين الوثيقة والأثر» — ليس ورقة امتحان رسمية.\n\n## نص النموذج\n\n${e.content||e.prompt||""}\n\n`;
-  if(e.document_status_ar)md+=`> حالة النص: ${e.document_status_ar}\n\n`;
-  if(mode==="full"){
-    if((e.correction_grid||[]).length)md+="## شبكة التصحيح (/20)\n\n| المعيار | النقاط | الوصف |\n|---|---|---|\n"+
-      e.correction_grid.map(g=>`| ${g.criterion||g.label||""} | ${g.points??""} | ${g.descriptor||g.note||""} |`).join("\n")+"\n\n";
-    md+=`## عناصر الإجابة المقترحة (قيد المراجعة التخصصية)\n\n${va.body||""}\n\n`;
-    const src=va.sources||e.sources||[];
-    if(src.length)md+="## المصادر\n"+src.map(s=>"- "+(typeof s==="string"?s:s.title||"")).join("\n")+"\n";
-  }
-  downloadFile(id+(mode==="full"?"-with-answer":"-question")+".md",md);
-}
-async function downloadProgramme(id){
-  const p=await fetchJSON("./data/programme-"+id+".json");
-  let md=`# ${p.institution}\n\n- البلد: ${p.country_ar||""}\n- المدينة: ${p.city||"غير مذكورة في المصدر"}\n- البرنامج: ${p.label||""}\n- الشهادة: ${p.degree_ar||p.degree||""}\n- لغة التدريس: ${p.language_ar||""}\n- سنة الدليل: ${p.catalogue_year_ar||""}\n- نوع المصدر: ${p.source_type_ar||""}\n- الحالة: ${p.status_ar||""}\n\n`;
-  if(p.structure_notes_ar)md+=`## بنية البرنامج\n\n${p.structure_notes_ar}\n\n`;
-  for(const s of p.semesters||[]){
-    md+=`## ${s.label||""}\n\n| الرمز | الوحدة | العنوان الأصلي | النوع | الأرصدة |\n|---|---|---|---|---|\n`;
-    for(const u of s.units||[])md+=`| ${u.code||""} | ${u.name||u.title_ar||""} | ${u.original_name||""} | ${u.type_ar||""} | ${u.credits??""} |\n`;
-    md+="\n";
-  }
-  if((p.urls||[]).length)md+="## روابط المصدر\n"+p.urls.map(u=>"- "+u).join("\n")+"\n";
-  downloadFile(id+".md",md);
-}
-async function downloadGlossary(){
-  const gloss=await fetchJSON("./data/glossary.json");
-  const md="# معجم مصطلحات «بين الوثيقة والأثر»\n\n"+gloss.map(g=>
-    `## ${g.term}\n\n${g.original?`- المصطلح الأصلي: ${g.original}${g.language?" ("+g.language+")":""}\n`:"- المصطلح الأصلي: يحتاج تحققًا\n"}- التعريف: ${g.def}\n${g.context?"- السياق: "+g.context+"\n":""}`).join("\n");
-  downloadFile("glossary.md",md);
-}
-
-/* ---------- global actions ---------- */
-document.addEventListener("click",async ev=>{
-  const skip=ev.target.closest("[data-skip]");
-  if(skip){ev.preventDefault();$("#main").focus();return;}
-  const btn=ev.target.closest("[data-action]");
-  if(!btn)return;
-  const a=btn.dataset.action,id=btn.dataset.id;
-  try{
-    if(a==="reload")location.reload();
-    else if(a==="print"){document.querySelectorAll("details").forEach(d=>d.open=true);window.print();}
-    else if(a==="share")sharePage(btn.dataset.title||document.title);
-    else if(a==="toggle-read"){
-      let r=store.get("readTopics",[]);
-      r=r.includes(id)?r.filter(x=>x!==id):[...r,id];store.set("readTopics",r);route();
-    }
-    else if(a==="toggle-done"){
-      let r=store.get("doneExams",[]);
-      r=r.includes(id)?r.filter(x=>x!==id):[...r,id];store.set("doneExams",r);route();
-    }
-    else if(a==="download-topic")await downloadTopic(id);
-    else if(a==="download-exam")await downloadExam(id,btn.dataset.mode);
-    else if(a==="download-programme")await downloadProgramme(id);
-    else if(a==="download-glossary")await downloadGlossary();
-    else if(a==="cite-programme"){
-      const p=await fetchJSON("./data/programme-"+id+".json");
-      copyText(`«${p.institution} — ${p.label||""}»، منصة بين الوثيقة والأثر، ${location.href} (نوع المصدر: ${p.source_type_ar||""}، الحالة: ${p.status_ar||""})`,"نُسخت الإحالة");
-    }
-    else if(a==="clear-compare"){store.set("compare",[]);route();}
-    else if(a==="map-place"){
-      const info=$("#map-place-info");
-      if(info)info.innerHTML=`<div class="notice"><strong>${esc(btn.dataset.name)}</strong> — خط الطول ${esc(btn.dataset.lon||"—")}، خط العرض ${esc(btn.dataset.lat||"—")} (إحداثيات حديثة مقابلة للموضع التاريخي).</div>`;
-      announce(btn.dataset.name);
-    }
-    else if(a==="map-zoom"){
-      const inner=$("#map-inner");if(!inner)return;
-      let z=parseFloat(inner.dataset.zoom||"1");
-      z=btn.dataset.dir==="in"?Math.min(3,z*1.4):btn.dataset.dir==="out"?Math.max(1,z/1.4):1;
-      inner.dataset.zoom=z;inner.style.width=(z*100)+"%";
-      announce("تكبير الخريطة "+Math.round(z*100)+" بالمئة");
-    }
-    else if(a==="flash"){
-      const cards=store.get("flash",{});const cur=cards[id]||{interval:1};
-      const interval=btn.dataset.grade==="good"?Math.min(60,Math.max(3,cur.interval*2.5)):1;
-      cards[id]={interval,due:Date.now()+interval*864e5};store.set("flash",cards);
-      if(window.__gloss)showFlash(window.__gloss);
-    }
-    else if(a==="export-progress"){
-      downloadFile("bayna-progress.json",JSON.stringify({
-        readTopics:store.get("readTopics",[]),doneExams:store.get("doneExams",[]),
-        compare:store.get("compare",[]),flash:store.get("flash",{})},null,2),"application/json");
-    }
-    else if(a==="reset-progress"){
-      ["readTopics","doneExams","compare","flash","last"].forEach(k=>store.set(k,k==="flash"?{}:k==="last"?null:[]));
-      route();
-    }
-  }catch(err){errorView(err);}
-});
-document.addEventListener("change",ev=>{
-  const layer=ev.target.closest("[data-map-layer]");
-  if(layer){
-    const svgEl=document.querySelector("#map-inner svg");
-    if(svgEl){
-      const sel=layer.dataset.mapLayer==="labels"?"text":
-                layer.dataset.mapLayer==="places"?"circle":"path[fill*='url']";
-      svgEl.querySelectorAll(sel).forEach(el=>el.style.display=layer.checked?"":"none");
-    }
-    return;
-  }
-  const cb=ev.target.closest("[data-compare]");
-  if(cb){
-    let c=store.get("compare",[]);
-    if(cb.checked){if(c.length>=3){cb.checked=false;announce("المقارنة لثلاثة برامج كحد أقصى");return;}c=[...c,cb.dataset.compare];}
-    else c=c.filter(x=>x!==cb.dataset.compare);
-    store.set("compare",c);announce("برامج المقارنة: "+c.length);
-    return;
-  }
-  if(ev.target.id==="import-progress"&&ev.target.files[0]){
-    ev.target.files[0].text().then(t=>{
-      const j=JSON.parse(t);
-      if(Array.isArray(j.readTopics))store.set("readTopics",j.readTopics);
-      if(Array.isArray(j.doneExams))store.set("doneExams",j.doneExams);
-      if(Array.isArray(j.compare))store.set("compare",j.compare.slice(0,3));
-      if(j.flash&&typeof j.flash==="object")store.set("flash",j.flash);
-      announce("استُورد التقدم");route();
-    }).catch(()=>announce("ملف تقدم غير صالح"));
-  }
-});
-document.addEventListener("submit",ev=>{
-  const lesson=ev.target.closest("[data-lesson-search]");
-  if(lesson){
-    ev.preventDefault();
-    const q=new FormData(lesson).get("lq")||"";
-    app.querySelectorAll("mark[data-lesson]").forEach(m=>m.replaceWith(m.textContent));
-    let count=0;
-    if(String(q).trim().length>=2){
-      const walker=document.createTreeWalker(app,NodeFilter.SHOW_TEXT);
-      const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
-      for(const node of nodes){
-        if(node.parentElement.closest("button,summary,script,style"))continue;
-        const idx=node.textContent.indexOf(q);
-        if(idx<0)continue;
-        const mark=document.createElement("mark");mark.dataset.lesson="1";
-        mark.textContent=node.textContent.slice(idx,idx+String(q).length);
-        const after=document.createTextNode(node.textContent.slice(idx+String(q).length));
-        node.textContent=node.textContent.slice(0,idx);
-        node.parentNode.insertBefore(after,node.nextSibling);
-        node.parentNode.insertBefore(mark,after);
-        count++;
-      }
-      const first=app.querySelector("mark[data-lesson]");
-      if(first)first.scrollIntoView({block:"center"});
-    }
-    const label=lesson.querySelector("[data-lesson-count]");
-    if(label)label.textContent=q?count+" موضعًا في الدرس":"";
-    return;
-  }
-  const form=ev.target.closest("[data-filter-form]");
-  if(form){
-    ev.preventDefault();
-    const q=new URLSearchParams(new FormData(form));
-    for(const [k,v] of [...q])if(!v)q.delete(k);
-    location.hash="#/"+form.dataset.filterForm+(q.toString()?"?"+q:"");
-  }
-});
-$("#global-search").addEventListener("submit",ev=>{
-  ev.preventDefault();
-  const q=$("#global-q").value.trim();
-  location.hash="#/search"+(q?"?q="+encodeURIComponent(q):"");
-});
-window.addEventListener("beforeprint",()=>document.querySelectorAll("details").forEach(d=>d.open=true));
-/* map drag-pan */
-document.addEventListener("pointerdown",ev=>{
-  const viewer=ev.target.closest("#map-viewer");if(!viewer)return;
-  let x=ev.clientX,y=ev.clientY;viewer.setPointerCapture(ev.pointerId);
-  const move=e=>{viewer.scrollLeft-=e.clientX-x;viewer.scrollTop-=e.clientY-y;x=e.clientX;y=e.clientY;};
-  const up=()=>{viewer.removeEventListener("pointermove",move);viewer.removeEventListener("pointerup",up);};
-  viewer.addEventListener("pointermove",move);viewer.addEventListener("pointerup",up);
-});
-
-/* theme + font */
-function syncThemeBtn(){
-  const t=store.get("theme","auto");
-  $("#theme-btn").textContent="المظهر: "+(t==="dark"?"ليلي":t==="light"?"نهاري":"تلقائي");
-}
-$("#theme-btn").addEventListener("click",()=>{
-  const cur=store.get("theme","auto");
-  const next=cur==="auto"?"dark":cur==="dark"?"light":"auto";
-  store.set("theme",next);
-  if(next==="auto")document.documentElement.removeAttribute("data-theme");
-  else document.documentElement.dataset.theme=next;
-  try{next==="auto"?localStorage.removeItem("bw-theme"):localStorage.setItem("bw-theme",next);}catch(e){}
-  syncThemeBtn();
-});
-$("#font-btn").addEventListener("click",()=>{
-  const cur=document.documentElement.dataset.font||"normal";
-  const next=cur==="normal"?"large":cur==="large"?"xlarge":"normal";
-  if(next==="normal")document.documentElement.removeAttribute("data-font");
-  else document.documentElement.dataset.font=next;
-  try{next==="normal"?localStorage.removeItem("bw-font"):localStorage.setItem("bw-font",next);}catch(e){}
-  announce("حجم الخط: "+(next==="large"?"كبير":next==="xlarge"?"أكبر":"عادي"));
-});
-
-/* ---------- router ---------- */
+/* ================= الموجّه والبوصلة ================= */
 async function route(){
-  const {parts,params}=parseHash();
+  const raw=location.hash.replace(/^#\/?/,'');
+  const [path,qs]=raw.split('?');
+  const parts=path.split('/').filter(Boolean).map(decodeURIComponent);
+  const params=new URLSearchParams(qs||'');
+  closeCompass();
   try{
-    if(!META)META=await fetchJSON("./data/meta.json");
-    const [head,arg]=parts;
-    if(!head)await homeView();
-    else if(head==="topics")await topicsView(params);
-    else if(head==="topic")await topicView(arg);
-    else if(head==="programmes")await programmesView(params);
-    else if(head==="programme")await programmeView(arg);
-    else if(head==="compare")await compareView();
-    else if(head==="coverage")await coverageView(params);
-    else if(head==="exams")await examsView(params);
-    else if(head==="exam")await examView(arg);
-    else if(head==="maps")await mapsView();
-    else if(head==="map")await mapView(arg);
-    else if(head==="pedagogy")await pedagogyView(arg);
-    else if(head==="glossary")await glossaryView(arg,params);
-    else if(head==="search")await searchView(params);
-    else if(head==="progress")await progressView();
-    else if(head==="registry")await registryView(params);
-    else if(head==="languages")await languagesView();
-    else if(head==="about")aboutView();
-    else render(`<h1>صفحة غير موجودة</h1><p>الرابط «${esc(location.hash)}» لا يقابل قسمًا في المنصة.</p>
-      <div class="actions"><a class="btn btn-primary" href="#/">الرئيسية</a><a class="btn" href="#/search">البحث</a></div>`,"غير موجودة");
-  }catch(err){errorView(err);}
+    if(!parts.length)return await homeView();
+    switch(parts[0]){
+      case 'morocco':return await moroccoView(parts[1],parts[2]);
+      case 'world':return await worldView(params);
+      case 'programme':return await programmeView(parts[1]);
+      case 'topics':return await topicsView(params);
+      case 'topic':return await topicView(parts[1]);
+      case 'exams':return await examsView(params);
+      case 'exam':return await examView(parts[1]);
+      case 'atlas':return await atlasView();
+      case 'map':return await mapView(parts[1]);
+      case 'glossary':return await glossaryView(params);
+      case 'pedagogy':return await pedagogyView();
+      case 'search':return await searchView(params);
+      case 'progress':return await progressView();
+      default:
+        setView(`<div class="view-head"><h1>طبقة غير موجودة</h1>
+        <p class="lede">هذا المسار لا يقود إلى طبقة معروفة في الموقع.</p>
+        <p><a class="btn" href="#/">عودة إلى السطح</a></p></div>`,'غير موجود','home');
+    }
+  }catch(e){fail(e)}
 }
-window.addEventListener("hashchange",route);
-syncThemeBtn();
+/* روابط أقسام الدرس (#sec-...) ليست مسارات */
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="#sec-"]');
+  if(!a)return;
+  e.preventDefault();
+  const el=document.getElementById(a.getAttribute('href').slice(1));
+  if(el){el.scrollIntoView({behavior:'smooth'});el.setAttribute('tabindex','-1');el.focus({preventScroll:true})}
+});
+let lastHash='';
+window.addEventListener('hashchange',()=>{
+  if(location.hash.startsWith('#sec-'))return;
+  if(location.hash===lastHash)return;
+  lastHash=location.hash;route();
+});
+
+/* البوصلة */
+const layer=$('#compassLayer'),compassBtn=$('#compassBtn');
+let lastFocus=null;
+function openCompass(){
+  lastFocus=document.activeElement;
+  layer.hidden=false;compassBtn.setAttribute('aria-expanded','true');
+  document.body.style.overflow='hidden';
+  $('#compassClose').focus();
+}
+function closeCompass(){
+  if(layer.hidden)return;
+  layer.hidden=true;compassBtn.setAttribute('aria-expanded','false');
+  document.body.style.overflow='';
+  if(lastFocus)lastFocus.focus({preventScroll:true});
+}
+compassBtn.addEventListener('click',openCompass);
+$('#compassClose').addEventListener('click',closeCompass);
+layer.addEventListener('click',e=>{if(e.target===layer)closeCompass()});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeCompass();
+  if(e.key==='Tab'&&!layer.hidden){
+    const f=$$('a[href],button',layer).filter(el=>el.offsetParent!==null);
+    if(!f.length)return;
+    const first=f[0],last=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+  }
+});
+/* المظهر والخط */
+const themes=[['','تلقائي'],['light','نهاري'],['dark','ليلي']];
+const fonts=[['','عادي'],['large','كبير'],['xlarge','أكبر']];
+function cyclePref(key,rootAttr,options,stateEl){
+  const cur=document.documentElement.dataset[rootAttr]||'';
+  const next=options[(options.findIndex(o=>o[0]===cur)+1)%options.length];
+  if(next[0])document.documentElement.dataset[rootAttr]=next[0];
+  else delete document.documentElement.dataset[rootAttr];
+  store.set(key,next[0]);stateEl.textContent=next[1];
+}
+function initPrefs(){
+  const t=document.documentElement.dataset.theme||'';
+  $('#themeState').textContent=(themes.find(o=>o[0]===t)||themes[0])[1];
+  const f=document.documentElement.dataset.font||'';
+  $('#fontState').textContent=(fonts.find(o=>o[0]===f)||fonts[0])[1];
+}
+$('#themeBtn').addEventListener('click',()=>cyclePref('theme','theme',themes,$('#themeState')));
+$('#fontBtn').addEventListener('click',()=>cyclePref('font','font',fonts,$('#fontState')));
+$('#printBtn').addEventListener('click',()=>{closeCompass();window.print()});
+initPrefs();
+lastHash=location.hash;
 route();
-if("serviceWorker" in navigator){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-}
+
+document.addEventListener('click',e=>{if(e.target.closest('[data-print]'))window.print();});

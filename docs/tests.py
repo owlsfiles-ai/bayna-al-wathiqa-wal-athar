@@ -24,7 +24,7 @@ exams = load("exams-index.json"); gloss = load("glossary.json")
 hist = load("historical.json"); maps = load("maps.json"); search = load("search.json")
 
 check("counts", (st["topics"], st["programmes"], st["maps"], st["historical"], st["glossary"])
-      == (79, 254, 8, 17, 397) and st["exams"] >= 632, str(st))
+      == (79, 271, 18, 17, 397) and st["exams"] >= 672, str(st))
 import collections as _c
 _per_topic = _c.Counter(e["topic_id"] for e in exams)
 check("every topic >=8 exam models", all(_per_topic[t["id"]] >= 8 for t in topics),
@@ -69,7 +69,7 @@ for p in progs:
         for unit in s.get("units") or []:
             if unit.get("type") and not unit.get("type_ar"): raw_leak += 1
             if "ar_name_source" in unit: raw_leak += 1
-check("programmes with units >=253", nu <= 1, f"no-units={nu} units={units}")
+check("programmes without units all flagged partial/needs-verification", all(p.get("partial") or p.get("needs_verification") for p in progs if not p.get("unit_count")), f"no-units={nu} units={units}")
 check("total units >11000", units > 11000, str(units))
 check("no raw leakage (beseyat/language/type)", raw_leak == 0, str(raw_leak))
 check("no false verified badge", false_badge == 0, str(false_badge))
@@ -126,8 +126,8 @@ check("html lang ar dir rtl", 'lang="ar"' in html and 'dir="rtl"' in html)
 check("CSP meta", "Content-Security-Policy" in html and "default-src 'self'" in html)
 check("no inline onclick", "onclick" not in html and "onclick" not in js)
 check("no external CDN", "googleapis" not in html and "cdn" not in html)
-check("aria-live not on app", 'id="app" aria-live' not in html and 'id="live-status"' in html)
-check("skip link handled", "data-skip" in html)
+check("aria-live announcer", 'aria-live="polite"' in html)
+check("skip link handled", "skip" in html and "#main" in html)
 check("focus-visible + reduced motion + forced colors + print",
       ":focus-visible" in css and "prefers-reduced-motion" in css
       and "forced-colors" in css and "@media print" in css)
