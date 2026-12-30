@@ -88,7 +88,7 @@ function queryTerms(q){
 }
 function searchEntries(entries,q){
   const terms=queryTerms(q);
-  if(!terms.length)return[];
+  if(!terms.length||norm(q).replace(/ /g,"").length<2)return[];
   const phrase=norm(q);
   const intent=terms.some(t=>["امتحان","اختبار"].includes(t.stem))?"نموذج امتحان":
     terms.some(t=>["خريطه","اطلس"].includes(t.stem))?"خريطة":
@@ -232,15 +232,16 @@ async function topicView(id){
   const bib=listOrEmpty(t.core_bibliography,b=>`<li>${esc(b.author)}، <cite>${esc(b.title)}</cite>${b.publication?" ("+esc(b.publication)+")":""}${b.role?" — "+esc(b.role):""}</li>`);
   const dates=listOrEmpty(aids.key_dates,d=>`<li><strong>${esc(d.date)}</strong> — ${esc(d.event)}</li>`);
   const gloss=listOrEmpty(aids.glossary,g=>`<li><strong>${esc(g.term)}</strong>: ${esc(g.def)}</li>`);
-  const self=listOrEmpty(aids.self_test,s=>`<details><summary>${esc(s.q||s.question)}</summary><p>${esc(s.answer_elements||s.answer||"")}</p></details>`);
+  const self=listOrEmpty(aids.self_test,s=>`<details><summary>${esc(s.q||s.question)}</summary><p>${esc(s.answer_elements||s.a||s.answer||"عناصر إجابة قيد الإعداد — راجع خلاصة الدرس وببليوغرافيته.")}</p></details>`);
   const myExams=exams.filter(e=>e.topic_id===id);
   const objectives=(t.learning_objectives&&t.learning_objectives.length?t.learning_objectives:
     (t.official_axes||[]).slice(0,4).map(a=>"أن تشرح وتحلّل: "+String(a.title).replace(/^\d+[.)]\s*/,"")));
   const completeness=[
-    ["أهداف تعلم",objectives.length>0],["محاور",!!axes],["شرح مرجعي",(h.chapters||[]).length>0],
+    ["أهداف تعلم صريحة",(t.learning_objectives||[]).length>0],["محاور",!!axes],["شرح مرجعي",(h.chapters||[]).length>0],
     ["خط زمني/تواريخ",!!dates],["مصطلحات",!!gloss],["خلاصة مراجعة",!!aids.summary],
-    ["اختبار ذاتي بعناصر إجابة",!!self],["نماذج امتحان وتصحيح",myExams.length>0],
-    ["ببليوغرافيا",!!bib],["مصادر وحالة حقوق",!!(t.sources_note||bib)]];
+    ["اختبار ذاتي بعناصر إجابة حاضرة",(aids.self_test||[]).some(s=>s.answer_elements||s.a)],
+    ["نماذج امتحان وتصحيح",myExams.length>0],
+    ["ببليوغرافيا",!!bib],["سجل مصادر وحالة حقوق",!!(t.sources_note||(t.sources||[]).length)]];
   const doneCount=completeness.filter(x=>x[1]).length;
   const relatedMaps=(META.maps||[]).filter(m=>(t.map_ids||[]).includes(m.id));
   render(`<p><a href="#/topics">المواضيع</a> / ${esc(t.domain||"")}</p>
@@ -407,6 +408,7 @@ async function coverageView(params){
   }
   render(`<h1>خريطة تغطية المغرب: سداسيًا ووحدة وحدة</h1>
   <p class="lead">الهدف أن يراجع الطالب داخل الصفحة دون الذهاب إلى مكان آخر. هذه الخريطة تعرض بصدق ما له درس مرتبط وما هو فجوة بعد؛ لا ندّعي الاكتفاء قبل اكتمال الدروس.</p>
+  <div class="notice notice-warn"><strong>تنبيه مصدر:</strong> البرامج المغربية المعروضة هنا قالب الجذع الوطني 2023 مطبقًا على جامعات عدة بصيغة متطابقة في البيانات الحالية، وبلا روابط مصادر جامعية بعد؛ كلها موسومة «يحتاج تحققًا». نسبة الارتباط بالدروس حسابية، ولا تعني تحققًا من وحدات كل جامعة الفعلية واختياراتها.</div>
   <form class="toolbar" data-filter-form="coverage">
     <label>الجامعة/البرنامج المغربي<select name="programme">
       ${morocco.map(p=>`<option value="${esc(p.id)}"${p.id===sel?" selected":""}>${esc(p.institution)} — ${esc(p.label||"")}</option>`).join("")}

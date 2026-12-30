@@ -76,6 +76,18 @@ ctx = sum(1 for g in gloss if g.get("context"))
 check("glossary original >=390/397", orig >= 390, str(orig))
 check("glossary context 397/397", ctx == 397, str(ctx))
 
+# self-test displayed fields (red-team post blocker)
+empty_q = empty_a = bad_dates = 0
+for t in topics:
+    d = load(f"topic-{t['id']}.json"); aids = d.get("study_aids") or {}
+    if not isinstance(aids.get("key_dates", []), list): bad_dates += 1
+    for s in aids.get("self_test") or []:
+        if not isinstance(s, dict) or not (s.get("q") or "").strip(): empty_q += 1
+        elif not (s.get("answer_elements") or "").strip(): empty_a += 1
+check("self-test questions displayed", empty_q == 0, str(empty_q))
+check("self-test answers present >=240", empty_a <= 68, f"empty-answers={empty_a}")
+check("key_dates always list", bad_dates == 0, str(bad_dates))
+
 thin = [t for t in topics if t["word_count"] < 350]
 check("thin topics <350 reduced", len(thin) <= 26, f"{len(thin)}: {[t['id'] for t in thin]}")
 six = ["philosophy-historiography", "auxiliary-sciences", "ancient-north-africa",

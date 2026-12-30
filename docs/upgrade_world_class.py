@@ -163,6 +163,23 @@ for t in topics_i:
     else: level="بطاقة أولية قيد الإكمال"
     d["handout_level_ar"]=level
     d["review_status_ar"]="صياغة أصلية قيد المراجعة التخصصية"
+    # normalize study aids schemas (red-team post: self-test displayed empty)
+    aids=d.get("study_aids")
+    if isinstance(aids,dict):
+        if isinstance(aids.get("key_dates"),str):
+            aids["key_dates"]=[]  # editorial note, not dates
+        norm_self=[]
+        for s in aids.get("self_test") or []:
+            if isinstance(s,str):
+                norm_self.append({"q":s,"answer_elements":"","answer_status":"قيد الإعداد"})
+            elif isinstance(s,dict):
+                q=s.get("q") or s.get("question") or ""
+                a=s.get("answer_elements") or s.get("a") or s.get("answer") or ""
+                if isinstance(a,list): a="؛ ".join(str(x) for x in a)
+                a=str(a)
+                if q: norm_self.append({"q":q,"answer_elements":a,
+                                        "answer_status":"حاضرة" if a else "قيد الإعداد"})
+        aids["self_test"]=norm_self
     topic_full[t["id"]]=d
     dump(f"topic-{t['id']}.json", d)
     t.update({"word_count":wc,"has_handout":wc>=120,"handout_level_ar":level})
