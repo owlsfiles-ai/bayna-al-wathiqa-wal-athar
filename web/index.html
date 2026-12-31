@@ -21,8 +21,6 @@
 </head>
 <body>
 <a class="skip" href="#main" data-i18n="skip_to_content">تخطَّ إلى المحتوى</a>
-
-<!-- ترويسة واحدة: علامة وتنقل رئيس وبحث ومظهر ولوحة أوامر -->
 <header class="site-sign">
   <a class="sign-brand" href="#/" aria-label="بين الوثيقة والأثر — الفهرس الحي">
     <svg viewBox="0 0 44 44" aria-hidden="true" focusable="false" class="sign-mark">
@@ -47,7 +45,7 @@
     </button>
     <button class="tool-btn" id="themeBtn" type="button" aria-label="المظهر: تلقائي أو نهاري أو ليلي">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor" stroke="none"/></svg>
-      <span class="tool-label" id="themeState">تلقائي</span>
+      <span class="tool-label" id="themeState" aria-live="polite">تلقائي</span>
     </button>
     <button class="tool-btn compass-btn" id="compassBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="كل الأقسام والتفضيلات">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -55,8 +53,6 @@
     </button>
   </div>
 </header>
-
-<!-- لوحة الأوامر: بحث فوري وقفز للأقسام وتفضيلات -->
 <div class="compass-layer" id="compassLayer" role="dialog" aria-modal="true" aria-labelledby="compassTitle" hidden>
   <div class="compass-sheet">
     <div class="compass-head">
@@ -70,10 +66,11 @@
     </div>
     <form class="palette-search" id="paletteForm" role="search">
       <label class="sr-only" for="paletteInput">بحث فوري في المواضيع والبرامج والامتحانات والخرائط والمصطلحات</label>
-      <input id="paletteInput" type="search" placeholder="ابحث: ابن خلدون، الأندلس، كامبريدج، فلسطين…" autocomplete="off"
+      <input id="paletteInput" type="search" placeholder="ابحث: ابن خلدون، الأندلس…" autocomplete="off"
              role="combobox" aria-expanded="false" aria-controls="paletteResults" aria-autocomplete="list">
     </form>
     <div class="palette-results" id="paletteResults" role="listbox" aria-label="نتائج البحث الفوري"></div>
+    <div class="palette-aux" id="paletteAux"></div>
     <nav class="compass-routes" aria-label="أقسام الموقع">
       <a href="morocco/"><strong data-i18n="nav_morocco">المغرب</strong><small data-i18n="card_morocco_desc">جامعة ← سداسي ← وحدة ← درس وامتحان</small></a>
       <a href="world/"><strong data-i18n="nav_world">برامج العالم</strong><small data-i18n="card_world_desc">كل برنامج كما يُدرَّس في بلده</small></a>
@@ -88,22 +85,33 @@
       <a href="search/" class="compass-center"><strong data-i18n="nav_sieve">البحث الكامل</strong><small data-i18n="search_heading">ابحث بمصطلح أو جامعة أو بلد</small></a>
     </nav>
     <div class="compass-prefs">
-      <button type="button" id="fontBtn" class="pref-btn">حجم الخط: <b id="fontState">عادي</b></button>
+      <button type="button" id="fontBtn" class="pref-btn">حجم الخط: <b id="fontState" aria-live="polite">عادي</b></button>
       <button type="button" id="printBtn" class="pref-btn" data-i18n="print_page">طباعة الصفحة</button>
-      <label class="pref-btn" for="langSel"><span data-i18n="language">اللغة:</span> <select id="langSel" aria-label="اللغة"></select></label>
+      <label class="pref-btn" for="langSel"><span data-i18n="language">اللغة:</span> <select id="langSel" aria-label="اللغة"><option value="">تلقائي (لغة الجهاز)</option></select></label>
     </div>
   </div>
 </div>
-
 <p class="tier-banner" id="tierBanner" data-i18n-tier-banner hidden></p>
 <main id="main" tabindex="-1">
-  <div id="view" aria-busy="true"><p class="loading" data-i18n="loading_first_layer">جارٍ فتح الفهرس…</p>
-  <noscript><section class="noscript-home"><h1>بين الوثيقة والأثر</h1>
-  <p>منصة جامعية لتاريخ العالم وحضاراته وتراثه: دروس وبرامج جامعات كما تُدرَّس في بلدانها ونماذج امتحان تدريبية مقترحة وخرائط ومعجم — نسخة أولى قيد المراجعة التخصصية. المحتوى كامل بلا JavaScript من هذه الأقسام:</p>
-  <nav><a href="morocco/">المغرب</a> · <a href="world/">برامج العالم</a> · <a href="topics/">المواضيع والدروس</a> · <a href="exams/">نماذج الامتحان</a> · <a href="atlas/">الأطلس</a> · <a href="glossary/">المعجم</a> · <a href="book/">الكتاب</a> · <a href="search/">البحث</a></nav>
-  </section></noscript></div>
+  <div id="view" lang="ar" dir="rtl">
+  <section class="boot-skeleton" aria-label="الفهرس قبل تحميل البيانات">
+  <p class="desk-kicker">فهرس حي للتاريخ والحضارة والتراث</p>
+  <h1>بين الوثيقة والأثر</h1>
+  <p class="lede">دروس وبرامج جامعات كما تُدرَّس في بلدانها ونماذج امتحان تدريبية مقترحة وخرائط ومعجم — نسخة أولى قيد المراجعة التخصصية.</p>
+  <form class="hero-search" action="search/" method="get" role="search">
+    <label class="sr-only" for="bootQ">ابحث في الفهرس</label>
+    <input id="bootQ" name="q" type="search" placeholder="ابحث: ابن خلدون، الأندلس…" autocomplete="off">
+    <button class="btn" type="submit">بحث</button>
+  </form>
+  <nav class="hero-paths" aria-label="مسارات سريعة">
+    <a href="morocco/">إلى دروسي في المغرب</a><a href="exams/">نموذج امتحان تدريبي</a>
+    <a href="atlas/">خريطة من الأطلس</a><a href="world/">برنامجي في بلدي</a>
+    <a href="topics/">المواضيع والدروس</a><a href="book/">الكتاب المجزأ</a>
+  </nav>
+  <p class="source-note" role="status">جارٍ فتح الفهرس… البحث والمسارات أعلاه تعمل الآن، وتظهر البيانات هنا عند وصولها.</p>
+  </section>
+  <noscript><p class="noscript">المحتوى كامل بلا JavaScript من المسارات أعلاه.</p></noscript></div>
 </main>
-
 <footer class="colophon">
   <p><strong>بين الوثيقة والأثر</strong> — فهرس حي في التاريخ والحضارة والتراث وما قرب منهما.
   الصياغة أصلية قيد المراجعة التخصصية؛ نماذج الامتحان تدريبية مقترحة لا أوراق رسمية؛
@@ -111,7 +119,6 @@
   <p class="colophon-meta" id="footerMeta"></p>
   <p class="colophon-meta"><a href="licenses.html">التراخيص وحقوق المصادر</a> · <a href="book/index.html">الكتاب بلا JavaScript</a> · <a href="sitemap.xml">خريطة الموقع</a></p>
 </footer>
-
 <nav class="tool-belt" aria-label="تنقل الهاتف">
   <a href="#/" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8.5 8h7M8.5 12h7M8.5 16h4"/></svg><span data-i18n="nav_surface">الرئيسية</span></a>
   <a href="morocco/" data-nav="morocco"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 0 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span data-i18n="nav_morocco">المغرب</span></a>
@@ -119,10 +126,7 @@
   <a href="exams/" data-nav="exams"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"/></svg><span data-i18n="nav_exams_short">الامتحان</span></a>
   <a href="search/" data-nav="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span data-i18n="nav_sieve">البحث</span></a>
 </nav>
-
-<p class="sr-only" id="announcer" aria-live="polite"></p>
 <noscript><p class="noscript">النسخة التفاعلية تحتاج JavaScript، لكن المحتوى كامل بلا تفعيل: <a href="book/index.html">الكتاب</a> · <a href="glossary.html">المعجم</a> · <a href="sitemap.xml">خريطة الموقع</a></p></noscript>
-<script src="i18n/i18n.js" defer></script>
 <script src="app.js" defer></script>
 </body>
 </html>

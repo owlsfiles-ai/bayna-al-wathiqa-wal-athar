@@ -1,8 +1,7 @@
 /* الفهرس الحي — عامل خدمة: غلاف مثبت، مهلة شبكة، سقف ذاكرة، لا مواد خاصة. */
-const CACHE="bw-index-v6-2026-12-30";
+const CACHE="bw-index-v12-2026-12-31";
 const CORE=["./","./index.html","./offline.html","./styles.css","./app.js","./theme-init.js",
- "./icon.svg","./manifest.webmanifest","./data/meta.json","./i18n/i18n.js",
- "./i18n/languages-registry.json","./i18n/ui-ar.json",
+ "./icon.svg","./manifest.webmanifest","./views-lazy.js","./data/meta.json","./data/home.json",
  "./fonts/NotoSansArabic-Regular.woff2","./fonts/NotoKufiArabic-Bold.woff2","./search-page.js",
  "./topics/","./morocco/","./world/","./exams/","./atlas/","./search/"];
 const MAX_ENTRIES=220;
